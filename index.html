@@ -321,7 +321,6 @@ const SUPABASE_URL = 'https://eufdwkezjvancqcqcjye.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Erzm5DAoUW6YmxgOR73h6w_NODbDvsU';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const DEP0 = ['Gerencia', 'Talento Humano', 'Contratación', 'Jurídica', 'Archivo central'];
 const EST = ['Radicado', 'En trámite', 'Respondido', 'Archivado'];
 
 const td = () => new Date().toISOString().slice(0, 10);
@@ -333,7 +332,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 
 let S = {
   cfg: { ent: 'Alcaldía Municipal', entRemitente: 'Alcaldía Municipal', entProductora: 'Alcaldía Municipal', unidadAdmin: 'Secretaría General y Administrativa' },
-  dep: DEP0.slice(),
+  dep: [],
   ofc: {},
   usr: [],
   ser: [],
@@ -365,6 +364,7 @@ async function syncFromSupabase() {
     ]);
 
     if (rCfg.error) throw rCfg.error;
+    if (rDep.error) throw rDep.error;
 
     if (rCfg.data) {
       S.cfg = {
@@ -375,14 +375,12 @@ async function syncFromSupabase() {
       };
     }
 
-    if (rDep.data && rDep.data.length) {
-      S.dep.length = 0;
-      S.ofc = {};
-      rDep.data.forEach(d => {
-        S.dep.push(d.nombre);
-        S.ofc[d.nombre] = { id: d.id, cod: d.codigo_trd || '', ver: d.version_trd || '', vig: d.vigencia_trd || '' };
-      });
-    }
+    S.dep.length = 0;
+    S.ofc = {};
+    (rDep.data || []).forEach(d => {
+      S.dep.push(d.nombre);
+      S.ofc[d.nombre] = { id: d.id, cod: d.codigo_trd || '', ver: d.version_trd || '', vig: d.vigencia_trd || '' };
+    });
 
     S.usr = (rUsr.data || []).map(u => ({
       id: u.id, u: u.username, nom: u.nombre, rol: u.rol, dep: u.dependencia || '',
@@ -424,38 +422,11 @@ async function syncFromSupabase() {
       ub: [x.deposito && 'Dep. ' + x.deposito, x.modulo && 'Mód. ' + x.modulo, x.estante && 'Est. ' + x.estante, x.entrepano && 'Entr. ' + x.entrepano].filter(Boolean).join(' · ')
     }));
 
-    if (S.ser.length === 0) {
-      await seedInitialTRD();
-      return syncFromSupabase();
-    }
-
     setDbStatus(true, 'Conectado · Base de Datos SQL en la Nube');
   } catch (err) {
     console.error('Error Supabase:', err);
     setDbStatus(false, 'Error de conexión SQL: ' + (err.message || 'Verifique tablas/permisos'));
   }
-}
-
-async function seedInitialTRD() {
-  await sb.from('trd_series').insert([
-    { codigo: '100', nombre: 'ACTAS Y CORRESPONDENCIA', oficina: '' },
-    { codigo: '200', nombre: 'HISTORIAS LABORALES', oficina: 'Talento Humano' },
-    { codigo: '300', nombre: 'CONTRATOS', oficina: 'Contratación' }
-  ]);
-  await sb.from('trd_subseries').insert([
-    { codigo: '100-01', serie_codigo: '100', nombre: 'Actas de comité', anos_gestion: 2, anos_central: 8, disposicion_final: 'Conservación total', soporte: 'P/E', observaciones: '' },
-    { codigo: '100-02', serie_codigo: '100', nombre: 'Peticiones y respuestas', anos_gestion: 2, anos_central: 3, disposicion_final: 'Eliminación', soporte: 'P/E', observaciones: '' },
-    { codigo: '200-03', serie_codigo: '200', nombre: 'Historias laborales', anos_gestion: 2, anos_central: 78, disposicion_final: 'Conservación total', soporte: 'P', observaciones: '' },
-    { codigo: '300-01', serie_codigo: '300', nombre: 'Contratos de prestación de servicios', anos_gestion: 2, anos_central: 18, disposicion_final: 'Selección', soporte: 'P/E', observaciones: '' }
-  ]);
-  await sb.from('trd_tipos_doc').insert([
-    { subserie_codigo: '100-01', nombre: 'Acta de reunión' },
-    { subserie_codigo: '100-02', nombre: 'Derecho de petición' },
-    { subserie_codigo: '200-03', nombre: 'Resolución de nombramiento' },
-    { subserie_codigo: '200-03', nombre: 'Acta de posesión' },
-    { subserie_codigo: '300-01', nombre: 'Contrato' },
-    { subserie_codigo: '300-01', nombre: 'Acta de liquidación' }
-  ]);
 }
 
 /* =========================================================
@@ -919,7 +890,7 @@ function vDash() {
     <div class="dash-panel" style="grid-column: span 7">
       <div class="dash-panel-hdr"><h3>Carga Operativa y Eficacia por Dependencia</h3><span class="mut">Atendidas vs. Pendientes</span></div>
       <div class="dash-panel-body">
-        ${depStats.map(d => `
+        ${depStats.length ? depStats.map(d => `
           <div class="bar-row">
             <div class="bar-lbl-row">
               <span><b>${esc(d.dep)}</b> ${d.venc ? `<span class="pill-stat pill-bad" style="margin-left:5px">${d.venc} venc.</span>` : ''}</span>
@@ -929,7 +900,7 @@ function vDash() {
               <div class="bar-fill" style="width:${(d.cerr / maxDepTotal) * 100}%;background:#1e6f3d"></div>
               <div class="bar-fill" style="width:${(d.pend / maxDepTotal) * 100}%;background:#eab308"></div>
             </div>
-          </div>`).join('')}
+          </div>`).join('') : '<p class="mut" style="margin:0">No hay oficinas o dependencias registradas aún.</p>'}
       </div>
     </div>
 
@@ -1667,15 +1638,15 @@ function vSer() {
       <button class="btn sec" onclick="cargaUP()">Cargar 8 unidades de prueba en SQL</button>
     </div>
   </div>
-  ${lm ? `<p class="${/agreg|actualiz|elimin|carg/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}` : ''}
+  ${lm ? `<p class="${/agreg|actualiz|elimin|carg|completad/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}` : ''}
 
   <h2 class="sec-h">Cuadro de Clasificación y Tabla de Retención Documental</h2>
   <div class="card tw"><table class="tbl">
     <tr><th>Código</th><th>Serie / Subserie</th><th>Soporte</th><th>Gestión</th><th>Central</th><th>Disposición final</th><th>Tipos documentales</th><th>Observaciones</th>${can('ser.edit') ? '<th>Acción</th>' : ''}</tr>
-    ${S.ser.slice().sort((a, b) => (a.of || '').localeCompare(b.of || '') || a.c.localeCompare(b.c)).map((s, i, A) => (i && A[i - 1].of === s.of ? '' : ofRow(s.of)) +
-      `<tr style="background:#eef3f8"><td><b>${esc(s.c)}</b></td><td colspan="7"><b>${esc(s.n)}</b>${s.of ? ` <span class="mut">· ${esc(s.of)}</span>` : ''}</td>${can('ser.edit') ? `<td><button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="delSer('${esc(s.c)}')">Eliminar</button></td>` : ''}</tr>` +
-      S.sub.filter(b => b.ser === s.c).map(b => `<tr><td>${esc(b.c)}</td><td style="padding-left:20px">${esc(b.n)}</td><td>${esc(b.so || 'P/E')}</td><td>${b.g} años</td><td>${b.ce} años</td><td>${esc(b.d)}</td><td>${S.tip.filter(t => t.sub === b.c).map(t => esc(t.n) + (can('ser.edit') ? ` <button onclick="delTip(${t.id})" style="border:0;background:none;color:var(--bad);cursor:pointer">✕</button>` : '')).join(' · ') || '<span class="mut">Sin tipos</span>'}</td><td class="mut" style="min-width:180px">${esc(b.ob || '')}</td>${can('ser.edit') ? `<td style="white-space:nowrap"><button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="editSub('${esc(b.c)}')">Editar</button> <button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="delSub('${esc(b.c)}')">Eliminar</button></td>` : ''}</tr>`).join('')
-    ).join('')}
+    ${S.ser.length ? S.ser.slice().sort((a, b) => (a.of || '').localeCompare(b.of || '') || a.c.localeCompare(b.c)).map((s, i, A) => (i && A[i - 1].of === s.of ? '' : ofRow(s.of)) +
+      `<tr style="background:#eef3f8"><td><b>${esc(s.c)}</b></td><td colspan="7"><b>${esc(s.n)}</b>${s.of ? ` <span class="mut">· ${esc(s.of)}</span>` : ''}</td>${can('ser.edit') ? `<td><button class="btn del-btn" style="padding:2px 6px;font-size:11px" onclick="delSer('${esc(s.c)}')">Eliminar</button></td>` : ''}</tr>` +
+      S.sub.filter(b => b.ser === s.c).map(b => `<tr><td>${esc(b.c)}</td><td style="padding-left:20px">${esc(b.n)}</td><td>${esc(b.so || 'P/E')}</td><td>${b.g} años</td><td>${b.ce} años</td><td>${esc(b.d)}</td><td>${S.tip.filter(t => t.sub === b.c).map(t => esc(t.n) + (can('ser.edit') ? ` <button onclick="delTip(${t.id})" style="border:0;background:none;color:var(--bad);cursor:pointer">✕</button>` : '')).join(' · ') || '<span class="mut">Sin tipos</span>'}</td><td class="mut" style="min-width:180px">${esc(b.ob || '')}</td>${can('ser.edit') ? `<td style="white-space:nowrap"><button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="editSub('${esc(b.c)}')">Editar</button> <button class="btn del-btn" style="padding:2px 6px;font-size:11px" onclick="delSub('${esc(b.c)}')">Eliminar</button></td>` : ''}</tr>`).join('')
+    ).join('') : `<tr><td colspan="${can('ser.edit') ? 9 : 8}" style="text-align:center;padding:14px" class="mut">No hay series ni subseries registradas en el Cuadro de Clasificación Documental.</td></tr>`}
   </table></div>`;
 }
 
@@ -1721,18 +1692,39 @@ function editSub(c) {
   f.querySelectorAll('[name=d]').forEach(k => k.checked = b.d.includes(k.value));
   f.querySelector('button').textContent = 'Guardar cambios'; f.scrollIntoView({ block: 'center' });
 }
+
 async function delSub(c) {
   if (!can('ser.edit')) return;
-  if (S.inv.some(x => x.s === c) || S.rad.some(x => x.serie === c)) { lm = 'No se puede borrar la subserie ' + c + ': tiene registros asociados.'; return render(); }
-  await sb.from('trd_subseries').delete().eq('codigo', c);
-  lm = 'Subserie eliminada: ' + c; await syncFromSupabase(); render();
+  if (S.inv.some(x => x.s === c) || S.rad.some(x => x.serie === c)) {
+    lm = 'No se puede borrar la subserie ' + c + ': tiene radicados o asientos de inventario asociados.';
+    return render();
+  }
+  if (!confirm(`¿Eliminar la subserie ${c} junto con sus tipos documentales?`)) return;
+  await sb.from('trd_tipos_doc').delete().eq('subserie_codigo', c);
+  const { error } = await sb.from('trd_subseries').delete().eq('codigo', c);
+  lm = error ? 'Error SQL: ' + error.message : 'Subserie eliminada: ' + c;
+  await syncFromSupabase();
+  render();
 }
+
 async function delSer(c) {
   if (!can('ser.edit')) return;
-  if (S.sub.some(x => x.ser === c)) { lm = 'No se puede borrar la serie ' + c + ': tiene subseries.'; return render(); }
-  await sb.from('trd_series').delete().eq('codigo', c);
-  lm = 'Serie eliminada: ' + c; await syncFromSupabase(); render();
+  const subs = S.sub.filter(x => x.ser === c).map(x => x.c);
+  if (subs.some(sc => S.inv.some(x => x.s === sc) || S.rad.some(x => x.serie === sc))) {
+    lm = 'No se puede borrar la serie ' + c + ': una de sus subseries tiene radicados o inventario asociado.';
+    return render();
+  }
+  if (!confirm(`¿Eliminar la serie ${c} junto con sus ${subs.length} subserie(s) y tipos documentales?`)) return;
+  for (const sc of subs) {
+    await sb.from('trd_tipos_doc').delete().eq('subserie_codigo', sc);
+    await sb.from('trd_subseries').delete().eq('codigo', sc);
+  }
+  const { error } = await sb.from('trd_series').delete().eq('codigo', c);
+  lm = error ? 'Error SQL: ' + error.message : 'Serie eliminada: ' + c;
+  await syncFromSupabase();
+  render();
 }
+
 async function delTip(id) {
   if (!can('ser.edit')) return;
   await sb.from('trd_tipos_doc').delete().eq('id', id);
@@ -2195,14 +2187,19 @@ function vOfi() {
     ${lm ? `<span class="${/creada|actualizada|eliminada/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</span>` : ''}
   </form>
   <div class="card tw"><table class="tbl"><tr><th>Oficina</th><th>Usuarios</th><th>Radicados</th><th>Código TRD</th><th>Versión</th><th>Vigencia</th><th>Acciones</th></tr>
-    ${DEP.map((d, i) => { const nu = S.usr.filter(x => x.dep === d).length, nr = S.rad.filter(x => x.dep === d).length; return `<tr><td><b>${esc(d)}</b></td><td>${nu}</td><td>${nr}</td><td><input id="oc${i}" value="${esc((S.ofc[d] || {}).cod || '')}" style="width:75px"></td><td><input id="ov${i}" value="${esc((S.ofc[d] || {}).ver || '')}" style="width:55px"></td><td><input id="od${i}" type="date" value="${esc((S.ofc[d] || {}).vig || '')}" style="width:130px"></td><td><input id="of${i}" value="${esc(d)}" style="width:160px"> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="datOfi(${i})">Guardar TRD</button> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="renOfi(${i})">Renombrar</button> ${nu + nr ? '' : `<button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="delOfi(${i})">Eliminar</button>`}</td></tr>`; }).join('')}
+    ${DEP.length ? DEP.map((d, i) => {
+      const nu = S.usr.filter(x => x.dep === d).length;
+      const nr = S.rad.filter(x => x.dep === d).length;
+      return `<tr><td><b>${esc(d)}</b></td><td>${nu}</td><td>${nr}</td><td><input id="oc${i}" value="${esc((S.ofc[d] || {}).cod || '')}" style="width:75px"></td><td><input id="ov${i}" value="${esc((S.ofc[d] || {}).ver || '')}" style="width:55px"></td><td><input id="od${i}" type="date" value="${esc((S.ofc[d] || {}).vig || '')}" style="width:130px"></td><td style="white-space:nowrap"><input id="of${i}" value="${esc(d)}" style="width:160px"> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="datOfi(${i})">Guardar TRD</button> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="renOfi(${i})">Renombrar</button> ${nu + nr ? '' : `<button class="btn del-btn" style="padding:3px 7px;font-size:12px" onclick="delOfi(${i})">Eliminar</button>`}</td></tr>`;
+    }).join('') : `<tr><td colspan="7" style="text-align:center;padding:14px" class="mut">No hay oficinas o dependencias registradas.</td></tr>`}
   </table></div>`;
 }
 async function datOfi(i) {
   if (!can('usr')) return;
   const o = DEP[i], g = k => document.getElementById(k + i).value.trim();
-  await sb.from('dependencias').update({ codigo_trd: g('oc'), version_trd: g('ov'), vigencia_trd: g('od') || null }).eq('nombre', o);
-  lm = 'Oficina actualizada en SQL: ' + o; await syncFromSupabase(); render();
+  const { error } = await sb.from('dependencias').update({ codigo_trd: g('oc'), version_trd: g('ov'), vigencia_trd: g('od') || null }).eq('nombre', o);
+  lm = error ? 'Error SQL: ' + error.message : 'Oficina actualizada en SQL: ' + o;
+  await syncFromSupabase(); render();
 }
 async function addOfi(e) {
   e.preventDefault(); if (!can('usr')) return;
@@ -2215,18 +2212,27 @@ async function renOfi(i) {
   if (!can('usr')) return;
   const o = DEP[i], n = document.getElementById('of' + i).value.trim();
   if (!n || n === o) return;
-  await sb.from('dependencias').update({ nombre: n }).eq('nombre', o);
+  const { error } = await sb.from('dependencias').update({ nombre: n }).eq('nombre', o);
+  if (error) { lm = 'Error SQL: ' + error.message; return render(); }
   await sb.from('radicados').update({ dep_destino: n }).eq('dep_destino', o);
   await sb.from('usuarios').update({ dependencia: n }).eq('dependencia', o);
   lm = 'Oficina renombrada en SQL: ' + n; await syncFromSupabase(); render();
 }
 async function delOfi(i) {
   if (!can('usr')) return;
-  await sb.from('dependencias').delete().eq('nombre', DEP[i]);
-  lm = 'Oficina eliminada.'; await syncFromSupabase(); render();
+  const o = DEP[i];
+  const info = S.ofc[o] || {};
+  if (!confirm(`¿Está seguro de eliminar la oficina "${o}"?`)) return;
+  const q = info.id
+    ? sb.from('dependencias').delete().eq('id', info.id)
+    : sb.from('dependencias').delete().eq('nombre', o);
+  const { error } = await q;
+  lm = error ? 'Error SQL al eliminar oficina: ' + error.message : 'Oficina eliminada: ' + o;
+  await syncFromSupabase();
+  render();
 }
 
-/* CARGA DE DATOS DE PRUEBA OPCIONAL */
+/* CARGA DE DATOS DE PRUEBA OPCIONAL (MANUAL) */
 const TRD_CI = [
   ['01.4-05', 'ACTAS', '01.4-05-01', 'Actas de Comité Institucional de Coordinación de Control Interno', 'Invitación|Listado de asistencia|Acta de Comité|Presentaciones realizadas', 'P/E', 2, 8, 'CM', 'Regida por Decreto 648 de 2017'],
   ['01.4-05', 'ACTAS', '01.4-05-02', 'Actas de Comité Municipal de Auditoría Interna', 'Invitación|Listado de asistencia|Acta de Comité', 'P/E', 2, 8, 'CM', 'Regida por Decreto 648 de 2017'],
