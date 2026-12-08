@@ -331,7 +331,7 @@ const diff = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let S = {
-  cfg: { ent: 'Alcaldía Municipal', entRemitente: 'Alcaldía Municipal', entProductora: 'Alcaldía Municipal', unidadAdmin: 'Secretaría General y Administrativa' },
+  cfg: { ent: '', entRemitente: '', entProductora: '', unidadAdmin: '' },
   dep: [],
   ofc: {},
   usr: [],
@@ -367,11 +367,12 @@ async function syncFromSupabase() {
     if (rDep.error) throw rDep.error;
 
     if (rCfg.data) {
+      const cleanDef = v => (!v || v === 'Alcaldía Municipal' || v === 'Secretaría General y Administrativa') ? '' : v;
       S.cfg = {
-        ent: rCfg.data.entidad,
-        entRemitente: rCfg.data.entidad_remitente,
-        entProductora: rCfg.data.entidad_productora,
-        unidadAdmin: rCfg.data.unidad_administrativa
+        ent: cleanDef(rCfg.data.entidad),
+        entRemitente: cleanDef(rCfg.data.entidad_remitente),
+        entProductora: cleanDef(rCfg.data.entidad_productora),
+        unidadAdmin: cleanDef(rCfg.data.unidad_administrativa)
       };
     }
 
@@ -1388,11 +1389,11 @@ function vacio(q) {
 }
 
 let rotCfg = {
-  entidad: 'SERVICIO NACIONAL DE APRENDIZAJE',
-  centro: 'Centro de Gestión Administrativa',
-  programa: 'Programa de Articulación con la Educación Media',
+  entidad: '',
+  centro: '',
+  programa: '',
   fondo: '',
-  seccion: 'SENA',
+  seccion: '',
   subseccion: ''
 };
 
@@ -1401,21 +1402,20 @@ function vRca() {
   const L = rU(q);
   const pages = [];
   for (let i = 0; i < L.length; i += 8) pages.push(L.slice(i, i + 8));
-  const defaultFondo = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'Alcaldía Municipal';
 
   return rForm('c', q, 'GENERACIÓN DE RÓTULOS DE CARPETA (2 COLUMNAS × 4 FILAS)', 'Distribución exacta en hoja tamaño Carta vertical: 8 rótulos por hoja organizados en 2 columnas de 4 rótulos cada una.') + `
   <div class="form-sheet">
     <div class="sec-bar">ENCABEZADO INSTITUCIONAL Y JERARQUÍA DEL RÓTULO DE CARPETA</div>
     <div class="sec-body">
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Entidad / Encabezado Línea 1</label><input type="text" value="${esc(rotCfg.entidad)}" oninput="rotCfg.entidad=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">Centro / Dependencia Línea 2</label><input type="text" value="${esc(rotCfg.centro)}" oninput="rotCfg.centro=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">Programa / Unidad Línea 3</label><input type="text" value="${esc(rotCfg.programa)}" oninput="rotCfg.programa=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Entidad / Encabezado Línea 1</label><input type="text" value="${esc(rotCfg.entidad)}" placeholder="Ingrese nombre de la entidad" oninput="rotCfg.entidad=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Centro / Dependencia Línea 2</label><input type="text" value="${esc(rotCfg.centro)}" placeholder="Ingrese centro o dependencia" oninput="rotCfg.centro=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Programa / Unidad Línea 3</label><input type="text" value="${esc(rotCfg.programa)}" placeholder="Ingrese programa o unidad" oninput="rotCfg.programa=this.value" onblur="render()"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">FONDO</label><input type="text" value="${esc(rotCfg.fondo || defaultFondo)}" oninput="rotCfg.fondo=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">SECCIÓN</label><input type="text" value="${esc(rotCfg.seccion)}" oninput="rotCfg.seccion=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">SUBSECCIÓN (Vacío = Oficina del inventario)</label><input type="text" value="${esc(rotCfg.subseccion)}" oninput="rotCfg.subseccion=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">FONDO</label><input type="text" value="${esc(rotCfg.fondo)}" placeholder="Ingrese nombre del fondo documental" oninput="rotCfg.fondo=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">SECCIÓN</label><input type="text" value="${esc(rotCfg.seccion)}" placeholder="Ingrese sección documental" oninput="rotCfg.seccion=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">SUBSECCIÓN (Vacío = Oficina del inventario)</label><input type="text" value="${esc(rotCfg.subseccion)}" placeholder="Dejar vacío para usar la oficina del inventario" oninput="rotCfg.subseccion=this.value" onblur="render()"></div>
       </div>
     </div>
   </div>
@@ -1438,17 +1438,17 @@ function vRca() {
 function getCarpetaData(x) {
   const b = ser(x.s) || {};
   const se = S.ser.find(y => y.c === b.ser) || {};
-  const entDefault = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'Alcaldía Municipal';
+  const entDefault = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || '';
   const of = x.of || '';
   const oc = (S.ofc[of] || {}).cod;
   const nc = S.inv.filter(y => y.of === of && y.caja === x.caja).length;
   const tj = new Set(S.inv.filter(y => y.of === of).map(y => y.caja)).size;
   return {
-    entidad: (rotCfg.entidad || 'SERVICIO NACIONAL DE APRENDIZAJE').toUpperCase(),
-    centro: rotCfg.centro || 'Centro de Gestión Administrativa',
-    programa: rotCfg.programa || 'Programa de Articulación con la Educación Media',
+    entidad: (rotCfg.entidad || '').toUpperCase(),
+    centro: rotCfg.centro || '',
+    programa: rotCfg.programa || '',
     fondo: (rotCfg.fondo || entDefault).toUpperCase(),
-    seccion: (rotCfg.seccion || 'SENA').toUpperCase(),
+    seccion: (rotCfg.seccion || '').toUpperCase(),
     subseccion: (rotCfg.subseccion || ((oc ? oc + ' ' : '') + of)).toUpperCase(),
     serie: ((se.c || b.ser || '') + (se.n ? ' ' + se.n : '')).trim().toUpperCase(),
     subserie: ((b.c || x.s || '') + ' ' + (b.n || x.u || '')).trim().toUpperCase(),
@@ -1817,7 +1817,7 @@ function vInv() {
         <div class="c-2 stack-fld"><label class="lbl">Módulo</label><input type="text" name="md" placeholder="A"></div>
         <div class="c-2 stack-fld"><label class="lbl">Estante</label><input type="text" name="es" placeholder="3"></div>
         <div class="c-2 stack-fld"><label class="lbl">Entrepaño</label><input type="text" name="en" placeholder="2"></div>
-        <div class="c-4 stack-fld"><label class="lbl">Unidad Administrativa</label><input type="text" name="ua" value="${esc((S.cfg && S.cfg.unidadAdmin) || 'Secretaría General')}"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Unidad Administrativa</label><input type="text" name="ua" value="${esc((S.cfg && S.cfg.unidadAdmin) || '')}" placeholder="Ingrese unidad administrativa"></div>
       </div>
       <div class="f-row">
         <div class="c-12 stack-fld"><label class="lbl">Notas (Faltantes, anexos y estado de conservación)</label><textarea name="nt" style="height:56px"></textarea></div>
@@ -1898,12 +1898,12 @@ async function delInv(orden) {
 /* FUID OFICIAL AGN */
 const OBJETOS_FUID_AGN = ['Transferencias primarias', 'Transferencias secundarias', 'Valoración de fondos acumulados', 'Fusión y supresión de entidades y/o dependencias', 'Inventarios individuales'];
 let fuidMeta = {
-  entRemitente: 'Alcaldía Municipal', entProductora: 'Alcaldía Municipal', unidadAdmin: 'Secretaría General y Administrativa',
+  entRemitente: '', entProductora: '', unidadAdmin: '',
   oficinaProd: '', objeto: 'Transferencias primarias', anio: new Date().getFullYear(), incluirAnteriores: true,
-  regAnio: new Date().getFullYear(), regMes: String(new Date().getMonth() + 1).padStart(2, '0'), regDia: String(new Date().getDate()).padStart(2, '0'), regNT: '001',
-  elabNombre: '', elabCargo: 'Profesional Universitario / Auxiliar de Archivo', elabLugar: 'Popayán', elabFecha: td(),
-  entrNombre: '', entrCargo: 'Jefe de Oficina Productora', entrLugar: 'Popayán', entrFecha: td(),
-  recNombre: '', recCargo: 'Coordinador Archivo Central', recLugar: 'Popayán', recFecha: td()
+  regAnio: '', regMes: '', regDia: '', regNT: '',
+  elabNombre: '', elabCargo: '', elabLugar: '', elabFecha: '',
+  entrNombre: '', entrCargo: '', entrLugar: '', entrFecha: '',
+  recNombre: '', recCargo: '', recLugar: '', recFecha: ''
 };
 
 function fuidRowsAGN(q) {
@@ -1957,7 +1957,6 @@ async function trF() {
 
 function vFui() {
   const all = can('inv.all');
-  if (!fuidMeta.elabNombre && U) fuidMeta.elabNombre = U.nom;
   const q = fq || { ...fuidMeta, entRemitente: S.cfg.entRemitente, entProductora: S.cfg.entProductora, unidadAdmin: S.cfg.unidadAdmin, oficinaProd: all ? fuidMeta.oficinaProd : U.dep };
 
   return `
@@ -1966,47 +1965,47 @@ function vFui() {
     <div class="sec-bar">1. ENCABEZADO INSTITUCIONAL Y OBJETO</div>
     <form class="sec-body" onsubmit="genF(event)">
       <div class="f-row">
-        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD REMITENTE</label><input type="text" name="entRemitente" value="${esc(q.entRemitente)}" required></div>
-        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD PRODUCTORA</label><input type="text" name="entProductora" value="${esc(q.entProductora)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD REMITENTE</label><input type="text" name="entRemitente" value="${esc(q.entRemitente)}" placeholder="Ingrese nombre de la entidad que remite la documentación" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD PRODUCTORA</label><input type="text" name="entProductora" value="${esc(q.entProductora)}" placeholder="Ingrese nombre de la entidad que produjo los documentos" required></div>
       </div>
       <div class="f-row">
-        <div class="c-6 stack-fld"><label class="lbl">UNIDAD ADMINISTRATIVA</label><input type="text" name="unidadAdmin" value="${esc(q.unidadAdmin)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">UNIDAD ADMINISTRATIVA</label><input type="text" name="unidadAdmin" value="${esc(q.unidadAdmin)}" placeholder="Ingrese nombre de la unidad administrativa de mayor jerarquía" required></div>
         <div class="c-6 stack-fld"><label class="lbl">OFICINA PRODUCTORA</label>
           <select name="oficinaProd" ${all ? '' : 'disabled'}>
-            ${all ? `<option value="">Todas las oficinas productoras</option>` : ''}
+            ${all ? `<option value="">Seleccione oficina productora (o todas)</option>` : ''}
             ${(all ? DEP : [U.dep]).map(d => `<option value="${esc(d)}" ${d === q.oficinaProd ? 'selected' : ''}>${esc(d)}</option>`).join('')}
           </select>
         </div>
       </div>
       <div class="f-row">
         <div class="c-5 stack-fld"><label class="lbl">OBJETO</label><select name="objeto">${OBJETOS_FUID_AGN.map(o => `<option value="${esc(o)}" ${o === q.objeto ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
-        <div class="c-2 stack-fld"><label class="lbl">Año Corte</label><input type="number" name="anio" value="${q.anio}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Año Corte</label><input type="number" name="anio" value="${q.anio}" placeholder="AAAA"></div>
         <div class="c-5 stack-fld"><label class="lbl">Criterio de Transferencia Primaria</label><select name="incluirAnteriores"><option value="1" ${q.incluirAnteriores ? 'selected' : ''}>Incluir vencidas en el año y anteriores</option><option value="0" ${!q.incluirAnteriores ? 'selected' : ''}>Solo vencidas exactamente en el año</option></select></div>
       </div>
-      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">2. REGISTRO DE ENTRADA</div>
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">2. REGISTRO DE ENTRADA (Diligenciar exclusivamente para transferencias primarias y secundarias)</div>
       <div class="f-row">
-        <div class="c-2 stack-fld"><label class="lbl">AÑO</label><input type="text" name="regAnio" value="${esc(q.regAnio)}" maxlength="4"></div>
-        <div class="c-2 stack-fld"><label class="lbl">MES</label><input type="text" name="regMes" value="${esc(q.regMes)}" maxlength="2"></div>
-        <div class="c-2 stack-fld"><label class="lbl">DÍA</label><input type="text" name="regDia" value="${esc(q.regDia)}" maxlength="2"></div>
-        <div class="c-3 stack-fld"><label class="lbl">N° T</label><input type="text" name="regNT" value="${esc(q.regNT)}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">AÑO</label><input type="text" name="regAnio" value="${esc(q.regAnio)}" maxlength="4" placeholder="AAAA"></div>
+        <div class="c-2 stack-fld"><label class="lbl">MES</label><input type="text" name="regMes" value="${esc(q.regMes)}" maxlength="2" placeholder="MM"></div>
+        <div class="c-2 stack-fld"><label class="lbl">DÍA</label><input type="text" name="regDia" value="${esc(q.regDia)}" maxlength="2" placeholder="DD"></div>
+        <div class="c-3 stack-fld"><label class="lbl">N° T</label><input type="text" name="regNT" value="${esc(q.regNT)}" placeholder="Número de transferencia"></div>
       </div>
       <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">3. FIRMAS DE RESPONSABLES</div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Elaborado por</label><input type="text" name="elabNombre" value="${esc(q.elabNombre)}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="elabCargo" value="${esc(q.elabCargo)}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="elabLugar" value="${esc(q.elabLugar)}"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Elaborado por</label><input type="text" name="elabNombre" value="${esc(q.elabNombre)}" placeholder="Nombre y apellido de quien elabora"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="elabCargo" value="${esc(q.elabCargo)}" placeholder="Cargo de quien elabora"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="elabLugar" value="${esc(q.elabLugar)}" placeholder="Ciudad / municipio"></div>
         <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="elabFecha" value="${esc(q.elabFecha)}"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Entregado por</label><input type="text" name="entrNombre" value="${esc(q.entrNombre)}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="entrCargo" value="${esc(q.entrCargo)}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="entrLugar" value="${esc(q.entrLugar)}"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Entregado por</label><input type="text" name="entrNombre" value="${esc(q.entrNombre)}" placeholder="Nombre y apellido de quien entrega"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="entrCargo" value="${esc(q.entrCargo)}" placeholder="Cargo de quien entrega"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="entrLugar" value="${esc(q.entrLugar)}" placeholder="Ciudad / municipio"></div>
         <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="entrFecha" value="${esc(q.entrFecha)}"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Recibido por</label><input type="text" name="recNombre" value="${esc(q.recNombre)}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="recCargo" value="${esc(q.recCargo)}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="recLugar" value="${esc(q.recLugar)}"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Recibido por</label><input type="text" name="recNombre" value="${esc(q.recNombre)}" placeholder="Nombre y apellido de quien recibe"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="recCargo" value="${esc(q.recCargo)}" placeholder="Cargo de quien recibe"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="recLugar" value="${esc(q.recLugar)}" placeholder="Ciudad / municipio"></div>
         <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="recFecha" value="${esc(q.recFecha)}"></div>
       </div>
       <div style="margin-top:10px"><button class="btn">Generar Formato Único de Inventario Documental (FUID)</button></div>
