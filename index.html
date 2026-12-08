@@ -221,6 +221,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #285294; border-c
 .btn.sec:hover { background: #eef2f7; }
 .btn.ok-btn { background: #1e6f3d; border-color: #1e6f3d; }
 .btn.ok-btn:hover { background: #16552e; }
+.btn.del-btn { background: #b92b27; border-color: #b92b27; color: #ffffff; }
+.btn.del-btn:hover { background: #961f1c; }
 
 .card { background: var(--card-bg); border: 1px solid var(--border-col); border-radius: 4px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
 h2.sec-h { font-size: 15.5px; color: #162942; margin: 18px 0 8px; border-left: 4px solid var(--nav-blue); padding-left: 9px; }
@@ -422,7 +424,6 @@ async function syncFromSupabase() {
       ub: [x.deposito && 'Dep. ' + x.deposito, x.modulo && 'Mód. ' + x.modulo, x.estante && 'Est. ' + x.estante, x.entrepano && 'Entr. ' + x.entrepano].filter(Boolean).join(' · ')
     }));
 
-    // Si la TRD está vacía la primera vez, precargar TRD básica inicial en Supabase
     if (S.ser.length === 0) {
       await seedInitialTRD();
       return syncFromSupabase();
@@ -457,12 +458,15 @@ async function seedInitialTRD() {
   ]);
 }
 
+/* =========================================================
+   ROLES Y PERMISOS (BORRADO EXCLUSIVO DE ADMINISTRADOR)
+   ========================================================= */
 const ROL = {
   admin: {
     n: 'Administrador',
-    d: 'Crea usuarios, administra la TRD, oficinas y visualiza toda la información del sistema.',
+    d: 'Crea usuarios, administra la TRD, oficinas, elimina registros erróneos y visualiza toda la información.',
     t: ['dash', 'ven', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf', 'usr', 'ofi'],
-    p: ['rad.all', 'rad.add', 'rad.mov', 'ser.edit', 'inv.edit', 'inv.all', 'reset', 'usr']
+    p: ['rad.all', 'rad.add', 'rad.mov', 'rad.del', 'ser.edit', 'inv.edit', 'inv.all', 'inv.del', 'reset', 'usr']
   },
   radi: {
     n: 'Radicador de ventanilla única',
@@ -1312,7 +1316,14 @@ function renderRadTable(lista) {
       const open = !['Respondido', 'Archivado'].includes(x.estado);
       const cls = open ? (d < 0 ? 'bad' : d <= 3 ? 'warn' : 'ok') : 'mut';
       return `<tr>
-        <td><b>${esc(x.id)}</b><br><span class="mut">${esc(x.tramite || 'Externa')} · ${esc(x.tipo)}</span><br><button class="btn sec" style="padding:2px 6px;font-size:11px;margin-top:4px" onclick="openStickerModal('${esc(x.id)}')">Sticker</button></td>
+        <td>
+          <b>${esc(x.id)}</b><br>
+          <span class="mut">${esc(x.tramite || 'Externa')} · ${esc(x.tipo)}</span><br>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="openStickerModal('${esc(x.id)}')">Sticker</button>
+            ${can('rad.del') ? `<button class="btn del-btn" style="padding:2px 6px;font-size:11px" onclick="delRad('${esc(x.id)}')">🗑️ Eliminar</button>` : ''}
+          </div>
+        </td>
         <td>${esc(x.fecha)}<br><span class="mut">${esc(x.medio || '')}</span></td>
         <td><b>${esc(x.remitente)}</b><br>${esc(x.asunto)}<br><span class="mut">Folios: ${x.folios || 1} · Anexos: ${x.anexos || 0}${x.expediente ? ' · Exp: ' + esc(x.expediente) : ''}</span></td>
         <td>${esc(x.dep)}</td>
@@ -1351,6 +1362,15 @@ async function mov(e, id) {
     radicado_id: id, fecha: td(), dependencia_destino: nuevaDep, estado: nuevoEst, nota, usuario: U.u
   }]);
 
+  await syncFromSupabase();
+  render();
+}
+
+async function delRad(id) {
+  if (!can('rad.del')) return;
+  if (!confirm(`¿Está seguro de eliminar definitivamente el radicado ${id} y todo su historial?\n\nEsta acción es exclusiva de Administrador y no se puede deshacer.`)) return;
+  const { error } = await sb.from('radicados').delete().eq('id', id);
+  if (error) { alert('Error eliminando radicado en SQL: ' + error.message); return; }
   await syncFromSupabase();
   render();
 }
@@ -1828,6 +1848,7 @@ function vInv() {
         <th rowspan="2">N.º ORDEN</th><th rowspan="2">CÓDIGO</th><th rowspan="2">NOMBRE DE LA SERIE, SUBSERIE O ASUNTOS</th>
         <th colspan="2" style="text-align:center">FECHAS EXTREMAS</th><th colspan="4" style="text-align:center">UNIDAD DE CONSERVACIÓN</th>
         <th rowspan="2">N.º FOLIOS</th><th rowspan="2">SOPORTE</th><th rowspan="2">FRECUENCIA</th><th rowspan="2">OFICINA / ETAPA</th><th rowspan="2">NOTAS</th>
+        ${can('inv.del') ? '<th rowspan="2">ACCIÓN</th>' : ''}
       </tr>
       <tr><th>Inicial</th><th>Final</th><th>Caja</th><th>Carpeta</th><th>Tomo</th><th>Otro</th></tr>
     </thead>
@@ -1844,6 +1865,7 @@ function vInv() {
         <td style="text-align:center"><b>${x.fol || 0}</b></td><td>${esc(x.sop || 'Papel')}</td><td>${esc(x.fc || 'Bajo')}</td>
         <td>${esc(x.of || '—')}<br><span class="tag">${esc(x.et || 'Central')}</span></td>
         <td class="mut" style="min-width:190px">${esc(x.nt || '')}</td>
+        ${can('inv.del') ? `<td style="text-align:center"><button class="btn del-btn" style="padding:3px 7px;font-size:11px" onclick="delInv(${x.o})">🗑️ Eliminar</button></td>` : ''}
       </tr>`;
     }).join('')}
     </tbody>
@@ -1870,6 +1892,15 @@ async function addInv(e) {
   }]);
   if (error) { alert('Error guardando inventario en SQL: ' + error.message); return; }
   await syncFromSupabase(); render();
+}
+
+async function delInv(orden) {
+  if (!can('inv.del')) return;
+  if (!confirm(`¿Está seguro de eliminar el asiento N.º ${orden} del Inventario Documental?\n\nEsta acción es exclusiva de Administrador y no se puede deshacer.`)) return;
+  const { error } = await sb.from('inventario_fuid').delete().eq('numero_orden', orden);
+  if (error) { alert('Error eliminando registro de inventario en SQL: ' + error.message); return; }
+  await syncFromSupabase();
+  render();
 }
 
 /* FUID OFICIAL AGN */
