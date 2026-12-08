@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ventanilla Única y Gestión Documental – Ley 594 de 2000</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --nav-blue: #1a3b6e;
+  --nav-blue-dark: #11284c;
+  --nav-blue-light: #285294;
+  --sidebar-bg: #3e4752;
+  --sidebar-hover: #4c5663;
+  --sidebar-active: #1f4e8c;
+  --bg-page: #f0f2f5;
+  --card-bg: #ffffff;
+  --section-bar: #d5dce4;
+  --section-bar-text: #1c2838;
+  --border-col: #b8c2cc;
+  --input-bg: #ffffff;
+  --input-readonly: #eef1f5;
+  --text-main: #1b2430;
+  --text-muted: #5a6675;
+  --btn-pri: #1f4e8c;
+  --btn-pri-hover: #163a6b;
+  --ok: #1e6f3d;
+  --warn: #b4690e;
+  --bad: #b92b27;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font: 14px/1.45 "Public Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* TOP GOVERNMENT HEADER */
+.gov-header {
+  background: linear-gradient(90deg, var(--nav-blue-dark) 0%, var(--nav-blue) 55%, var(--nav-blue-light) 100%);
+  color: #fff;
+  padding: 10px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid #d4af37;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.gov-left { display: flex; align-items: center; gap: 14px; }
+.gov-shield {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffe680, #c99a1e);
+  border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #11284c; font-size: 13px; flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.gov-left h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+.gov-left .sub { font-size: 13px; font-weight: 500; opacity: 0.92; }
+.gov-right { text-align: right; }
+.gov-right .title-sys { font-size: 17px; font-weight: 700; }
+.gov-right .norma { font-size: 12px; opacity: 0.88; }
+.db-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.14); padding: 3px 9px; border-radius: 12px;
+  font-size: 11px; margin-top: 4px;
+}
+.db-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+.db-dot.err { background: #f87171; }
+
+/* LAYOUT & LEFT SIDEBAR */
+.lay { display: flex; min-height: calc(100vh - 67px); }
+nav.sidebar {
+  width: 258px; flex-shrink: 0; background: var(--sidebar-bg); color: #eef2f6;
+  display: flex; flex-direction: column; user-select: none;
+  box-shadow: 2px 0 6px rgba(0,0,0,0.08);
+}
+nav.sidebar:empty { display: none; }
+.nav-item {
+  border: 0; background: transparent; color: #eef2f6; padding: 11px 16px;
+  font: 600 13.5px inherit; cursor: pointer; display: flex; align-items: center;
+  justify-content: space-between; width: 100%; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.15s;
+}
+.nav-item:hover { background: var(--sidebar-hover); }
+.nav-item.on { background: var(--sidebar-active); border-left: 4px solid #63a4ff; padding-left: 12px; }
+.nav-grp-hdr {
+  border: 0; background: rgba(0,0,0,0.14); color: #ffffff; padding: 11px 16px;
+  font: 700 13px inherit; cursor: pointer; display: flex; align-items: center;
+  justify-content: space-between; width: 100%; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.nav-grp-hdr:hover { background: var(--sidebar-hover); }
+.nav-sub { background: #333b44; display: flex; flex-direction: column; }
+.nav-sub button {
+  border: 0; background: transparent; color: #d5dde6; padding: 9px 16px 9px 32px;
+  font: 500 13px inherit; cursor: pointer; text-align: left; display: flex;
+  justify-content: space-between; align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.nav-sub button:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-sub button.on { background: var(--sidebar-active); color: #fff; font-weight: 700; border-left: 4px solid #63a4ff; padding-left: 28px; }
+.badge-al { background: #d9383a; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+.session-box {
+  margin-top: auto; padding: 12px 14px; background: #2b323a;
+  border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; color: #cfd8e3;
+}
+.timer-pill {
+  display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.1); font-family: ui-monospace, monospace;
+  font-size: 11.5px; color: #ffd166;
+}
+.timer-pill.danger { background: #b92b27; color: #fff; font-weight: 700; }
+
+/* MAIN WORKSPACE */
+main { flex: 1; min-width: 0; padding: 18px 22px 40px; max-width: 1280px; margin: 0 auto; }
+
+/* EXECUTIVE DASHBOARD */
+.dash-banner {
+  background: linear-gradient(135deg, #132c52 0%, #1f4e8c 65%, #2b66b3 100%);
+  color: #ffffff; border-radius: 6px; padding: 18px 22px; margin-bottom: 16px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+  box-shadow: 0 4px 12px rgba(17, 40, 76, 0.16); border-left: 5px solid #d4af37;
+}
+.dash-banner h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+.dash-banner p { margin: 4px 0 0; font-size: 12.5px; opacity: 0.9; }
+.dash-filter-bar {
+  background: #ffffff; border: 1px solid var(--border-col); border-radius: 5px;
+  padding: 10px 14px; margin-bottom: 16px; display: flex; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.dash-kpi {
+  background: #ffffff; border: 1px solid var(--border-col); border-radius: 5px;
+  padding: 14px 16px; position: relative; overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.04); transition: transform 0.12s;
+}
+.dash-kpi:hover { transform: translateY(-2px); }
+.dash-kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--kpi-accent, #1f4e8c); }
+.dash-kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #4a5768; text-transform: uppercase; letter-spacing: 0.3px; }
+.dash-kpi-val { font-size: 28px; font-weight: 800; color: #132338; margin: 6px 0 4px; line-height: 1.1; }
+.dash-kpi-sub { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pill-stat { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.pill-ok { background: #e3f5ea; color: #166534; }
+.pill-warn { background: #fef3c7; color: #92400e; }
+.pill-bad { background: #fee2e2; color: #991b1b; }
+.pill-info { background: #e0ecff; color: #1e40af; }
+
+.dash-grid-2 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-bottom: 16px; }
+.dash-panel { background: #ffffff; border: 1px solid var(--border-col); border-radius: 5px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); display: flex; flex-direction: column; overflow: hidden; }
+.dash-panel-hdr { background: #f4f6f9; border-bottom: 1px solid var(--border-col); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+.dash-panel-hdr h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: #162942; text-transform: uppercase; letter-spacing: 0.25px; }
+.dash-panel-body { padding: 14px 16px; flex: 1; }
+
+.bar-row { margin-bottom: 11px; }
+.bar-row:last-child { margin-bottom: 0; }
+.bar-lbl-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; font-weight: 600; color: #243242; }
+.bar-track { width: 100%; height: 11px; background: #e9eef4; border-radius: 6px; overflow: hidden; display: flex; }
+.bar-fill { height: 100%; transition: width 0.35s ease; }
+.donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 16px; flex-wrap: wrap; }
+.donut-ring { width: 146px; height: 146px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+.donut-hole { width: 92px; height: 92px; border-radius: 50%; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 1px 4px rgba(0,0,0,0.08); }
+.legend-list { list-style: none; padding: 0; margin: 0; flex: 1; min-width: 175px; }
+.legend-list li { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+.legend-list li:last-child { border-bottom: 0; }
+.legend-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 7px; flex-shrink: 0; }
+.sem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.sem-card { border-radius: 5px; padding: 10px 12px; text-align: center; border: 1px solid transparent; }
+.sem-card .s-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.sem-card .s-lbl { font-size: 11.5px; font-weight: 700; margin-top: 3px; }
+.sem-ok { background: #eefaf2; border-color: #b7e4c7; color: #166534; }
+.sem-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.sem-bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.qa-btn { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 10px 12px; text-align: left; cursor: pointer; font: 600 12.5px inherit; color: #1e293b; display: flex; align-items: center; gap: 9px; transition: all 0.15s; }
+.qa-btn:hover { background: #eef4fc; border-color: #1f4e8c; color: #1a3b6e; }
+
+/* FORMS */
+.form-sheet { background: var(--card-bg); border: 1px solid var(--border-col); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px; overflow: hidden; }
+.form-sheet-title { background: #ffffff; color: #111b27; text-align: center; font-size: 16px; font-weight: 700; padding: 12px 16px; border-bottom: 1px solid var(--border-col); letter-spacing: 0.3px; text-transform: uppercase; }
+.sec-bar { background: var(--section-bar); color: var(--section-bar-text); font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-top: 1px solid var(--border-col); border-bottom: 1px solid var(--border-col); text-transform: uppercase; letter-spacing: 0.3px; }
+.sec-body { padding: 12px 16px; }
+.sub-group-lbl { font-weight: 700; font-size: 12.5px; color: #1f3a60; margin: 4px 0 8px; }
+.f-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px 14px; align-items: center; margin-bottom: 9px; }
+.f-row:last-child { margin-bottom: 0; }
+.c-2 { grid-column: span 2; } .c-3 { grid-column: span 3; } .c-4 { grid-column: span 4; }
+.c-5 { grid-column: span 5; } .c-6 { grid-column: span 6; } .c-7 { grid-column: span 7; }
+.c-8 { grid-column: span 8; } .c-9 { grid-column: span 9; } .c-12 { grid-column: span 12; }
+
+.inline-fld { display: flex; align-items: center; gap: 8px; }
+.inline-fld > label.lbl { min-width: 145px; font-size: 12.5px; font-weight: 600; color: #222e3c; margin: 0; flex-shrink: 0; }
+.inline-fld > label.lbl.sm { min-width: 95px; }
+.inline-fld > label.lbl.xs { min-width: 65px; }
+.stack-fld label.lbl { display: block; font-size: 12px; font-weight: 600; color: #222e3c; margin-bottom: 3px; }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
+  width: 100%; padding: 6px 9px; border: 1px solid #aeb9c4; border-radius: 3px;
+  background: var(--input-bg); color: var(--text-main); font: 13px/1.35 inherit;
+}
+input[readonly] { background: var(--input-readonly); color: #2c3a4a; font-weight: 600; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #285294; border-color: #285294; }
+.radio-grp { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.radio-grp label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: #1b2430; cursor: pointer; margin: 0; }
+.hint-txt { font-size: 11.5px; color: var(--text-muted); line-height: 1.25; }
+.drop-zone { border: 1.5px dashed #8fa0b2; background: #f8fafc; border-radius: 4px; padding: 12px; text-align: center; color: #344456; font-size: 13px; cursor: pointer; }
+.drop-zone:hover { background: #eef3f9; border-color: var(--btn-pri); }
+
+.form-actions { background: #f4f6f9; border-top: 1px solid var(--border-col); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.btn { background: var(--btn-pri); color: #fff; border: 1px solid var(--btn-pri); border-radius: 4px; padding: 7px 15px; font: 600 13px inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--btn-pri-hover); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn.sec { background: #ffffff; color: #1f3a60; border: 1px solid #9aa8b8; }
+.btn.sec:hover { background: #eef2f7; }
+.btn.ok-btn { background: #1e6f3d; border-color: #1e6f3d; }
+.btn.ok-btn:hover { background: #16552e; }
+
+.card { background: var(--card-bg); border: 1px solid var(--border-col); border-radius: 4px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+h2.sec-h { font-size: 15.5px; color: #162942; margin: 18px 0 8px; border-left: 4px solid var(--nav-blue); padding-left: 9px; }
+h2.sec-h:first-child { margin-top: 0; }
+.tw { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.tbl th { background: #e6ecf2; color: #1c2b3d; font-weight: 700; text-align: left; padding: 7px 8px; border: 1px solid #8c9aa8; }
+table.tbl td { padding: 6px 8px; border: 1px solid #b8c2cc; vertical-align: top; }
+table.tbl tr:nth-child(even) td { background: #fafbfd; }
+
+/* FUID OFFICIAL */
+.fuid-official-wrap { background: #ffffff; border: 1.5px solid #111; padding: 14px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); color: #111; }
+table.fuid-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; color: #111; }
+table.fuid-tbl th, table.fuid-tbl td { border: 1px solid #111; padding: 4px 6px; vertical-align: middle; }
+table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; font-size: 10.5px; }
+.fuid-meta-lbl { font-weight: 700; background: #f4f6f8; width: 19%; font-size: 11px; }
+.fuid-meta-val { width: 39%; font-size: 11.5px; }
+
+.tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11.5px; font-weight: 700; background: #e8eef5; color: #1a3b6e; border: 1px solid #b5c6dc; }
+.ok { color: var(--ok); font-weight: 600; }
+.warn { color: var(--warn); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+.mut { color: var(--text-muted); font-size: 12px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kpi-box { background: #fff; border: 1px solid var(--border-col); border-top: 3px solid var(--nav-blue); border-radius: 4px; padding: 12px 14px; }
+.kpi-box .num { font-size: 24px; font-weight: 700; color: var(--nav-blue); }
+
+/* ROTULOS */
+.carpeta-preview-sheet { background: #fff; border: 1px solid #9aa8b8; padding: 16px; margin: 0 auto 18px; max-width: 820px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.carpeta-grid-8 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; }
+.rot-carp-card { border: 1.8px solid #111111; font-size: 11px; background: #fff; color: #111111; }
+.rot-carp-top-green { height: 11px; background: #179b4d; border-bottom: 1.5px solid #111111; }
+.rot-carp-card table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.rot-carp-card th, .rot-carp-card td { border: 1px solid #111111; padding: 2.5px 6px; vertical-align: middle; line-height: 1.25; }
+.rot-carp-card th { width: 34%; text-align: left; font-weight: 700; background: #ffffff; color: #111111; }
+.rot-carp-card td { width: 66%; text-align: center; font-weight: 500; color: #111111; }
+.rot-logo-cell { width: 34%; text-align: center !important; padding: 4px !important; background: #ffffff; }
+.rot-hdr-cell { width: 66%; text-align: center !important; font-style: italic; font-weight: 700 !important; font-size: 10.5px; line-height: 1.25; padding: 4px 6px !important; background: #ffffff; }
+
+.caja-preview-sheet { background: #fff; border: 1.5px solid #1b2430; max-width: 680px; margin: 0 auto 20px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.rot-caja-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rot-caja-tbl th, .rot-caja-tbl td { border: 1px solid #1b2430; padding: 6px 8px; text-align: left; }
+.rot-caja-tbl th { background: #e6ecf2; width: 32%; font-weight: 700; }
+
+/* STICKER MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(17, 40, 76, 0.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+.modal-card { background: #fff; border-radius: 5px; max-width: 460px; width: 100%; border: 1px solid var(--border-col); box-shadow: 0 10px 28px rgba(0,0,0,0.28); overflow: hidden; }
+.sticker-box { border: 2px solid #111; padding: 10px 12px; margin: 14px; font-family: ui-monospace, monospace; font-size: 12px; background: #fff; }
+
+.lg-wrap { max-width: 430px; margin: 34px auto; }
+.tl { margin: 6px 0 0; padding-left: 14px; border-left: 2px solid #9bb0c9; font-size: 12px; }
+.tl li { list-style: none; margin-bottom: 5px; }
+
+.loader-box { text-align: center; padding: 60px 20px; color: #1a3b6e; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .c-2, .c-3, .c-4, .c-5, .c-6, .c-7, .c-8, .c-9 { grid-column: span 12; }
+  .inline-fld { flex-direction: column; align-items: stretch; gap: 3px; }
+  .carpeta-grid-8 { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .lay { flex-direction: column; }
+  nav.sidebar { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="gov-header">
+  <div class="gov-left">
+    <div class="gov-shield" title="Escudo República de Colombia">COL</div>
+    <div>
+      <h1>República de Colombia</h1>
+      <div class="sub">Ventanilla Única de Correspondencia y Gestión Documental</div>
+    </div>
+  </div>
+  <div class="gov-right">
+    <div class="title-sys">Software de Gestión Documental y Ventanilla Única</div>
+    <div class="norma">Ley 594 de 2000 · Acuerdo AGN 060 de 2001 · Formato Único de Inventario Documental (AGN)</div>
+    <div class="db-badge" id="db-status"><span class="db-dot"></span><span>Conectando a Supabase PostgreSQL...</span></div>
+  </div>
+</header>
+
+<div class="lay">
+  <nav id="nav" class="sidebar"></nav>
+  <main id="m"><div class="loader-box">⏳ Sincronizando con la base de datos en la nube...</div></main>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   CONEXIÓN A SUPABASE POSTGRESQL
+   ========================================================= */
+const SUPABASE_URL = 'https://eufdwkezjvancqcqcjye.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Erzm5DAoUW6YmxgOR73h6w_NODbDvsU';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const DEP0 = ['Gerencia', 'Talento Humano', 'Contratación', 'Jurídica', 'Archivo central'];
+const EST = ['Radicado', 'En trámite', 'Respondido', 'Archivado'];
+
+const td = () => new Date().toISOString().slice(0, 10);
+const nowStr = () => { const d = new Date(); return d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 8); };
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const addY = (d, n) => { const x = new Date(d); x.setFullYear(x.getFullYear() + n); return x.toISOString().slice(0, 10); };
+const diff = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let S = {
+  cfg: { ent: 'Alcaldía Municipal', entRemitente: 'Alcaldía Municipal', entProductora: 'Alcaldía Municipal', unidadAdmin: 'Secretaría General y Administrativa' },
+  dep: DEP0.slice(),
+  ofc: {},
+  usr: [],
+  ser: [],
+  sub: [],
+  tip: [],
+  rad: [],
+  inv: []
+};
+const DEP = S.dep;
+
+function setDbStatus(ok, msg) {
+  const el = document.getElementById('db-status');
+  if (!el) return;
+  el.innerHTML = `<span class="db-dot ${ok ? '' : 'err'}"></span><span>${esc(msg)}</span>`;
+}
+
+async function syncFromSupabase() {
+  try {
+    const [rCfg, rDep, rUsr, rSer, rSub, rTip, rRad, rMov, rInv] = await Promise.all([
+      sb.from('configuracion').select('*').eq('id', 1).maybeSingle(),
+      sb.from('dependencias').select('*').order('id'),
+      sb.from('usuarios').select('*').order('creado_en'),
+      sb.from('trd_series').select('*').order('codigo'),
+      sb.from('trd_subseries').select('*').order('codigo'),
+      sb.from('trd_tipos_doc').select('*').order('id'),
+      sb.from('radicados').select('*').order('creado_en'),
+      sb.from('radicados_movimientos').select('*').order('id'),
+      sb.from('inventario_fuid').select('*').order('numero_orden')
+    ]);
+
+    if (rCfg.error) throw rCfg.error;
+
+    if (rCfg.data) {
+      S.cfg = {
+        ent: rCfg.data.entidad,
+        entRemitente: rCfg.data.entidad_remitente,
+        entProductora: rCfg.data.entidad_productora,
+        unidadAdmin: rCfg.data.unidad_administrativa
+      };
+    }
+
+    if (rDep.data && rDep.data.length) {
+      S.dep.length = 0;
+      S.ofc = {};
+      rDep.data.forEach(d => {
+        S.dep.push(d.nombre);
+        S.ofc[d.nombre] = { id: d.id, cod: d.codigo_trd || '', ver: d.version_trd || '', vig: d.vigencia_trd || '' };
+      });
+    }
+
+    S.usr = (rUsr.data || []).map(u => ({
+      id: u.id, u: u.username, nom: u.nombre, rol: u.rol, dep: u.dependencia || '',
+      s: u.password_salt, h: u.password_hash, a: u.activo
+    }));
+
+    S.ser = (rSer.data || []).map(s => ({ c: s.codigo, n: s.nombre, of: s.oficina || '' }));
+    S.sub = (rSub.data || []).map(b => ({
+      c: b.codigo, n: b.nombre, ser: b.serie_codigo, g: b.anos_gestion,
+      ce: b.anos_central, d: b.disposicion_final, so: b.soporte, ob: b.observaciones || ''
+    }));
+    S.tip = (rTip.data || []).map(t => ({ id: t.id, n: t.nombre, sub: t.subserie_codigo }));
+
+    const movByRad = {};
+    (rMov.data || []).forEach(mv => {
+      (movByRad[mv.radicado_id] = movByRad[mv.radicado_id] || []).push({
+        f: mv.fecha, a: mv.dependencia_destino, e: mv.estado, n: mv.nota, p: mv.usuario
+      });
+    });
+
+    S.rad = (rRad.data || []).map(r => ({
+      id: r.id, tramite: r.tramite, tipo: r.tipo, fecha: r.fecha, hora: r.hora,
+      remitente: r.remitente, idRem: r.id_rem, dirRem: r.dir_rem, ciudadRem: r.ciudad_rem,
+      emailRem: r.email_rem, telRem: r.tel_rem, depOrigen: r.dep_origen, funcOrigen: r.func_origen,
+      dep: r.dep_destino, destNombre: r.dest_nombre, destCargo: r.dest_cargo,
+      destCiudad: r.dest_ciudad, destDir: r.dest_dir, asunto: r.asunto,
+      anexos: r.anexos, folios: r.folios, medio: r.medio, serie: r.serie_codigo,
+      expediente: r.expediente, archivoNombre: r.archivo_nombre, archivoUrl: r.archivo_url,
+      venc: r.vencimiento, estado: r.estado, mov: movByRad[r.id] || []
+    }));
+
+    S.inv = (rInv.data || []).map(x => ({
+      o: x.numero_orden, s: x.subserie_codigo, u: x.unidad_documental,
+      fi: x.fecha_inicial, ff: x.fecha_final, caja: x.caja, carp: x.carpeta,
+      tomo: x.tomo, otroLbl: x.otro_lbl, otroVal: x.otro_val, fol: x.folios,
+      sop: x.soporte, fc: x.frecuencia_consulta, nt: x.notas, of: x.oficina,
+      ua: x.unidad_admin, et: x.etapa, dp: x.deposito, md: x.modulo,
+      es: x.estante, en: x.entrepano, tf: x.fecha_transferencia,
+      ub: [x.deposito && 'Dep. ' + x.deposito, x.modulo && 'Mód. ' + x.modulo, x.estante && 'Est. ' + x.estante, x.entrepano && 'Entr. ' + x.entrepano].filter(Boolean).join(' · ')
+    }));
+
+    // Si la TRD está vacía la primera vez, precargar TRD básica inicial en Supabase
+    if (S.ser.length === 0) {
+      await seedInitialTRD();
+      return syncFromSupabase();
+    }
+
+    setDbStatus(true, 'Conectado · Base de Datos SQL en la Nube');
+  } catch (err) {
+    console.error('Error Supabase:', err);
+    setDbStatus(false, 'Error de conexión SQL: ' + (err.message || 'Verifique tablas/permisos'));
+  }
+}
+
+async function seedInitialTRD() {
+  await sb.from('trd_series').insert([
+    { codigo: '100', nombre: 'ACTAS Y CORRESPONDENCIA', oficina: '' },
+    { codigo: '200', nombre: 'HISTORIAS LABORALES', oficina: 'Talento Humano' },
+    { codigo: '300', nombre: 'CONTRATOS', oficina: 'Contratación' }
+  ]);
+  await sb.from('trd_subseries').insert([
+    { codigo: '100-01', serie_codigo: '100', nombre: 'Actas de comité', anos_gestion: 2, anos_central: 8, disposicion_final: 'Conservación total', soporte: 'P/E', observaciones: '' },
+    { codigo: '100-02', serie_codigo: '100', nombre: 'Peticiones y respuestas', anos_gestion: 2, anos_central: 3, disposicion_final: 'Eliminación', soporte: 'P/E', observaciones: '' },
+    { codigo: '200-03', serie_codigo: '200', nombre: 'Historias laborales', anos_gestion: 2, anos_central: 78, disposicion_final: 'Conservación total', soporte: 'P', observaciones: '' },
+    { codigo: '300-01', serie_codigo: '300', nombre: 'Contratos de prestación de servicios', anos_gestion: 2, anos_central: 18, disposicion_final: 'Selección', soporte: 'P/E', observaciones: '' }
+  ]);
+  await sb.from('trd_tipos_doc').insert([
+    { subserie_codigo: '100-01', nombre: 'Acta de reunión' },
+    { subserie_codigo: '100-02', nombre: 'Derecho de petición' },
+    { subserie_codigo: '200-03', nombre: 'Resolución de nombramiento' },
+    { subserie_codigo: '200-03', nombre: 'Acta de posesión' },
+    { subserie_codigo: '300-01', nombre: 'Contrato' },
+    { subserie_codigo: '300-01', nombre: 'Acta de liquidación' }
+  ]);
+}
+
+const ROL = {
+  admin: {
+    n: 'Administrador',
+    d: 'Crea usuarios, administra la TRD, oficinas y visualiza toda la información del sistema.',
+    t: ['dash', 'ven', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf', 'usr', 'ofi'],
+    p: ['rad.all', 'rad.add', 'rad.mov', 'ser.edit', 'inv.edit', 'inv.all', 'reset', 'usr']
+  },
+  radi: {
+    n: 'Radicador de ventanilla única',
+    d: 'Radica y distribuye comunicaciones; consulta tablero, radicados, alertas e informes.',
+    t: ['dash', 'ven', 'dist', 'cons', 'ser', 'ale', 'inf'],
+    p: ['rad.all', 'rad.add', 'rad.mov']
+  },
+  jefe: {
+    n: 'Responsable de oficina',
+    d: 'Tramita los radicados de su dependencia, registra su inventario y genera FUID y rótulos.',
+    t: ['dash', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf'],
+    p: ['rad.mov', 'inv.edit']
+  },
+  arch: {
+    n: 'Responsable de archivo central',
+    d: 'Administra el inventario FUID, la TRD, rótulos y alertas de retención documental.',
+    t: ['dash', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf'],
+    p: ['ser.edit', 'inv.edit', 'inv.all']
+  }
+};
+
+let U = null, lm = '', bad = 0, lock = 0;
+
+const can = p => U && ROL[U.rol].p.includes(p);
+const hasTab = t => U && ROL[U.rol].t.includes(t);
+const TABS = () => U ? ROL[U.rol].t : [];
+const RD = () => can('rad.all') ? S.rad : S.rad.filter(x => x.dep === U.dep);
+const RI = () => !hasTab('inv') ? [] : can('inv.all') ? S.inv : S.inv.filter(x => x.of === U.dep);
+
+/* INACTIVITY AUTO-LOGOUT (2 MINUTES) */
+const INACTIVITY_LIMIT_MS = 2 * 60 * 1000;
+let lastActivity = Date.now();
+let inactivityInterval = null;
+
+function resetActivityTimer() {
+  if (!U) return;
+  lastActivity = Date.now();
+  updateTimerBadge();
+}
+
+function updateTimerBadge() {
+  const el = document.getElementById('inact-timer');
+  if (!el || !U) return;
+  const remMs = Math.max(0, INACTIVITY_LIMIT_MS - (Date.now() - lastActivity));
+  const sec = Math.ceil(remMs / 1000);
+  const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  el.textContent = `Sesión activa: ${mm}:${ss}`;
+  if (sec <= 20) el.classList.add('danger');
+  else el.classList.remove('danger');
+}
+
+function startInactivityWatchdog() {
+  if (inactivityInterval) clearInterval(inactivityInterval);
+  lastActivity = Date.now();
+  inactivityInterval = setInterval(() => {
+    if (!U) return;
+    if (Date.now() - lastActivity >= INACTIVITY_LIMIT_MS) {
+      logout('Sesión cerrada automáticamente por 2 minutos de inactividad. Ingrese nuevamente.');
+    } else {
+      updateTimerBadge();
+    }
+  }, 1000);
+}
+
+['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evt => {
+  window.addEventListener(evt, resetActivityTimer, { passive: true });
+});
+
+/* AUTH & CRYPTO */
+const hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const salt = () => hx(crypto.getRandomValues(new Uint8Array(16)));
+async function hp(p, s) {
+  const en = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', en.encode(p), 'PBKDF2', false, ['deriveBits']);
+  return hx(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: en.encode(s), iterations: 150000, hash: 'SHA-256' }, k, 256));
+}
+
+async function login(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const uname = f.get('u').trim().toLowerCase();
+  if (Date.now() < lock) { lm = 'Demasiados intentos. Espera 30 segundos.'; return render(); }
+  await syncFromSupabase();
+  const u = S.usr.find(x => x.u === uname);
+  if (!u || !u.a || await hp(f.get('p'), u.s) !== u.h) {
+    if (++bad >= 5) { lock = Date.now() + 3e4; bad = 0; }
+    lm = 'Usuario o contraseña incorrectos, o usuario inactivo.';
+    return render();
+  }
+  bad = 0; lm = ''; U = u;
+  try { sessionStorage.setItem('gd_ses', u.u); } catch (e) {}
+  tab = hasTab('dash') ? 'dash' : TABS()[0];
+  startInactivityWatchdog();
+  render();
+}
+
+async function setup(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const p = f.get('p');
+  if (p.length < 8 || p !== f.get('p2')) {
+    lm = 'La contraseña debe tener 8 caracteres o más y coincidir en ambos campos.';
+    return render();
+  }
+  const s = salt();
+  const h = await hp(p, s);
+  const username = f.get('u').trim().toLowerCase();
+  const nombre = f.get('n').trim();
+
+  const { error } = await sb.from('usuarios').insert([{
+    username, nombre, rol: 'admin', dependencia: '',
+    password_salt: s, password_hash: h, activo: true
+  }]);
+
+  if (error) { lm = 'Error guardando administrador en SQL: ' + error.message; return render(); }
+  await syncFromSupabase();
+  lm = 'Administrador guardado en Supabase. Ingrese con sus credenciales.';
+  render();
+}
+
+function logout(reasonMsg = '') {
+  U = null;
+  if (inactivityInterval) clearInterval(inactivityInterval);
+  try { sessionStorage.removeItem('gd_ses'); } catch (e) {}
+  lm = reasonMsg;
+  render();
+}
+
+const vLogin = () => S.usr.length ? `
+  <div class="lg-wrap form-sheet">
+    <div class="form-sheet-title">Control de Acceso · Ventanilla Única</div>
+    <div class="sec-bar">Autenticación de Usuario (Supabase Cloud)</div>
+    <form class="sec-body" onsubmit="login(event)">
+      <div class="stack-fld" style="margin-bottom:10px">
+        <label class="lbl">Usuario</label>
+        <input type="text" name="u" required autocomplete="username" placeholder="Ingrese su usuario">
+      </div>
+      <div class="stack-fld" style="margin-bottom:10px">
+        <label class="lbl">Contraseña</label>
+        <input type="password" name="p" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      ${lm ? `<p class="${/guardado/.test(lm) ? 'ok' : 'bad'}" style="margin:6px 0">${esc(lm)}</p>` : ''}
+      <p class="hint-txt">Nota de seguridad: La sesión se cerrará automáticamente tras 2 minutos de inactividad.</p>
+      <div style="margin-top:12px"><button class="btn" style="width:100%;justify-content:center">Ingresar al Sistema</button></div>
+    </form>
+  </div>` : `
+  <div class="lg-wrap form-sheet">
+    <div class="form-sheet-title">Configuración Inicial del Sistema</div>
+    <div class="sec-bar">Crear Cuenta de Administrador Principal</div>
+    <form class="sec-body" onsubmit="setup(event)">
+      <p class="mut" style="margin-top:0">Base de datos conectada. Registre el usuario administrador que quedará guardado en la nube.</p>
+      <div class="stack-fld" style="margin-bottom:8px"><label class="lbl">Nombre completo</label><input type="text" name="n" required></div>
+      <div class="stack-fld" style="margin-bottom:8px"><label class="lbl">Usuario</label><input type="text" name="u" required autocomplete="username"></div>
+      <div class="stack-fld" style="margin-bottom:8px"><label class="lbl">Contraseña (mín. 8 caracteres)</label><input type="password" name="p" minlength="8" required autocomplete="new-password"></div>
+      <div class="stack-fld" style="margin-bottom:8px"><label class="lbl">Repetir contraseña</label><input type="password" name="p2" required autocomplete="new-password"></div>
+      ${lm ? `<p class="bad">${esc(lm)}</p>` : ''}
+      <button class="btn" style="width:100%;justify-content:center">Guardar Administrador en SQL</button>
+    </form>
+  </div>`;
+
+/* NAVIGATION */
+let tab = 'dash', tc = false, fq = null, eb = null, rs = { c: null, j: null };
+let openGroups = { dist: true, cons: true, trd: true, inf: true, adm: false };
+let formTramite = 'Interna';
+let formTipo = 'Recibida';
+let formMedio = 'Físico';
+let formArchivo = '';
+let lastSticker = null;
+let dashDepFilter = '';
+
+function toggleGrp(g) { openGroups[g] = !openGroups[g]; render(); }
+async function goTab(k) {
+  tab = k; lm = ''; tc = false; eb = null;
+  await syncFromSupabase();
+  render();
+}
+
+const ser = c => S.sub.find(x => x.c === c);
+const serN = c => (S.ser.find(x => x.c === c) || {}).n || '';
+const opts = (a, v) => a.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+const sopts = v => S.sub.map(x => `<option value="${esc(x.c)}" ${x.c === v ? 'selected' : ''}>${esc(x.c)} – ${esc(serN(x.ser))} / ${esc(x.n)}</option>`).join('');
+
+function alerts() {
+  const r = [], i = [];
+  S.rad.filter(x => !['Respondido', 'Archivado'].includes(x.estado)).forEach(x => {
+    const d = diff(x.venc, td());
+    if (d <= 3) r.push({ x, d });
+  });
+  S.inv.forEach(x => {
+    const s = ser(x.s);
+    if (!s) return;
+    const f = addY(x.ff, s.g + s.ce), d = diff(f, td());
+    if (d <= 365) i.push({ x, s, f, d });
+  });
+  return { r, i };
+}
+
+function render() {
+  const SS = S;
+  if (U) S = { ...SS, rad: RD(), inv: RI() };
+  try { draw(); } finally { S = SS; }
+  updateTimerBadge();
+}
+
+function draw() {
+  if (U && !U.a) U = null;
+  if (!U) { nav.innerHTML = ''; m.innerHTML = vLogin(); return; }
+  if (!hasTab(tab)) tab = TABS()[0];
+  const A = alerts(), nAl = A.r.length + A.i.length;
+
+  let menuHtml = '';
+  if (hasTab('dash')) menuHtml += `<button class="nav-item ${tab === 'dash' ? 'on' : ''}" onclick="goTab('dash')"><span>📈 Tablero de Control (CMI)</span></button>`;
+  if (hasTab('ven')) menuHtml += `<button class="nav-item ${tab === 'ven' ? 'on' : ''}" onclick="goTab('ven')"><span>🏠 Ventanilla · Radicación</span></button>`;
+  if (hasTab('dist')) {
+    menuHtml += `
+      <button class="nav-grp-hdr" onclick="toggleGrp('dist')"><span>🔀 Distribución y Trámite</span><span>${openGroups.dist ? '▴' : '▾'}</span></button>
+      ${openGroups.dist ? `<div class="nav-sub"><button class="${tab === 'dist' ? 'on' : ''}" onclick="goTab('dist')"><span>Bandeja y Trazabilidad</span></button></div>` : ''}`;
+  }
+  const grpConsItems = [
+    hasTab('cons') ? ['cons', 'Consulta de Radicados', 0] : null,
+    hasTab('ale') ? ['ale', 'Alertas y Vencimientos', nAl] : null
+  ].filter(Boolean);
+  if (grpConsItems.length) {
+    menuHtml += `
+      <button class="nav-grp-hdr" onclick="toggleGrp('cons')"><span>🔍 Consulta y Control</span><span>${openGroups.cons ? '▴' : '▾'}</span></button>
+      ${openGroups.cons ? `<div class="nav-sub">${grpConsItems.map(([k, lbl, bdg]) => `<button class="${tab === k ? 'on' : ''}" onclick="goTab('${k}')"><span>${lbl}</span>${bdg ? `<span class="badge-al">${bdg}</span>` : ''}</button>`).join('')}</div>` : ''}`;
+  }
+  const grpTrdItems = [
+    hasTab('ser') ? ['ser', 'Cuadro Clasificación / TRD'] : null,
+    hasTab('inv') ? ['inv', 'Inventario Documental (AGN)'] : null,
+    hasTab('fui') ? ['fui', 'Generar Formato FUID (AGN)'] : null,
+    hasTab('rca') ? ['rca', 'Rótulos de Carpeta (PDF)'] : null,
+    hasTab('rcj') ? ['rcj', 'Rótulos de Caja (PDF)'] : null
+  ].filter(Boolean);
+  if (grpTrdItems.length) {
+    menuHtml += `
+      <button class="nav-grp-hdr" onclick="toggleGrp('trd')"><span>🗂️ TRD / Archivística</span><span>${openGroups.trd ? '▴' : '▾'}</span></button>
+      ${openGroups.trd ? `<div class="nav-sub">${grpTrdItems.map(([k, lbl]) => `<button class="${tab === k ? 'on' : ''}" onclick="goTab('${k}')"><span>${lbl}</span></button>`).join('')}</div>` : ''}`;
+  }
+  if (hasTab('inf')) {
+    menuHtml += `
+      <button class="nav-grp-hdr" onclick="toggleGrp('inf')"><span>📊 Informes</span><span>${openGroups.inf ? '▴' : '▾'}</span></button>
+      ${openGroups.inf ? `<div class="nav-sub"><button class="${tab === 'inf' ? 'on' : ''}" onclick="goTab('inf')"><span>Indicadores y Exportación</span></button></div>` : ''}`;
+  }
+  const grpAdmItems = [
+    hasTab('usr') ? ['usr', 'Usuarios y Roles'] : null,
+    hasTab('ofi') ? ['ofi', 'Oficinas y Dependencias'] : null
+  ].filter(Boolean);
+  if (grpAdmItems.length) {
+    menuHtml += `
+      <button class="nav-grp-hdr" onclick="toggleGrp('adm')"><span>⚙️ Administración</span><span>${openGroups.adm ? '▴' : '▾'}</span></button>
+      ${openGroups.adm ? `<div class="nav-sub">${grpAdmItems.map(([k, lbl]) => `<button class="${tab === k ? 'on' : ''}" onclick="goTab('${k}')"><span>${lbl}</span></button>`).join('')}</div>` : ''}`;
+  }
+
+  menuHtml += `
+    <div class="session-box">
+      <div style="font-weight:700;color:#fff">${esc(U.nom)}</div>
+      <div>${esc(ROL[U.rol].n)}${U.dep ? ' · ' + esc(U.dep) : ''}</div>
+      <div id="inact-timer" class="timer-pill">Sesión activa: 02:00</div>
+      <div style="margin-top:8px">
+        <button class="btn sec" style="width:100%;justify-content:center;padding:5px 8px;font-size:12px" onclick="logout()">Cerrar Sesión</button>
+      </div>
+    </div>`;
+
+  nav.innerHTML = menuHtml;
+  const views = { dash: vDash, ven: vVen, dist: vDist, cons: vCons, ser: vSer, inv: vInv, fui: vFui, rca: vRca, rcj: vRcj, ale: () => vAle(A), inf: vInf, usr: vUsr, ofi: vOfi };
+  m.innerHTML = views[tab]();
+}
+
+/* 0. TABLERO DE CONTROL */
+function vDash() {
+  const ent = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'Entidad Pública';
+  const radAll = dashDepFilter ? S.rad.filter(x => x.dep === dashDepFilter) : S.rad;
+  const invAll = dashDepFilter ? S.inv.filter(x => x.of === dashDepFilter) : S.inv;
+
+  const totRad = radAll.length;
+  const radCerrados = radAll.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
+  const radAbiertos = radAll.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
+
+  let semVencidos = 0, semProx = 0, semATiempo = 0;
+  radAbiertos.forEach(x => {
+    const d = diff(x.venc, td());
+    if (d < 0) semVencidos++;
+    else if (d <= 3) semProx++;
+    else semATiempo++;
+  });
+
+  const pctOportunidad = totRad ? Math.round(((totRad - semVencidos) / totRad) * 100) : 100;
+  const pctCierre = totRad ? Math.round((radCerrados / totRad) * 100) : 0;
+
+  const cntRecibida = radAll.filter(x => x.tipo === 'Recibida').length;
+  const cntEnviada = radAll.filter(x => x.tipo === 'Enviada').length;
+  const cntInterna = radAll.filter(x => x.tipo === 'Interna').length;
+
+  const cntFisico = radAll.filter(x => x.medio === 'Físico').length;
+  const cntCorreo = radAll.filter(x => x.medio === 'Correo Electrónico').length;
+  const cntSede = radAll.filter(x => x.medio === 'Sede Electrónica').length;
+  const pctDigital = totRad ? Math.round(((cntCorreo + cntSede) / totRad) * 100) : 0;
+
+  const totAsientos = invAll.length;
+  const totFolios = invAll.reduce((a, x) => a + (x.fol || 0), 0);
+  const invGestion = invAll.filter(x => (x.et || 'Central') === 'Gestión').length;
+  const invCentral = invAll.filter(x => (x.et || 'Central') === 'Central').length;
+  const totCajas = new Set(invAll.map(x => `${x.of}|${x.caja}`).filter(Boolean)).size;
+
+  const retAlertas = [];
+  invAll.forEach(x => {
+    const b = ser(x.s);
+    if (!b) return;
+    const fFin = addY(x.ff, b.g + b.ce);
+    const d = diff(fFin, td());
+    if (d <= 365) retAlertas.push({ x, b, fFin, d });
+  });
+
+  const depsList = can('rad.all') ? DEP : [U.dep];
+  const depStats = depsList.map(d => {
+    const items = S.rad.filter(x => x.dep === d);
+    const cerr = items.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
+    const pend = items.length - cerr;
+    const venc = items.filter(x => !['Respondido', 'Archivado'].includes(x.estado) && diff(x.venc, td()) < 0).length;
+    return { dep: d, total: items.length, cerr, pend, venc };
+  }).sort((a, b) => b.total - a.total);
+  const maxDepTotal = Math.max(1, ...depStats.map(d => d.total));
+
+  const serieMap = {};
+  radAll.forEach(x => { const key = x.serie || 'Sin clasificar'; serieMap[key] = (serieMap[key] || 0) + 1; });
+  const serieStats = Object.entries(serieMap).map(([cod, count]) => {
+    const b = ser(cod);
+    return { cod, nombre: b ? `${cod} · ${serN(b.ser)} / ${b.n}` : cod, count };
+  }).sort((a, b) => b.count - a.count);
+
+  const cRad = radAll.filter(x => x.estado === 'Radicado').length;
+  const cTram = radAll.filter(x => x.estado === 'En trámite').length;
+  const cResp = radAll.filter(x => x.estado === 'Respondido').length;
+  const cArch = radAll.filter(x => x.estado === 'Archivado').length;
+  const tD = Math.max(1, totRad);
+  const p1 = (cRad / tD) * 100, p2 = p1 + (cTram / tD) * 100, p3 = p2 + (cResp / tD) * 100;
+  const donutGradient = totRad
+    ? `conic-gradient(#2563eb 0% ${p1}%, #d97706 ${p1}% ${p2}%, #16a34a ${p2}% ${p3}%, #475569 ${p3}% 100%)`
+    : `conic-gradient(#cbd5e1 0% 100%)`;
+
+  const criticos = radAbiertos.map(x => ({ x, d: diff(x.venc, td()) })).sort((a, b) => a.d - b.d).slice(0, 5);
+
+  return `
+  <div class="dash-banner">
+    <div>
+      <h2>CUADRO DE MANDO INTEGRAL · GESTIÓN DOCUMENTAL Y VENTANILLA ÚNICA</h2>
+      <p>${esc(ent)} · Monitoreo Ejecutivo Ley 594 de 2000, Acuerdo AGN 060 de 2001 y Ley 1755 de 2015</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sec" onclick="exportDashboardPDF()">📄 Exportar Informe Ejecutivo PDF</button>
+      ${hasTab('ven') && can('rad.add') ? `<button class="btn ok-btn" onclick="goTab('ven')">+ Nueva Radicación</button>` : ''}
+    </div>
+  </div>
+
+  <div class="dash-filter-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-weight:700;font-size:12.5px;color:#1a3b6e">🔎 FILTRO DE SUPERVISIÓN:</span>
+      ${can('rad.all') ? `
+        <select style="width:auto;min-width:230px" onchange="dashDepFilter=this.value;render()">
+          <option value="">Todas las Dependencias / Consolidado Entidad</option>
+          ${DEP.map(d => `<option value="${esc(d)}" ${dashDepFilter === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select>
+      ` : `<span class="tag">${esc(U.dep)}</span>`}
+      ${dashDepFilter ? `<button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="dashDepFilter='';render()">Ver Toda la Entidad</button>` : ''}
+    </div>
+    <div class="mut">Fecha de corte: <b>${td()}</b> · Usuario activo: <b>${esc(U.nom)}</b> (${esc(ROL[U.rol].n)})</div>
+  </div>
+
+  <div class="dash-kpi-grid">
+    <div class="dash-kpi" style="--kpi-accent:#1f4e8c">
+      <div class="dash-kpi-top"><span>Comunicaciones Totales</span><span>📨</span></div>
+      <div class="dash-kpi-val">${totRad}</div>
+      <div class="dash-kpi-sub"><span>Rec: <b>${cntRecibida}</b> · Env: <b>${cntEnviada}</b> · Int: <b>${cntInterna}</b></span></div>
+    </div>
+    <div class="dash-kpi" style="--kpi-accent:${pctOportunidad >= 85 ? '#1e6f3d' : pctOportunidad >= 65 ? '#b4690e' : '#b92b27'}">
+      <div class="dash-kpi-top"><span>Oportunidad Legal</span><span>⚖️</span></div>
+      <div class="dash-kpi-val">${pctOportunidad}%</div>
+      <div class="dash-kpi-sub"><span>Cumplimiento términos</span><span class="pill-stat ${pctOportunidad >= 85 ? 'pill-ok' : pctOportunidad >= 65 ? 'pill-warn' : 'pill-bad'}">${semVencidos} vencido(s)</span></div>
+    </div>
+    <div class="dash-kpi" style="--kpi-accent:#0d9488">
+      <div class="dash-kpi-top"><span>Eficacia de Cierre</span><span>✅</span></div>
+      <div class="dash-kpi-val">${pctCierre}%</div>
+      <div class="dash-kpi-sub"><span>${radCerrados} atendidas de ${totRad}</span><span class="pill-stat pill-info">${radAbiertos.length} activas</span></div>
+    </div>
+    <div class="dash-kpi" style="--kpi-accent:#7c3aed">
+      <div class="dash-kpi-top"><span>Radicación Digital</span><span>💻</span></div>
+      <div class="dash-kpi-val">${pctDigital}%</div>
+      <div class="dash-kpi-sub"><span>Cero Papel (Sede/Correo)</span><span class="pill-stat pill-info">${cntCorreo + cntSede}/${totRad}</span></div>
+    </div>
+    <div class="dash-kpi" style="--kpi-accent:#b4690e">
+      <div class="dash-kpi-top"><span>Acervo Documental FUID</span><span>🗄️</span></div>
+      <div class="dash-kpi-val">${totFolios.toLocaleString('es-CO')}</div>
+      <div class="dash-kpi-sub"><span>Folios en <b>${totAsientos}</b> unid. (<b>${totCajas}</b> cajas)</span></div>
+    </div>
+  </div>
+
+  <div class="dash-grid-2">
+    <div class="dash-panel" style="grid-column: span 6">
+      <div class="dash-panel-hdr"><h3>Distribución por Estado de Trámite</h3><span class="mut">Total: ${totRad} radicados</span></div>
+      <div class="dash-panel-body">
+        <div class="donut-wrap">
+          <div class="donut-ring" style="background:${donutGradient}">
+            <div class="donut-hole">
+              <span style="font-size:20px;font-weight:800;color:#132338">${totRad}</span>
+              <span style="font-size:10.5px;color:#5a6675;font-weight:600">RADICADOS</span>
+            </div>
+          </div>
+          <ul class="legend-list">
+            <li><span><span class="legend-dot" style="background:#2563eb"></span>Radicado (Pendiente asignar)</span><b>${cRad} (${Math.round((cRad / tD) * 100)}%)</b></li>
+            <li><span><span class="legend-dot" style="background:#d97706"></span>En trámite (En gestión)</span><b>${cTram} (${Math.round((cTram / tD) * 100)}%)</b></li>
+            <li><span><span class="legend-dot" style="background:#16a34a"></span>Respondido</span><b>${cResp} (${Math.round((cResp / tD) * 100)}%)</b></li>
+            <li><span><span class="legend-dot" style="background:#475569"></span>Archivado en expediente</span><b>${cArch} (${Math.round((cArch / tD) * 100)}%)</b></li>
+          </ul>
+        </div>
+        <div style="margin-top:14px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:12px;color:#334155">
+          <span><b>Canales de ingreso:</b></span>
+          <span>Físico: <b>${cntFisico}</b> · Correo: <b>${cntCorreo}</b> · Sede Elec.: <b>${cntSede}</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-panel" style="grid-column: span 6">
+      <div class="dash-panel-hdr"><h3>Control de Términos Legales (Semáforo ANS)</h3><span class="mut">Ley 1755 / Acuerdo 060</span></div>
+      <div class="dash-panel-body">
+        <div class="sem-grid">
+          <div class="sem-card sem-bad"><div class="s-num">${semVencidos}</div><div class="s-lbl">🔴 Vencidos</div></div>
+          <div class="sem-card sem-warn"><div class="s-num">${semProx}</div><div class="s-lbl">🟡 Próximos (≤ 3 días)</div></div>
+          <div class="sem-card sem-ok"><div class="s-num">${semATiempo}</div><div class="s-lbl">🟢 En Término (> 3 días)</div></div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px">CICLO DE VIDA ARCHIVÍSTICO (LEY 594 DE 2000)</div>
+        <div class="bar-row">
+          <div class="bar-lbl-row"><span>Archivo de Gestión (Oficinas Productoras)</span><span>${invGestion} unidades</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${totAsientos ? (invGestion / totAsientos) * 100 : 0}%;background:#2563eb"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-lbl-row"><span>Archivo Central (Transferencias Primarias)</span><span>${invCentral} unidades</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${totAsientos ? (invCentral / totAsientos) * 100 : 0}%;background:#1e6f3d"></div></div>
+        </div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px">
+          <span class="mut">Unidades con retención TRD próxima a cumplir (≤ 1 año): <b class="${retAlertas.length ? 'warn' : 'ok'}">${retAlertas.length}</b></span>
+          ${hasTab('ale') ? `<button class="btn sec" style="padding:3px 9px;font-size:11.5px" onclick="goTab('ale')">Ver Alertas →</button>` : ''}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid-2">
+    <div class="dash-panel" style="grid-column: span 7">
+      <div class="dash-panel-hdr"><h3>Carga Operativa y Eficacia por Dependencia</h3><span class="mut">Atendidas vs. Pendientes</span></div>
+      <div class="dash-panel-body">
+        ${depStats.map(d => `
+          <div class="bar-row">
+            <div class="bar-lbl-row">
+              <span><b>${esc(d.dep)}</b> ${d.venc ? `<span class="pill-stat pill-bad" style="margin-left:5px">${d.venc} venc.</span>` : ''}</span>
+              <span>Total: <b>${d.total}</b> <span class="mut">(${d.cerr} cerradas · ${d.pend} activas)</span></span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${(d.cerr / maxDepTotal) * 100}%;background:#1e6f3d"></div>
+              <div class="bar-fill" style="width:${(d.pend / maxDepTotal) * 100}%;background:#eab308"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="dash-panel" style="grid-column: span 5">
+      <div class="dash-panel-hdr"><h3>Volumen por Serie / Subserie TRD</h3><span class="mut">Cuadro de Clasificación</span></div>
+      <div class="dash-panel-body">
+        ${serieStats.length ? serieStats.map(st => {
+          const pct = totRad ? Math.round((st.count / totRad) * 100) : 0;
+          return `<div class="bar-row">
+            <div class="bar-lbl-row">
+              <span style="max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(st.nombre)}">${esc(st.nombre)}</span>
+              <span><b>${st.count}</b> (${pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:#1f4e8c"></div></div>
+          </div>`;
+        }).join('') : '<p class="mut">Sin comunicaciones clasificadas aún.</p>'}
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid-2">
+    <div class="dash-panel" style="grid-column: span 8">
+      <div class="dash-panel-hdr">
+        <h3>Atención Prioritaria · Comunicaciones Activas por Vencimiento</h3>
+        ${hasTab('dist') ? `<button class="btn sec" style="padding:3px 9px;font-size:11.5px" onclick="goTab('dist')">Ir a Bandeja de Trámite →</button>` : ''}
+      </div>
+      <div class="dash-panel-body tw">
+        ${criticos.length ? `<table class="tbl">
+          <tr><th>Radicado</th><th>Dependencia</th><th>Asunto</th><th>Estado</th><th>Término</th></tr>
+          ${criticos.map(({ x, d }) => `<tr>
+            <td><b>${esc(x.id)}</b></td><td>${esc(x.dep)}</td><td>${esc(x.asunto)}</td>
+            <td><span class="tag">${esc(x.estado)}</span></td>
+            <td class="${d < 0 ? 'bad' : d <= 3 ? 'warn' : 'ok'}" style="white-space:nowrap">${d < 0 ? 'Vencido (' + (-d) + ' d)' : d === 0 ? 'Vence HOY' : d + ' d restantes'}</td>
+          </tr>`).join('')}
+        </table>` : '<p class="ok" style="margin:0">No existen comunicaciones pendientes de respuesta.</p>'}
+      </div>
+    </div>
+
+    <div class="dash-panel" style="grid-column: span 4">
+      <div class="dash-panel-hdr"><h3>Accesos Rápidos Normativos</h3></div>
+      <div class="dash-panel-body">
+        <div class="quick-actions">
+          ${hasTab('ven') ? `<button class="qa-btn" onclick="goTab('ven')">📨 <span>Radicar Comunicación Oficial</span></button>` : ''}
+          ${hasTab('fui') ? `<button class="qa-btn" onclick="goTab('fui')">📋 <span>Generar FUID Oficial AGN</span></button>` : ''}
+          ${hasTab('rca') ? `<button class="qa-btn" onclick="goTab('rca')">🗂️ <span>Rótulos de Carpeta (2×4)</span></button>` : ''}
+          ${hasTab('rcj') ? `<button class="qa-btn" onclick="goTab('rcj')">📦 <span>Rótulos de Caja de Archivo</span></button>` : ''}
+          ${hasTab('ser') ? `<button class="qa-btn" onclick="goTab('ser')">📑 <span>Consultar TRD / CCD</span></button>` : ''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function exportDashboardPDF() {
+  if (!window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const ent = ((S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'ENTIDAD PÚBLICA').toUpperCase();
+  const radAll = dashDepFilter ? S.rad.filter(x => x.dep === dashDepFilter) : S.rad;
+  const invAll = dashDepFilter ? S.inv.filter(x => x.of === dashDepFilter) : S.inv;
+  const totRad = radAll.length;
+  const radCerrados = radAll.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
+  const radAbiertos = radAll.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
+  const semVencidos = radAbiertos.filter(x => diff(x.venc, td()) < 0).length;
+  const pctOportunidad = totRad ? Math.round(((totRad - semVencidos) / totRad) * 100) : 100;
+  const pctCierre = totRad ? Math.round((radCerrados / totRad) * 100) : 0;
+  const totFolios = invAll.reduce((a, x) => a + (x.fol || 0), 0);
+
+  doc.setFillColor(26, 59, 110); doc.rect(14, 14, 187.9, 22, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+  doc.text('INFORME EJECUTIVO · CUADRO DE MANDO INTEGRAL (CMI)', 107.95, 22, { align: 'center' });
+  doc.setFontSize(9.5); doc.text(`${ent} · LEY 594 DE 2000 Y ACUERDO AGN 060 DE 2001`, 107.95, 28, { align: 'center' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+  doc.text(`Fecha de corte: ${td()} | Alcance: ${dashDepFilter || 'Consolidado General'} | Generado por: ${U.nom}`, 107.95, 33, { align: 'center' });
+
+  doc.autoTable({
+    startY: 40, margin: { left: 14, right: 14 }, theme: 'grid',
+    headStyles: { fillColor: [230, 236, 242], textColor: [20, 30, 45], fontStyle: 'bold' },
+    styles: { fontSize: 9, cellPadding: 3 },
+    head: [['INDICADOR DE GESTIÓN', 'VALOR', 'ESTÁNDAR / NORMA APLICABLE']],
+    body: [
+      ['Total Comunicaciones Radicadas', String(totRad), 'Acuerdo AGN 060 de 2001 · Art. 5'],
+      ['Índice de Oportunidad Legal', `${pctOportunidad}% (${semVencidos} vencidos)`, 'Ley 1755 de 2015 (Términos de respuesta)'],
+      ['Eficacia de Cierre de Trámites', `${pctCierre}% (${radCerrados}/${totRad})`, 'Control de gestión y trazabilidad'],
+      ['Unidades Documentales Inventariadas', `${invAll.length} asientos (${totFolios} folios)`, 'Ley 594 de 2000 · Formato Único FUID (AGN)']
+    ]
+  });
+
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 6, margin: { left: 14, right: 14 }, theme: 'grid',
+    headStyles: { fillColor: [26, 59, 110], textColor: [255, 255, 255], fontStyle: 'bold' },
+    styles: { fontSize: 8.5, cellPadding: 2.5 },
+    head: [['DEPENDENCIA', 'TOTAL RADICADOS', 'CERRADOS', 'ACTIVOS', 'VENCIDOS']],
+    body: DEP.map(d => {
+      const items = S.rad.filter(x => x.dep === d);
+      const cerr = items.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
+      const pend = items.length - cerr;
+      const venc = items.filter(x => !['Respondido', 'Archivado'].includes(x.estado) && diff(x.venc, td()) < 0).length;
+      return [d, String(items.length), String(cerr), String(pend), String(venc)];
+    })
+  });
+  doc.save(`Cuadro_Mando_Gestion_Documental_${td()}.pdf`);
+}
+
+/* 1. VENTANILLA ÚNICA */
+function nextRadPreview() {
+  const y = new Date().getFullYear();
+  return `RAD-${y}-${String(S.rad.length + 1).padStart(6, '0')}`;
+}
+function setFormTramite(val) {
+  formTramite = val;
+  if (val === 'Interna') formTipo = 'Interna';
+  else if (formTipo === 'Interna') formTipo = 'Recibida';
+  render();
+}
+function setFormTipo(val) { formTipo = val; render(); }
+function setFormMedio(val) { formMedio = val; render(); }
+function onFilePick(inp) {
+  formArchivo = inp.files && inp.files[0] ? inp.files[0].name : '';
+  const lbl = document.getElementById('file-lbl');
+  if (lbl) lbl.textContent = formArchivo ? `Archivo cargado: ${formArchivo}` : 'Arrastrar y cargar archivo (PDF, Word, firmados digitalmente)';
+}
+
+function vVen() {
+  const nextId = nextRadPreview();
+  const isExt = formTramite === 'Externa';
+
+  return `
+  ${can('rad.add') ? `
+  <form class="form-sheet" id="frm-rad" onsubmit="addRad(event)">
+    <div class="form-sheet-title">FORMULARIO DE RADICACIÓN DE COMUNICACIONES OFICIALES</div>
+
+    <div class="sec-bar">INFORMACIÓN DE RADICACIÓN</div>
+    <div class="sec-body">
+      <div class="f-row">
+        <div class="c-6 inline-fld">
+          <label class="lbl">Tipo de Trámite</label>
+          <div class="radio-grp">
+            <label><input type="radio" name="tramite" value="Interna" ${formTramite === 'Interna' ? 'checked' : ''} onchange="setFormTramite('Interna')"> Interna</label>
+            <label><input type="radio" name="tramite" value="Externa" ${formTramite === 'Externa' ? 'checked' : ''} onchange="setFormTramite('Externa')"> Externa</label>
+          </div>
+        </div>
+        <div class="c-6 inline-fld">
+          <label class="lbl">Días de Término</label>
+          <input type="number" name="dias" min="1" max="180" value="15" style="max-width:110px">
+          <span class="hint-txt">Acuerdo 060 / Ley 1755</span>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="c-12 inline-fld">
+          <label class="lbl">Tipo de Comunicación</label>
+          <div class="radio-grp">
+            <label><input type="radio" name="tipo" value="Enviada" ${formTipo === 'Enviada' ? 'checked' : ''} onchange="setFormTipo('Enviada')"> Enviada</label>
+            <label><input type="radio" name="tipo" value="Recibida" ${formTipo === 'Recibida' ? 'checked' : ''} onchange="setFormTipo('Recibida')"> Recibida</label>
+            <label><input type="radio" name="tipo" value="Interna" ${formTipo === 'Interna' ? 'checked' : ''} onchange="setFormTipo('Interna')"> Interna</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="c-6 inline-fld">
+          <label class="lbl">Número de Radicado</label>
+          <input type="text" name="radNum" value="${esc(nextId)}" readonly style="max-width:190px">
+          <span class="hint-txt">Generado secuencialmente en SQL.</span>
+        </div>
+        <div class="c-6 inline-fld">
+          <label class="lbl sm">Fecha y Hora</label>
+          <input type="text" name="fechaHora" value="${esc(nowStr())}" readonly>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-bar">DATOS DEL REMITENTE / ORIGEN</div>
+    <div class="sec-body">
+      <div class="sub-group-lbl">Para comunicaciones externas:</div>
+      <div class="f-row">
+        <div class="c-6 inline-fld"><label class="lbl">Nombre o Razón Social</label><input type="text" name="remNombre" ${isExt ? 'required' : ''} placeholder="Ciudadano, empresa o entidad externa"></div>
+        <div class="c-6 inline-fld"><label class="lbl">Tipo y No. Identificación</label><input type="text" name="remId" placeholder="CC / NIT"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-4 inline-fld"><label class="lbl">Dirección</label><input type="text" name="remDir" placeholder="Dirección física"></div>
+        <div class="c-2 inline-fld"><label class="lbl xs">Ciudad</label><input type="text" name="remCiudad" value="Popayán"></div>
+        <div class="c-3 inline-fld"><label class="lbl xs">Correo</label><input type="email" name="remEmail" placeholder="correo@dominio.com"></div>
+        <div class="c-3 inline-fld"><label class="lbl xs">Teléfono</label><input type="text" name="remTel" placeholder="Teléfono"></div>
+      </div>
+
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">Para comunicaciones internas:</div>
+      <div class="f-row">
+        <div class="c-6 inline-fld"><label class="lbl">Dependencia Origen</label><select name="depOrigen"><option value="">-- Seleccione dependencia origen --</option>${opts(DEP)}</select></div>
+        <div class="c-6 inline-fld"><label class="lbl">Funcionario Responsable</label><input type="text" name="funcOrigen" value="${!isExt ? esc(U.nom) : ''}" placeholder="Nombre del funcionario remitente"></div>
+      </div>
+    </div>
+
+    <div class="sec-bar">DATOS DEL DESTINATARIO / DESTINO</div>
+    <div class="sec-body">
+      <div class="f-row">
+        <div class="c-5 inline-fld"><label class="lbl">Dependencia Destino</label><select name="dep" required>${opts(DEP)}</select></div>
+        <div class="c-4 inline-fld"><label class="lbl xs">Cargo</label><input type="text" name="destCargo" placeholder="Cargo destinatario"></div>
+        <div class="c-3 inline-fld"><label class="lbl xs">Ciudad</label><input type="text" name="destCiudad" value="Popayán"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-6 inline-fld"><label class="lbl">Nombre del Destinatario</label><input type="text" name="destNombre" placeholder="Nombre del funcionario o destinatario"></div>
+        <div class="c-6 inline-fld"><label class="lbl">Dirección / Correo entrega</label><input type="text" name="destDir" placeholder="Oficina interna o dirección de envío"></div>
+      </div>
+    </div>
+
+    <div class="sec-bar">DATOS DE LA COMUNICACIÓN (Clasificación Archivística)</div>
+    <div class="sec-body">
+      <div class="f-row">
+        <div class="c-6 inline-fld"><label class="lbl">Asunto</label><input type="text" name="asu" required placeholder="Síntesis clara del contenido de la comunicación"></div>
+        <div class="c-3 inline-fld"><label class="lbl sm">Número de Anexos</label><input type="number" name="anexos" min="0" value="0"></div>
+        <div class="c-3 inline-fld"><label class="lbl xs">Folios</label><input type="number" name="folios" min="1" value="1"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-12 inline-fld">
+          <label class="lbl">Medio de Recepción/Envío</label>
+          <div class="radio-grp">
+            <label><input type="radio" name="medio" value="Físico" ${formMedio === 'Físico' ? 'checked' : ''} onchange="setFormMedio('Físico')"> Físico</label>
+            <label><input type="radio" name="medio" value="Correo Electrónico" ${formMedio === 'Correo Electrónico' ? 'checked' : ''} onchange="setFormMedio('Correo Electrónico')"> Correo Electrónico</label>
+            <label><input type="radio" name="medio" value="Sede Electrónica" ${formMedio === 'Sede Electrónica' ? 'checked' : ''} onchange="setFormMedio('Sede Electrónica')"> Sede Electrónica</label>
+          </div>
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="c-7 inline-fld"><label class="lbl">Serie / Subserie TRD</label><select name="serie">${sopts()}</select></div>
+        <div class="c-5"><span class="hint-txt">(Clasificación basada en la Tabla de Retención Documental vigente)</span></div>
+      </div>
+      <div class="f-row">
+        <div class="c-7 inline-fld"><label class="lbl">Expediente Asociado</label><input type="text" name="expediente" placeholder="ej. EXP-2026-001"></div>
+        <div class="c-5"><span class="hint-txt">(Para vinculación archivística al expediente electrónico o físico)</span></div>
+      </div>
+    </div>
+
+    <div class="sec-bar">SOPORTE DIGITAL</div>
+    <div class="sec-body">
+      <div class="f-row">
+        <div class="c-3"><label class="lbl" style="font-weight:700;font-size:12.5px">Adjuntar documento y anexos<br><span class="mut">(PDF, Word, etc.)</span></label></div>
+        <div class="c-9">
+          <label class="drop-zone" style="display:block">
+            <input type="file" style="display:none" accept=".pdf,.doc,.docx,.png,.jpg" onchange="onFilePick(this)">
+            <span id="file-lbl">${formArchivo ? 'Archivo seleccionado: ' + esc(formArchivo) : 'Arrastrar y cargar archivo (PDF, firmados digitalmente)'}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="submit" class="btn">Radicar en Base de Datos y Generar Sticker</button>
+        <button type="button" class="btn sec" onclick="resetRadForm()">Cancelar</button>
+      </div>
+      <div>
+        ${lastSticker ? `<button type="button" class="btn sec" onclick="openStickerModal('${esc(lastSticker)}')">🖨️ Imprimir Último Rótulo (${esc(lastSticker)})</button>` : `<span class="hint-txt">Cumplimiento Acuerdo AGN 060 de 2001 · Art. 5</span>`}
+      </div>
+    </div>
+  </form>` : '<div class="card"><p>Su perfil tiene permisos de consulta y trámite.</p></div>'}
+
+  <h2 class="sec-h">Últimos Radicados Registrados (${S.rad.length})</h2>
+  ${renderRadTable(S.rad.slice().reverse().slice(0, 8))}`;
+}
+
+function resetRadForm() { formArchivo = ''; const f = document.getElementById('frm-rad'); if (f) f.reset(); render(); }
+
+async function addRad(e) {
+  e.preventDefault();
+  if (!can('rad.add')) return;
+  const f = new FormData(e.target);
+  const { count } = await sb.from('radicados').select('*', { count: 'exact', head: true });
+  const y = new Date().getFullYear();
+  const id = `RAD-${y}-${String((count || 0) + 1).padStart(6, '0')}`;
+  const tramite = f.get('tramite') || 'Externa';
+  const tipo = f.get('tipo') || 'Recibida';
+  const rem = tramite === 'Interna'
+    ? `${f.get('depOrigen') || 'Dependencia Interna'} (${f.get('funcOrigen') || U.nom})`
+    : (f.get('remNombre') || 'Remitente Externo');
+  const hora = new Date().toTimeString().slice(0, 8);
+  const venc = addD(td(), +f.get('dias') || 15);
+
+  const { error } = await sb.from('radicados').insert([{
+    id, tramite, tipo, fecha: td(), hora, remitente: rem,
+    id_rem: f.get('remId') || '', dir_rem: f.get('remDir') || '', ciudad_rem: f.get('remCiudad') || '',
+    email_rem: f.get('remEmail') || '', tel_rem: f.get('remTel') || '',
+    dep_origen: f.get('depOrigen') || '', func_origen: f.get('funcOrigen') || '',
+    dep_destino: f.get('dep'), dest_nombre: f.get('destNombre') || '', dest_cargo: f.get('destCargo') || '',
+    dest_ciudad: f.get('destCiudad') || '', dest_dir: f.get('destDir') || '',
+    asunto: f.get('asu'), anexos: +f.get('anexos') || 0, folios: +f.get('folios') || 1,
+    medio: f.get('medio') || 'Físico', serie_codigo: f.get('serie'),
+    expediente: f.get('expediente') || '', archivo_nombre: formArchivo || '',
+    vencimiento: venc, estado: 'Radicado'
+  }]);
+
+  if (error) { alert('Error guardando radicado en SQL: ' + error.message); return; }
+
+  await sb.from('radicados_movimientos').insert([{
+    radicado_id: id, fecha: td(), dependencia_destino: f.get('dep'),
+    estado: 'Radicado', nota: `Radicación ${tramite}/${tipo} (${f.get('medio')})`, usuario: U.u
+  }]);
+
+  lastSticker = id;
+  formArchivo = '';
+  await syncFromSupabase();
+  render();
+  openStickerModal(id);
+}
+
+function openStickerModal(id) {
+  const r = S.rad.find(x => x.id === id);
+  if (!r) return;
+  const ent = (S.cfg && S.cfg.ent) || 'REPÚBLICA DE COLOMBIA - ENTIDAD PÚBLICA';
+  document.getElementById('modal-root').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <div class="sec-bar" style="display:flex;justify-content:space-between;align-items:center">
+        <span>RÓTULO / STICKER DE RADICACIÓN (ACUERDO 060)</span>
+        <button onclick="closeModal()" style="border:0;background:none;font-weight:700;cursor:pointer">✕</button>
+      </div>
+      <div class="sticker-box">
+        <div style="text-align:center;font-weight:700;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:6px">${esc(ent.toUpperCase())}<br>VENTANILLA ÚNICA DE CORRESPONDENCIA</div>
+        <div><b>RADICADO:</b> <span style="font-size:14px">${esc(r.id)}</span></div>
+        <div><b>FECHA/HORA:</b> ${esc(r.fecha)} ${esc(r.hora || '')}</div>
+        <div><b>TRÁMITE:</b> ${esc(r.tramite)} · ${esc(r.tipo)} (${esc(r.medio)})</div>
+        <div><b>ORIGEN:</b> ${esc(r.remitente)}</div>
+        <div><b>DESTINO:</b> ${esc(r.dep)}</div>
+        <div><b>FOLIOS:</b> ${r.folios || 1} &nbsp;|&nbsp; <b>ANEXOS:</b> ${r.anexos || 0}</div>
+        <div><b>SERIE TRD:</b> ${esc(r.serie)}</div>
+        <div style="margin-top:6px;text-align:center;letter-spacing:3px;font-weight:700;border-top:1px dashed #000;padding-top:4px">|||| ||| || |||| ||| ||||</div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="downloadStickerPDF('${esc(r.id)}')">📄 Descargar Sticker PDF</button>
+        <button class="btn sec" onclick="closeModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>`;
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+function downloadStickerPDF(id) {
+  const r = S.rad.find(x => x.id === id);
+  if (!r || !window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [60, 100] });
+  const ent = ((S.cfg && S.cfg.ent) || 'ENTIDAD PÚBLICA').toUpperCase();
+  doc.setDrawColor(20); doc.rect(3, 3, 94, 54);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text(ent, 50, 8, { align: 'center' });
+  doc.setFontSize(7.5); doc.text('VENTANILLA ÚNICA DE CORRESPONDENCIA', 50, 12, { align: 'center' });
+  doc.line(3, 14, 97, 14);
+  doc.setFontSize(10); doc.text(`RADICADO: ${r.id}`, 6, 20);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+  doc.text(`Fecha y Hora: ${r.fecha} ${r.hora || ''}`, 6, 25);
+  doc.text(`Trámite: ${r.tramite} - ${r.tipo} (${r.medio})`, 6, 30);
+  doc.text(`Origen: ${String(r.remitente).slice(0, 42)}`, 6, 35);
+  doc.text(`Destino: ${r.dep}`, 6, 40);
+  doc.text(`Folios: ${r.folios || 1}   Anexos: ${r.anexos || 0}   TRD: ${r.serie}`, 6, 45);
+  doc.line(6, 48, 94, 48); doc.setFont('courier', 'bold'); doc.text(`*${r.id}*`, 50, 53, { align: 'center' });
+  doc.save(`Sticker_${r.id}.pdf`);
+}
+
+/* 2. DISTRIBUCIÓN Y CONSULTA */
+function vDist() {
+  const activos = S.rad.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
+  return `<h2 class="sec-h">Distribución y Trámite de Comunicaciones Activas (${activos.length})</h2>
+    <p class="mut">Gestione la reasignación entre dependencias y registre el avance de respuesta según términos de ley.</p>
+    ${renderRadTable(activos.slice().reverse())}`;
+}
+
+let qCons = '';
+function vCons() {
+  const list = S.rad.slice().reverse().filter(x => !qCons || JSON.stringify(x).toLowerCase().includes(qCons.toLowerCase()));
+  return `<h2 class="sec-h">Consulta General de Comunicaciones Oficiales (${list.length})</h2>
+    <div class="card" style="display:flex;gap:10px;align-items:center">
+      <input type="text" value="${esc(qCons)}" oninput="qCons=this.value;render()" placeholder="Buscar por número de radicado, remitente, asunto, expediente o dependencia...">
+      ${qCons ? `<button class="btn sec" onclick="qCons='';render()">Limpiar</button>` : ''}
+    </div>
+    ${renderRadTable(list)}`;
+}
+
+function renderRadTable(lista) {
+  if (!lista.length) return `<div class="card"><p class="mut" style="margin:0">No hay comunicaciones registradas para mostrar.</p></div>`;
+  return `<div class="card tw"><table class="tbl">
+    <tr><th>Radicado / Trámite</th><th>Fecha</th><th>Remitente y Asunto</th><th>Destino</th><th>Término</th><th>Estado</th><th>Trazabilidad / Acción</th></tr>
+    ${lista.map(x => {
+      const d = diff(x.venc, td());
+      const open = !['Respondido', 'Archivado'].includes(x.estado);
+      const cls = open ? (d < 0 ? 'bad' : d <= 3 ? 'warn' : 'ok') : 'mut';
+      return `<tr>
+        <td><b>${esc(x.id)}</b><br><span class="mut">${esc(x.tramite || 'Externa')} · ${esc(x.tipo)}</span><br><button class="btn sec" style="padding:2px 6px;font-size:11px;margin-top:4px" onclick="openStickerModal('${esc(x.id)}')">Sticker</button></td>
+        <td>${esc(x.fecha)}<br><span class="mut">${esc(x.medio || '')}</span></td>
+        <td><b>${esc(x.remitente)}</b><br>${esc(x.asunto)}<br><span class="mut">Folios: ${x.folios || 1} · Anexos: ${x.anexos || 0}${x.expediente ? ' · Exp: ' + esc(x.expediente) : ''}</span></td>
+        <td>${esc(x.dep)}</td>
+        <td class="${cls}">${esc(x.venc)}${open ? `<br>${d < 0 ? 'Vencido hace ' + (-d) + ' d' : d + ' d restantes'}` : ''}</td>
+        <td><span class="tag">${esc(x.estado)}</span></td>
+        <td style="min-width:210px">
+          <details>
+            <summary style="cursor:pointer;font-weight:600;color:#1a3b6e">Historial (${x.mov.length})</summary>
+            <ul class="tl">${x.mov.map(v => `<li><b>${v.f}</b> · ${esc(v.e)} → ${esc(v.a)}<br><span class="mut">${esc(v.n)}${v.p ? ' · ' + esc(v.p) : ''}</span></li>`).join('')}</ul>
+            ${can('rad.mov') ? `
+              <form onsubmit="mov(event,'${esc(x.id)}')" style="margin-top:8px;border-top:1px solid #d5dde5;padding-top:6px">
+                <div class="stack-fld"><label class="lbl">Remitir a</label><select name="a">${opts(DEP, x.dep)}</select></div>
+                <div class="stack-fld" style="margin-top:4px"><label class="lbl">Estado</label><select name="e">${opts(EST, x.estado)}</select></div>
+                <div class="stack-fld" style="margin-top:4px"><label class="lbl">Observación</label><input type="text" name="n" placeholder="Nota de trámite"></div>
+                <button class="btn" style="margin-top:6px;padding:4px 10px;font-size:12px">Registrar</button>
+              </form>` : ''}
+          </details>
+        </td>
+      </tr>`;
+    }).join('')}
+  </table></div>`;
+}
+
+async function mov(e, id) {
+  e.preventDefault();
+  if (!can('rad.mov')) return;
+  const f = new FormData(e.target);
+  const nuevaDep = f.get('a');
+  const nuevoEst = f.get('e');
+  const nota = f.get('n') || 'Actualización de trámite';
+
+  const { error } = await sb.from('radicados').update({ dep_destino: nuevaDep, estado: nuevoEst }).eq('id', id);
+  if (error) { alert('Error actualizando radicado: ' + error.message); return; }
+
+  await sb.from('radicados_movimientos').insert([{
+    radicado_id: id, fecha: td(), dependencia_destino: nuevaDep, estado: nuevoEst, nota, usuario: U.u
+  }]);
+
+  await syncFromSupabase();
+  render();
+}
+
+/* 3. RÓTULOS DE CARPETA Y CAJA */
+const rU = q => S.inv
+  .filter(x => (!q.of || x.of === q.of) && (!q.c || String(x.caja) === q.c))
+  .sort((a, b) => String(a.caja).localeCompare(String(b.caja), undefined, { numeric: true }) || String(a.carp).localeCompare(String(b.carp), undefined, { numeric: true }));
+
+function rForm(t, q, tt, desc) {
+  const all = can('inv.all');
+  const cnt = d => S.inv.filter(x => x.of === d).length;
+  return `
+  <div class="form-sheet">
+    <div class="form-sheet-title">${tt}</div>
+    <div class="sec-bar">FILTROS DE GENERACIÓN ARCHIVÍSTICA</div>
+    <form class="sec-body" onsubmit="genR(event,'${t}')">
+      <p class="mut" style="margin-top:0">${desc}</p>
+      <div class="f-row">
+        <div class="c-6 inline-fld">
+          <label class="lbl">Oficina Productora</label>
+          <select name="of" ${all ? '' : 'disabled'}>
+            ${all ? `<option value="">Todas las oficinas (${S.inv.length} unidades)</option>` : ''}
+            ${(all ? DEP : [U.dep]).map(d => `<option value="${esc(d)}" ${d === q.of ? 'selected' : ''}>${esc(d)} (${cnt(d)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="c-4 inline-fld"><label class="lbl sm">N.º de Caja</label><input type="text" name="c" value="${esc(q.c)}" placeholder="Vacío = Todas"></div>
+        <div class="c-2"><button class="btn" style="width:100%;justify-content:center">Filtrar</button></div>
+      </div>
+    </form>
+  </div>`;
+}
+
+function genR(e, t) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  rs[t] = { of: can('inv.all') ? f.get('of') : U.dep, c: f.get('c').trim() };
+  render();
+}
+
+function vacio(q) {
+  return `<div class="card"><p>No hay unidades inventariadas${q.of ? ' en <b>' + esc(q.of) + '</b>' : ''}${q.c ? ' en la caja <b>' + esc(q.c) + '</b>' : ''}.</p>
+  <p class="mut">Registre unidades en «Inventario Documental (AGN)» para generar sus rótulos automáticamente.</p></div>`;
+}
+
+let rotCfg = {
+  entidad: 'SERVICIO NACIONAL DE APRENDIZAJE',
+  centro: 'Centro de Gestión Administrativa',
+  programa: 'Programa de Articulación con la Educación Media',
+  fondo: '',
+  seccion: 'SENA',
+  subseccion: ''
+};
+
+function vRca() {
+  const q = rs.c || { of: can('inv.all') ? '' : U.dep, c: '' };
+  const L = rU(q);
+  const pages = [];
+  for (let i = 0; i < L.length; i += 8) pages.push(L.slice(i, i + 8));
+  const defaultFondo = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'Alcaldía Municipal';
+
+  return rForm('c', q, 'GENERACIÓN DE RÓTULOS DE CARPETA (2 COLUMNAS × 4 FILAS)', 'Distribución exacta en hoja tamaño Carta vertical: 8 rótulos por hoja organizados en 2 columnas de 4 rótulos cada una.') + `
+  <div class="form-sheet">
+    <div class="sec-bar">ENCABEZADO INSTITUCIONAL Y JERARQUÍA DEL RÓTULO DE CARPETA</div>
+    <div class="sec-body">
+      <div class="f-row">
+        <div class="c-4 stack-fld"><label class="lbl">Entidad / Encabezado Línea 1</label><input type="text" value="${esc(rotCfg.entidad)}" oninput="rotCfg.entidad=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Centro / Dependencia Línea 2</label><input type="text" value="${esc(rotCfg.centro)}" oninput="rotCfg.centro=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Programa / Unidad Línea 3</label><input type="text" value="${esc(rotCfg.programa)}" oninput="rotCfg.programa=this.value" onblur="render()"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-4 stack-fld"><label class="lbl">FONDO</label><input type="text" value="${esc(rotCfg.fondo || defaultFondo)}" oninput="rotCfg.fondo=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">SECCIÓN</label><input type="text" value="${esc(rotCfg.seccion)}" oninput="rotCfg.seccion=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">SUBSECCIÓN (Vacío = Oficina del inventario)</label><input type="text" value="${esc(rotCfg.subseccion)}" oninput="rotCfg.subseccion=this.value" onblur="render()"></div>
+      </div>
+    </div>
+  </div>
+  ` + (L.length ? `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div><b>Total carpetas filtradas: ${L.length}</b> · Se generarán <b>${pages.length} hoja(s) tamaño Carta</b>.</div>
+      <button class="btn ok-btn" onclick="exportCarpetasPDF()">📄 Descargar PDF Rótulos de Carpeta (2 col × 4 filas)</button>
+    </div>
+    ${pages.map((pg, idx) => `
+      <div class="carpeta-preview-sheet">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;color:#344456;font-weight:700;border-bottom:1px solid #d5dce4;padding-bottom:6px">
+          <span>HOJA TAMAÑO CARTA N.º ${idx + 1} DE ${pages.length}</span>
+          <span>Rótulos ${idx * 8 + 1} al ${idx * 8 + pg.length}</span>
+        </div>
+        <div class="carpeta-grid-8">${pg.map(x => rotCarpetaHTML(x)).join('')}</div>
+      </div>`).join('')}
+  ` : vacio(q));
+}
+
+function getCarpetaData(x) {
+  const b = ser(x.s) || {};
+  const se = S.ser.find(y => y.c === b.ser) || {};
+  const entDefault = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'Alcaldía Municipal';
+  const of = x.of || '';
+  const oc = (S.ofc[of] || {}).cod;
+  const nc = S.inv.filter(y => y.of === of && y.caja === x.caja).length;
+  const tj = new Set(S.inv.filter(y => y.of === of).map(y => y.caja)).size;
+  return {
+    entidad: (rotCfg.entidad || 'SERVICIO NACIONAL DE APRENDIZAJE').toUpperCase(),
+    centro: rotCfg.centro || 'Centro de Gestión Administrativa',
+    programa: rotCfg.programa || 'Programa de Articulación con la Educación Media',
+    fondo: (rotCfg.fondo || entDefault).toUpperCase(),
+    seccion: (rotCfg.seccion || 'SENA').toUpperCase(),
+    subseccion: (rotCfg.subseccion || ((oc ? oc + ' ' : '') + of)).toUpperCase(),
+    serie: ((se.c || b.ser || '') + (se.n ? ' ' + se.n : '')).trim().toUpperCase(),
+    subserie: ((b.c || x.s || '') + ' ' + (b.n || x.u || '')).trim().toUpperCase(),
+    folios: x.fol ? String(x.fol) : '',
+    carpeta: `${x.carp || '1'}/${nc || 1}`,
+    caja: `${x.caja || '1'}/${tj || 1}`
+  };
+}
+
+function senaLogoSVG() {
+  return `<svg width="64" height="44" viewBox="0 0 120 82" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="14" r="10" fill="#ff6600"/><text x="60" y="38" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="18" fill="#ff6600" letter-spacing="1.5">SENA</text><path d="M12 44 H52 L32 76 H22 L39 50 H12 Z" fill="#ff6600"/><path d="M108 44 H68 L88 76 H98 L81 50 H108 Z" fill="#ff6600"/></svg>`;
+}
+
+function rotCarpetaHTML(x) {
+  const d = getCarpetaData(x);
+  return `<div class="rot-carp-card"><div class="rot-carp-top-green"></div><table>
+    <tr><td class="rot-logo-cell">${senaLogoSVG()}</td><td class="rot-hdr-cell"><div>${esc(d.entidad)}</div><div>${esc(d.centro)}</div><div>${esc(d.programa)}</div></td></tr>
+    <tr><th>FONDO:</th><td>${esc(d.fondo)}</td></tr><tr><th>SECCION:</th><td>${esc(d.seccion)}</td></tr>
+    <tr><th>SUBSECCION:</th><td>${esc(d.subseccion)}</td></tr><tr><th>SERIE</th><td>${esc(d.serie)}</td></tr>
+    <tr><th>SUBSERIE:</th><td>${esc(d.subserie)}</td></tr><tr><th>N° FOLIOS</th><td>${esc(d.folios)}</td></tr>
+    <tr><th>N° CARPETAS</th><td>${esc(d.carpeta)}</td></tr><tr><th>N° CAJA</th><td>${esc(d.caja)}</td></tr>
+  </table></div>`;
+}
+
+function exportCarpetasPDF() {
+  const q = rs.c || { of: can('inv.all') ? '' : U.dep, c: '' };
+  const L = rU(q);
+  if (!L.length || !window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const pageW = 215.9, pageH = 279.4, marginX = 9, marginY = 9, gapX = 6, gapY = 5.5, cols = 2, rows = 4;
+  const cardW = (pageW - marginX * 2 - gapX * (cols - 1)) / cols;
+  const cardH = (pageH - marginY * 2 - gapY * (rows - 1)) / rows;
+
+  L.forEach((item, idx) => {
+    if (idx > 0 && idx % 8 === 0) doc.addPage('letter', 'portrait');
+    const posInPage = idx % 8, col = posInPage % cols, row = Math.floor(posInPage / cols);
+    const x0 = marginX + col * (cardW + gapX), y0 = marginY + row * (cardH + gapY);
+    const d = getCarpetaData(item);
+    const lblW = cardW * 0.34, valW = cardW - lblW, greenH = 3.2, headerH = 17.5, bodyH = cardH - greenH - headerH;
+    const fieldRows = [['FONDO:', d.fondo], ['SECCION:', d.seccion], ['SUBSECCION:', d.subseccion], ['SERIE', d.serie], ['SUBSERIE:', d.subserie], ['N° FOLIOS', d.folios], ['N° CARPETAS', d.carpeta], ['N° CAJA', d.caja]];
+    const rowH = bodyH / fieldRows.length;
+
+    doc.setFillColor(23, 155, 77); doc.setDrawColor(15, 15, 15); doc.setLineWidth(0.35);
+    doc.rect(x0, y0, cardW, greenH, 'FD');
+    const yHdr = y0 + greenH;
+    doc.setFillColor(255, 255, 255); doc.rect(x0, yHdr, lblW, headerH, 'FD'); doc.rect(x0 + lblW, yHdr, valW, headerH, 'FD');
+    const cx = x0 + lblW / 2;
+    doc.setFillColor(255, 102, 0); doc.setDrawColor(255, 102, 0); doc.circle(cx, yHdr + 3.4, 1.7, 'F');
+    doc.setTextColor(255, 102, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2); doc.text('SENA', cx, yHdr + 8.3, { align: 'center' });
+    doc.setLineWidth(1.1); doc.line(cx - 9, yHdr + 9.8, cx - 1.5, yHdr + 9.8); doc.line(cx - 1.5, yHdr + 9.8, cx - 5.5, yHdr + 15.5);
+    doc.line(cx + 9, yHdr + 9.8, cx + 1.5, yHdr + 9.8); doc.line(cx + 1.5, yHdr + 9.8, cx + 5.5, yHdr + 15.5);
+
+    doc.setTextColor(15, 15, 15); doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(6.7);
+    doc.text(doc.splitTextToSize(d.entidad, valW - 3)[0] || '', x0 + lblW + valW / 2, yHdr + 4.3, { align: 'center' });
+    doc.text(doc.splitTextToSize(d.centro, valW - 3)[0] || '', x0 + lblW + valW / 2, yHdr + 8.1, { align: 'center' });
+    doc.text(doc.splitTextToSize(d.programa, valW - 3).slice(0, 2), x0 + lblW + valW / 2, yHdr + 11.8, { align: 'center' });
+
+    doc.setDrawColor(15, 15, 15); doc.setLineWidth(0.3);
+    let curY = yHdr + headerH;
+    fieldRows.forEach(([label, val]) => {
+      doc.setFillColor(255, 255, 255); doc.rect(x0, curY, lblW, rowH, 'FD'); doc.rect(x0 + lblW, curY, valW, rowH, 'FD');
+      doc.setTextColor(15, 15, 15); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8);
+      doc.text(label, x0 + 1.5, curY + rowH * 0.68);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8);
+      doc.text(doc.splitTextToSize(String(val || ''), valW - 3)[0] || '', x0 + lblW + valW / 2, curY + rowH * 0.68, { align: 'center' });
+      curY += rowH;
+    });
+    doc.setLineWidth(0.45); doc.rect(x0, y0, cardW, cardH);
+  });
+  doc.save(`Rotulos_Carpetas_Carta_2x4_${td()}.pdf`);
+}
+
+function vRcj() {
+  const q = rs.j || { of: can('inv.all') ? '' : U.dep, c: '' };
+  const G = {};
+  rU(q).forEach(x => { (G[x.of + '|' + x.caja] = G[x.of + '|' + x.caja] || []).push(x); });
+  const K = Object.values(G);
+  return rForm('j', q, 'GENERACIÓN DE RÓTULOS DE CAJA DE ARCHIVO', 'Distribución exacta en hoja tamaño Carta: 1 rótulo de caja completo por cada página tamaño Carta.') + (K.length ? `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div><b>Total cajas filtradas: ${K.length}</b> · Se generarán <b>${K.length} página(s) tamaño Carta</b>.</div>
+      <button class="btn ok-btn" onclick="exportCajasPDF()">📄 Descargar PDF Rótulos de Caja (1 por hoja Carta)</button>
+    </div>
+    ${K.map((g, idx) => `<div class="caja-preview-sheet"><div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;color:#344456;font-weight:700"><span>VISTA PREVIA HOJA CARTA N.º ${idx + 1} DE ${K.length}</span><span>Caja N.º ${esc(g[0].caja)}</span></div>${rotCajaHTML(g)}</div>`).join('')}
+  ` : vacio(q));
+}
+
+function getCajaData(g) {
+  const x = g[0], of = x.of || '', oc = S.ofc[of] || {};
+  const ent = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || 'ENTIDAD PÚBLICA';
+  const bs = [...new Set(g.map(y => y.s))].map(c => ser(c)).filter(Boolean);
+  const ss = [...new Set(bs.map(b => b.ser))].map(c => S.ser.find(z => z.c === c)).filter(Boolean);
+  const w = k => (g.find(y => y[k]) || {})[k] || '';
+  return {
+    ent, fondo: ent, seccion: (oc.cod ? oc.cod + ' ' : '') + of,
+    series: ss.map(s => s.c + ' ' + s.n).join('; ') || '—',
+    subseries: bs.map(b => b.c + ' ' + b.n).join('; ') || '—',
+    caja: String(x.caja || ''), numCarpetas: String(g.length),
+    carpetas: g.map(y => ({ carp: y.carp || '', cod: y.s || '', asunto: y.u || '', fol: y.fol || '' })),
+    fi: g.map(y => y.fi).sort()[0] || '', ff: g.map(y => y.ff).sort().pop() || '',
+    deposito: w('dp'), modulo: w('md'), estante: w('es'), entrepano: w('en')
+  };
+}
+
+function rotCajaHTML(g) {
+  const d = getCajaData(g);
+  return `<table class="rot-caja-tbl">
+    <tr><td colspan="2" style="text-align:center;background:#1a3b6e;color:#fff;font-size:14px"><b>RÓTULO DE CAJA DE ARCHIVO</b><br><span style="font-size:12px">${esc(d.ent)}</span></td></tr>
+    <tr><th>FONDO</th><td>${esc(d.fondo)}</td></tr><tr><th>SECCIÓN / OFICINA</th><td>${esc(d.seccion)}</td></tr>
+    <tr><th>SERIE DOCUMENTAL</th><td>${esc(d.series)}</td></tr><tr><th>SUBSERIE DOCUMENTAL</th><td>${esc(d.subseries)}</td></tr>
+    <tr><th>N.º DE CAJA</th><td><b>${esc(d.caja)}</b></td></tr><tr><th>N.º DE CARPETAS</th><td>${esc(d.numCarpetas)}</td></tr>
+    <tr><td colspan="2" style="padding:0"><table class="rot-caja-tbl" style="border:0">
+      <tr><th style="width:14%">CARP.</th><th style="width:24%">CÓDIGO</th><th>CONTENIDO / UNIDAD DOCUMENTAL</th><th style="width:14%">FOLIOS</th></tr>
+      ${d.carpetas.map(c => `<tr><td>${esc(c.carp)}</td><td>${esc(c.cod)}</td><td>${esc(c.asunto)}</td><td>${esc(c.fol)}</td></tr>`).join('')}
+    </table></td></tr>
+    <tr><th>FECHA INICIAL</th><td>${esc(d.fi)}</td></tr><tr><th>FECHA FINAL</th><td>${esc(d.ff)}</td></tr>
+    <tr><td colspan="2" style="text-align:center;background:#d5dce4;font-weight:700">UBICACIÓN TOPOGRÁFICA EN ARCHIVO</td></tr>
+    <tr><th>DEPÓSITO</th><td>${esc(d.deposito)}</td></tr><tr><th>MÓDULO</th><td>${esc(d.modulo)}</td></tr>
+    <tr><th>ESTANTE</th><td>${esc(d.estante)}</td></tr><tr><th>ENTREPAÑO</th><td>${esc(d.entrepano)}</td></tr>
+  </table>`;
+}
+
+function exportCajasPDF() {
+  const q = rs.j || { of: can('inv.all') ? '' : U.dep, c: '' };
+  const G = {};
+  rU(q).forEach(x => { (G[x.of + '|' + x.caja] = G[x.of + '|' + x.caja] || []).push(x); });
+  const K = Object.values(G);
+  if (!K.length || !window.jspdf) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  K.forEach((g, idx) => {
+    if (idx > 0) doc.addPage('letter', 'portrait');
+    const d = getCajaData(g);
+    doc.setFillColor(26, 59, 110); doc.rect(18, 16, 179.9, 18, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.text('RÓTULO DE CAJA DE ARCHIVO', 107.95, 23.5, { align: 'center' });
+    doc.setFontSize(10); doc.text(d.ent.toUpperCase(), 107.95, 30, { align: 'center' });
+    doc.autoTable({ startY: 36, margin: { left: 18, right: 18 }, theme: 'grid', styles: { fontSize: 9.5, cellPadding: 2.8, lineColor: [30, 40, 55], lineWidth: 0.3 }, columnStyles: { 0: { fontStyle: 'bold', fillColor: [230, 236, 242], cellWidth: 55 } }, body: [['FONDO', d.fondo], ['SECCIÓN / OFICINA', d.seccion], ['SERIE DOCUMENTAL', d.series], ['SUBSERIE DOCUMENTAL', d.subseries], ['N.º DE CAJA', d.caja], ['N.º DE CARPETAS', d.numCarpetas]] });
+    doc.autoTable({ startY: doc.lastAutoTable.finalY + 3, margin: { left: 18, right: 18 }, theme: 'grid', headStyles: { fillColor: [213, 220, 228], textColor: [20, 30, 45], fontStyle: 'bold' }, styles: { fontSize: 8.8, cellPadding: 2.3 }, head: [['CARP.', 'CÓDIGO TRD', 'UNIDAD DOCUMENTAL / ASUNTO', 'FOLIOS']], body: d.carpetas.map(c => [c.carp, c.cod, c.asunto, String(c.fol)]) });
+    doc.autoTable({ startY: doc.lastAutoTable.finalY + 3, margin: { left: 18, right: 18 }, theme: 'grid', styles: { fontSize: 9.5, cellPadding: 2.6 }, columnStyles: { 0: { fontStyle: 'bold', fillColor: [230, 236, 242], cellWidth: 55 } }, body: [['FECHA INICIAL', d.fi], ['FECHA FINAL', d.ff], [{ content: 'UBICACIÓN TOPOGRÁFICA EN ARCHIVO', colSpan: 2, styles: { halign: 'center', fillColor: [213, 220, 228], fontStyle: 'bold' } }], ['DEPÓSITO', d.deposito], ['MÓDULO', d.modulo], ['ESTANTE', d.estante], ['ENTREPAÑO', d.entrepano]] });
+  });
+  doc.save(`Rotulos_Cajas_Carta_${td()}.pdf`);
+}
+
+/* 4. TRD, INVENTARIO DOCUMENTAL Y FUID AGN */
+const ofRow = o => {
+  const c = S.ofc[o] || {};
+  return `<tr style="background:#dce4ee"><td colspan="${can('ser.edit') ? 9 : 8}"><b>${o ? esc((c.cod ? c.cod + ' ' : '') + o) : 'Series generales'}</b>${c.ver ? ` <span class="mut">· TRD versión ${esc(c.ver)}${c.vig ? ' vigente desde ' + c.vig : ''}</span>` : ''}</td></tr>`;
+};
+
+function vSer() {
+  const dt = ['Conservación total', 'Eliminación', 'Selección', 'Microfilmación/digitalización'];
+  return `${can('ser.edit') ? `
+  <h2 class="sec-h">Alimentar el Cuadro de Clasificación Documental (CCD / TRD)</h2>
+  <div class="grid-auto" style="align-items:start">
+    <form class="card" onsubmit="addS1(event)"><b>1. Serie</b>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Código</label><input type="text" name="c" required placeholder="400"></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre de la serie</label><input type="text" name="n" required placeholder="HISTORIAS"></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Oficina productora</label><select name="o"><option value="">(General)</option>${opts(DEP)}</select></div>
+      <button class="btn" style="margin-top:8px">Agregar serie</button>
+    </form>
+    <form class="card" onsubmit="addS2(event)"><b>2. Subserie y Retención</b>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Serie</label><select name="s">${S.ser.map(x => `<option value="${esc(x.c)}">${esc(x.c)} – ${esc(x.n)}</option>`).join('')}</select></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Código</label><input type="text" name="c" required placeholder="400-01"></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre de la subserie</label><input type="text" name="n" required placeholder="Historias laborales"></div>
+      <div class="grid-auto" style="margin-top:6px">
+        <div class="stack-fld"><label class="lbl">Años gestión</label><input type="number" name="g" min="0" value="2"></div>
+        <div class="stack-fld"><label class="lbl">Años central</label><input type="number" name="ce" min="0" value="8"></div>
+      </div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Soporte</label><select name="so">${opts(['P/E', 'P', 'E'])}</select></div>
+      <div style="margin-top:6px"><label class="lbl">Disposición final</label>${dt.map(x => `<label style="display:block;font-size:12.5px;margin-top:3px"><input type="checkbox" name="d" value="${x}"> ${x}</label>`).join('')}</div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Observaciones</label><textarea name="ob" style="height:55px"></textarea></div>
+      <button class="btn" style="margin-top:8px">Agregar subserie</button>
+    </form>
+    <form class="card" onsubmit="addS3(event)"><b>3. Tipo Documental</b>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Subserie</label><select name="s">${sopts()}</select></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre del tipo documental</label><input type="text" name="n" required placeholder="Resolución de nombramiento"></div>
+      <button class="btn" style="margin-top:8px">Agregar tipo documental</button>
+    </form>
+  </div>
+  <div class="card"><b>Importar TRD desde Excel o CSV</b>
+    <p class="mut">Pegue las filas separadas por punto y coma o tabulación (oficina, código serie, nombre serie, código subserie, nombre subserie, tipologías separadas por |, soporte, años gestión, años central, CT, E, M, S, observaciones).</p>
+    <textarea id="imp" style="height:75px" placeholder="Oficina de Control Interno;01.4-05;ACTAS;01.4-05-01;Actas de Comité Institucional;Invitación|Listado de asistencia|Acta de Comité;P/E;2;8;X;;X;;Regida por Decreto 648 de 2017"></textarea>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="impTRD()">Importar a SQL</button>
+      <button class="btn sec" onclick="cargaCI()">Cargar TRD Control Interno (prueba)</button>
+      <button class="btn sec" onclick="cargaUP()">Cargar 8 unidades de prueba en SQL</button>
+    </div>
+  </div>
+  ${lm ? `<p class="${/agreg|actualiz|elimin|carg/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}` : ''}
+
+  <h2 class="sec-h">Cuadro de Clasificación y Tabla de Retención Documental</h2>
+  <div class="card tw"><table class="tbl">
+    <tr><th>Código</th><th>Serie / Subserie</th><th>Soporte</th><th>Gestión</th><th>Central</th><th>Disposición final</th><th>Tipos documentales</th><th>Observaciones</th>${can('ser.edit') ? '<th>Acción</th>' : ''}</tr>
+    ${S.ser.slice().sort((a, b) => (a.of || '').localeCompare(b.of || '') || a.c.localeCompare(b.c)).map((s, i, A) => (i && A[i - 1].of === s.of ? '' : ofRow(s.of)) +
+      `<tr style="background:#eef3f8"><td><b>${esc(s.c)}</b></td><td colspan="7"><b>${esc(s.n)}</b>${s.of ? ` <span class="mut">· ${esc(s.of)}</span>` : ''}</td>${can('ser.edit') ? `<td><button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="delSer('${esc(s.c)}')">Eliminar</button></td>` : ''}</tr>` +
+      S.sub.filter(b => b.ser === s.c).map(b => `<tr><td>${esc(b.c)}</td><td style="padding-left:20px">${esc(b.n)}</td><td>${esc(b.so || 'P/E')}</td><td>${b.g} años</td><td>${b.ce} años</td><td>${esc(b.d)}</td><td>${S.tip.filter(t => t.sub === b.c).map(t => esc(t.n) + (can('ser.edit') ? ` <button onclick="delTip(${t.id})" style="border:0;background:none;color:var(--bad);cursor:pointer">✕</button>` : '')).join(' · ') || '<span class="mut">Sin tipos</span>'}</td><td class="mut" style="min-width:180px">${esc(b.ob || '')}</td>${can('ser.edit') ? `<td style="white-space:nowrap"><button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="editSub('${esc(b.c)}')">Editar</button> <button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="delSub('${esc(b.c)}')">Eliminar</button></td>` : ''}</tr>`).join('')
+    ).join('')}
+  </table></div>`;
+}
+
+async function addS1(e) {
+  e.preventDefault(); if (!can('ser.edit')) return;
+  const f = new FormData(e.target), c = f.get('c').trim();
+  const { error } = await sb.from('trd_series').insert([{ codigo: c, nombre: f.get('n').trim().toUpperCase(), oficina: f.get('o') }]);
+  lm = error ? 'Error: ' + error.message : 'Serie agregada en SQL: ' + c;
+  await syncFromSupabase(); render();
+}
+async function addS2(e) {
+  e.preventDefault(); if (!can('ser.edit')) return;
+  const f = new FormData(e.target), c = f.get('c').trim();
+  const payload = {
+    codigo: c, serie_codigo: f.get('s'), nombre: f.get('n').trim(),
+    anos_gestion: +f.get('g') || 0, anos_central: +f.get('ce') || 0,
+    disposicion_final: f.getAll('d').join(' + ') || 'Sin definir',
+    soporte: f.get('so'), observaciones: f.get('ob')
+  };
+  let error;
+  if (eb && eb === c) {
+    ({ error } = await sb.from('trd_subseries').update(payload).eq('codigo', c));
+    eb = null;
+    lm = error ? 'Error: ' + error.message : 'Subserie actualizada en SQL: ' + c;
+  } else {
+    ({ error } = await sb.from('trd_subseries').insert([payload]));
+    lm = error ? 'Error: ' + error.message : 'Subserie agregada en SQL: ' + c;
+  }
+  await syncFromSupabase(); render();
+}
+async function addS3(e) {
+  e.preventDefault(); if (!can('ser.edit')) return;
+  const f = new FormData(e.target), s = f.get('s'), n = f.get('n').trim();
+  const { error } = await sb.from('trd_tipos_doc').insert([{ subserie_codigo: s, nombre: n }]);
+  lm = error ? 'Error: ' + error.message : 'Tipo documental agregado en SQL: ' + n;
+  await syncFromSupabase(); render();
+}
+function editSub(c) {
+  if (!can('ser.edit')) return;
+  const b = S.sub.find(x => x.c === c), f = document.querySelector('form[onsubmit="addS2(event)"]');
+  if (!b || !f) return;
+  eb = b.c; f.s.value = b.ser; f.c.value = b.c; f.c.readOnly = true; f.n.value = b.n; f.g.value = b.g; f.ce.value = b.ce; f.so.value = b.so || 'P/E'; f.ob.value = b.ob || '';
+  f.querySelectorAll('[name=d]').forEach(k => k.checked = b.d.includes(k.value));
+  f.querySelector('button').textContent = 'Guardar cambios'; f.scrollIntoView({ block: 'center' });
+}
+async function delSub(c) {
+  if (!can('ser.edit')) return;
+  if (S.inv.some(x => x.s === c) || S.rad.some(x => x.serie === c)) { lm = 'No se puede borrar la subserie ' + c + ': tiene registros asociados.'; return render(); }
+  await sb.from('trd_subseries').delete().eq('codigo', c);
+  lm = 'Subserie eliminada: ' + c; await syncFromSupabase(); render();
+}
+async function delSer(c) {
+  if (!can('ser.edit')) return;
+  if (S.sub.some(x => x.ser === c)) { lm = 'No se puede borrar la serie ' + c + ': tiene subseries.'; return render(); }
+  await sb.from('trd_series').delete().eq('codigo', c);
+  lm = 'Serie eliminada: ' + c; await syncFromSupabase(); render();
+}
+async function delTip(id) {
+  if (!can('ser.edit')) return;
+  await sb.from('trd_tipos_doc').delete().eq('id', id);
+  lm = 'Tipo documental eliminado.'; await syncFromSupabase(); render();
+}
+
+function csvP(t) {
+  const l = t.split('\n')[0], d = l.includes('\t') ? '\t' : (l.split(';').length > l.split(',').length ? ';' : ','), R = [];
+  let r = [], c = '', q = false;
+  for (let i = 0; i <= t.length; i++) {
+    const h = t[i];
+    if (q) { if (h === '"' && t[i + 1] === '"') { c += '"'; i++; } else if (h === '"') q = false; else if (h !== undefined) c += h; }
+    else if (h === '"') q = true;
+    else if (h === d) { r.push(c); c = ''; }
+    else if (h === '\n' || h === undefined) { r.push(c); c = ''; if (r.some(x => x.trim())) R.push(r); r = []; }
+    else if (h !== '\r') c += h;
+  }
+  return R;
+}
+
+async function impTRD(RR) {
+  if (!RR && !can('ser.edit')) return;
+  const R = RR || csvP(document.getElementById('imp').value);
+  if (R.length && /^oficina( productora)?$/i.test(R[0][0].trim())) R.shift();
+  let ns = 0, nb = 0, nt = 0;
+  for (const r of R) {
+    const a = r.map(x => x.trim()); while (a.length < 14) a.push('');
+    const [ofi, sc, sn, bc, bn, tp, so, g, ce, ct, e, mm, s, ob] = a;
+    if (!sc || !bc) continue;
+    if (ofi && !DEP.some(d => d.toLowerCase() === ofi.toLowerCase())) {
+      await sb.from('dependencias').upsert([{ nombre: ofi }], { onConflict: 'nombre' });
+    }
+    const { error: e1 } = await sb.from('trd_series').upsert([{ codigo: sc, nombre: sn.toUpperCase(), oficina: ofi }], { onConflict: 'codigo' });
+    if (!e1) ns++;
+    const { error: e2 } = await sb.from('trd_subseries').upsert([{
+      codigo: bc, serie_codigo: sc, nombre: bn, anos_gestion: +g || 0, anos_central: +ce || 0,
+      disposicion_final: [ct && 'Conservación total', e && 'Eliminación', mm && 'Microfilmación/digitalización', s && 'Selección'].filter(Boolean).join(' + ') || 'Sin definir',
+      soporte: so || 'P/E', observaciones: ob
+    }], { onConflict: 'codigo' });
+    if (!e2) nb++;
+    for (const n of tp.split('|').map(x => x.trim()).filter(Boolean)) {
+      await sb.from('trd_tipos_doc').insert([{ subserie_codigo: bc, nombre: n }]);
+      nt++;
+    }
+  }
+  lm = `Importación SQL completada: ${ns} series, ${nb} subseries y ${nt} tipos documentales.`;
+  await syncFromSupabase(); render();
+}
+
+/* INVENTARIO DOCUMENTAL AGN */
+const SOPORTES_AGN = ['Papel', 'Microfilmes (M)', 'Videos (V)', 'Casetes (C)', 'Soporte electrónico (CD)', 'Soporte electrónico (DVD)', 'Soporte electrónico (DK / Digital)', 'Mixto (Papel / Electrónico)'];
+const FRECUENCIAS_AGN = ['Alto', 'Medio', 'Bajo', 'Ninguno'];
+
+function vInv() {
+  const nextOrden = S.inv.reduce((a, x) => Math.max(a, x.o), 0) + 1;
+  return `${can('inv.edit') ? `
+  <div class="form-sheet">
+    <div class="form-sheet-title">REGISTRO DE INVENTARIO DOCUMENTAL · METADATA OFICIAL AGN (FUID)</div>
+    <div class="sec-bar">1. IDENTIFICACIÓN DE LA SERIE, SUBSERIE O ASUNTOS Y FECHAS EXTREMAS</div>
+    <form class="sec-body" onsubmit="addInv(event)">
+      <div class="f-row">
+        <div class="c-2 stack-fld"><label class="lbl">N.º Orden (Auto SQL)</label><input type="number" value="${nextOrden}" readonly></div>
+        <div class="c-5 stack-fld"><label class="lbl">Código · Serie / Subserie TRD</label><select name="s" required>${sopts()}</select></div>
+        <div class="c-5 stack-fld"><label class="lbl">Nombre de la Serie, Subserie o Asuntos</label><input type="text" name="u" required placeholder="Ej. Actas de Comité Institucional 2026"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-3 stack-fld"><label class="lbl">Fecha Inicial (aaaa-mm-dd)</label><input type="text" name="fi" required value="${td()}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Fecha Final (aaaa-mm-dd)</label><input type="text" name="ff" required value="${td()}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Oficina Productora</label><select name="of" ${can('inv.all') ? '' : 'disabled'}>${(can('inv.all') ? DEP : [U.dep]).map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
+        <div class="c-3 stack-fld"><label class="lbl">Etapa de Archivo</label><select name="et" ${can('inv.all') ? '' : 'disabled'}>${opts(['Gestión', 'Central'])}</select></div>
+      </div>
+
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">2. UNIDAD DE CONSERVACIÓN, FOLIACIÓN, SOPORTE Y FRECUENCIA</div>
+      <div class="f-row">
+        <div class="c-2 stack-fld"><label class="lbl">Caja (N.º)</label><input type="text" name="caja" placeholder="Ej. 1"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Carpeta (N.º)</label><input type="text" name="carp" placeholder="Ej. 1"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Tomo (N.º)</label><input type="text" name="tomo" placeholder="Opcional"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Otro (Tipo de unidad)</label><input type="text" name="otroLbl" placeholder="Ej. Legajo, CD"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Otro (Cantidad)</label><input type="text" name="otroVal" placeholder="Ej. 1"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-3 stack-fld"><label class="lbl">Número de Folios</label><input type="number" name="fol" min="0" placeholder="Total folios"></div>
+        <div class="c-5 stack-fld"><label class="lbl">Soporte (Instructivo AGN)</label><select name="sop">${opts(SOPORTES_AGN)}</select></div>
+        <div class="c-4 stack-fld"><label class="lbl">Frecuencia de Consulta</label><select name="fc">${opts(FRECUENCIAS_AGN, 'Bajo')}</select></div>
+      </div>
+
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">3. UBICACIÓN TOPOGRÁFICA Y NOTAS</div>
+      <div class="f-row">
+        <div class="c-2 stack-fld"><label class="lbl">Depósito</label><input type="text" name="dp" placeholder="1"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Módulo</label><input type="text" name="md" placeholder="A"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Estante</label><input type="text" name="es" placeholder="3"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Entrepaño</label><input type="text" name="en" placeholder="2"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Unidad Administrativa</label><input type="text" name="ua" value="${esc((S.cfg && S.cfg.unidadAdmin) || 'Secretaría General')}"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-12 stack-fld"><label class="lbl">Notas (Faltantes, anexos y estado de conservación)</label><textarea name="nt" style="height:56px"></textarea></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+        <button class="btn">Guardar en Inventario SQL</button>
+        <span class="hint-txt">Almacenamiento persistente en PostgreSQL (Supabase).</span>
+      </div>
+    </form>
+  </div>` : ''}
+
+  <h2 class="sec-h">Inventario Documental Registrado (${S.inv.length} asientos)</h2>
+  <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <input type="text" id="q" oninput="filt()" placeholder="Filtrar por código, serie/subserie, caja, carpeta, soporte..." style="max-width:440px">
+    <button class="btn ok-btn" onclick="goTab('fui')">📄 Ir a Generar Formato FUID Oficial</button>
+  </div>
+  <div class="card tw"><table class="tbl" id="ti">
+    <thead>
+      <tr>
+        <th rowspan="2">N.º ORDEN</th><th rowspan="2">CÓDIGO</th><th rowspan="2">NOMBRE DE LA SERIE, SUBSERIE O ASUNTOS</th>
+        <th colspan="2" style="text-align:center">FECHAS EXTREMAS</th><th colspan="4" style="text-align:center">UNIDAD DE CONSERVACIÓN</th>
+        <th rowspan="2">N.º FOLIOS</th><th rowspan="2">SOPORTE</th><th rowspan="2">FRECUENCIA</th><th rowspan="2">OFICINA / ETAPA</th><th rowspan="2">NOTAS</th>
+      </tr>
+      <tr><th>Inicial</th><th>Final</th><th>Caja</th><th>Carpeta</th><th>Tomo</th><th>Otro</th></tr>
+    </thead>
+    <tbody>
+    ${S.inv.map(x => {
+      const s = ser(x.s), f = s ? addY(x.ff, s.g + s.ce) : '—';
+      const otroTxt = (x.otroLbl || x.otroVal) ? `${esc(x.otroLbl)}${x.otroLbl && x.otroVal ? ': ' : ''}${esc(x.otroVal)}` : '—';
+      return `<tr>
+        <td style="text-align:center"><b>${x.o}</b></td><td><b>${esc(x.s)}</b></td>
+        <td>${esc(x.u)}<br><span class="mut">Retención: ${f} ${s ? '(' + esc(s.d) + ')' : ''}</span></td>
+        <td style="white-space:nowrap">${esc(x.fi)}</td><td style="white-space:nowrap">${esc(x.ff)}</td>
+        <td style="text-align:center">${esc(x.caja || '—')}</td><td style="text-align:center">${esc(x.carp || '—')}</td>
+        <td style="text-align:center">${esc(x.tomo || '—')}</td><td style="text-align:center">${otroTxt}</td>
+        <td style="text-align:center"><b>${x.fol || 0}</b></td><td>${esc(x.sop || 'Papel')}</td><td>${esc(x.fc || 'Bajo')}</td>
+        <td>${esc(x.of || '—')}<br><span class="tag">${esc(x.et || 'Central')}</span></td>
+        <td class="mut" style="min-width:190px">${esc(x.nt || '')}</td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function filt() {
+  const q = document.getElementById('q').value.toLowerCase();
+  document.querySelectorAll('#ti tbody tr').forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+}
+
+async function addInv(e) {
+  e.preventDefault(); if (!can('inv.edit')) return;
+  const f = new FormData(e.target);
+  const { error } = await sb.from('inventario_fuid').insert([{
+    subserie_codigo: f.get('s'), unidad_documental: f.get('u').trim(),
+    fecha_inicial: f.get('fi').trim(), fecha_final: f.get('ff').trim(),
+    caja: f.get('caja').trim(), carpeta: f.get('carp').trim(),
+    tomo: f.get('tomo').trim(), otro_lbl: f.get('otroLbl').trim(), otro_val: f.get('otroVal').trim(),
+    folios: +f.get('fol') || 0, soporte: f.get('sop'), frecuencia_consulta: f.get('fc'),
+    notas: f.get('nt').trim(), deposito: f.get('dp').trim(), modulo: f.get('md').trim(),
+    estante: f.get('es').trim(), entrepano: f.get('en').trim(), unidad_admin: f.get('ua').trim(),
+    oficina: can('inv.all') ? f.get('of') : U.dep, etapa: can('inv.all') ? f.get('et') : 'Gestión'
+  }]);
+  if (error) { alert('Error guardando inventario en SQL: ' + error.message); return; }
+  await syncFromSupabase(); render();
+}
+
+/* FUID OFICIAL AGN */
+const OBJETOS_FUID_AGN = ['Transferencias primarias', 'Transferencias secundarias', 'Valoración de fondos acumulados', 'Fusión y supresión de entidades y/o dependencias', 'Inventarios individuales'];
+let fuidMeta = {
+  entRemitente: 'Alcaldía Municipal', entProductora: 'Alcaldía Municipal', unidadAdmin: 'Secretaría General y Administrativa',
+  oficinaProd: '', objeto: 'Transferencias primarias', anio: new Date().getFullYear(), incluirAnteriores: true,
+  regAnio: new Date().getFullYear(), regMes: String(new Date().getMonth() + 1).padStart(2, '0'), regDia: String(new Date().getDate()).padStart(2, '0'), regNT: '001',
+  elabNombre: '', elabCargo: 'Profesional Universitario / Auxiliar de Archivo', elabLugar: 'Popayán', elabFecha: td(),
+  entrNombre: '', entrCargo: 'Jefe de Oficina Productora', entrLugar: 'Popayán', entrFecha: td(),
+  recNombre: '', recCargo: 'Coordinador Archivo Central', recLugar: 'Popayán', recFecha: td()
+};
+
+function fuidRowsAGN(q) {
+  return S.inv.filter(x => {
+    if (q.keep) return q.keep.includes(x.o);
+    if (q.oficinaProd && x.of !== q.oficinaProd) return false;
+    if (q.objeto === 'Transferencias primarias') {
+      if ((x.et || 'Central') !== 'Gestión') return false;
+      const b = ser(x.s);
+      const ffYear = parseInt(String(x.ff).slice(0, 4), 10);
+      if (isNaN(ffYear)) return true;
+      const ty = ffYear + (b ? b.g : 0);
+      return q.incluirAnteriores ? ty <= q.anio : ty === q.anio;
+    }
+    if (q.objeto === 'Transferencias secundarias') return (x.et || 'Central') === 'Central';
+    return true;
+  }).sort((a, b) => a.o - b.o);
+}
+
+async function genF(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  Object.assign(fuidMeta, {
+    entRemitente: f.get('entRemitente').trim(), entProductora: f.get('entProductora').trim(),
+    unidadAdmin: f.get('unidadAdmin').trim(), oficinaProd: can('inv.all') ? f.get('oficinaProd') : U.dep,
+    objeto: f.get('objeto'), anio: +f.get('anio') || new Date().getFullYear(),
+    incluirAnteriores: f.get('incluirAnteriores') === '1',
+    regAnio: f.get('regAnio').trim(), regMes: f.get('regMes').trim(), regDia: f.get('regDia').trim(), regNT: f.get('regNT').trim(),
+    elabNombre: f.get('elabNombre').trim(), elabCargo: f.get('elabCargo').trim(), elabLugar: f.get('elabLugar').trim(), elabFecha: f.get('elabFecha'),
+    entrNombre: f.get('entrNombre').trim(), entrCargo: f.get('entrCargo').trim(), entrLugar: f.get('entrLugar').trim(), entrFecha: f.get('entrFecha'),
+    recNombre: f.get('recNombre').trim(), recCargo: f.get('recCargo').trim(), recLugar: f.get('recLugar').trim(), recFecha: f.get('recFecha')
+  });
+
+  await sb.from('configuracion').upsert([{
+    id: 1, entidad: fuidMeta.entProductora, entidad_remitente: fuidMeta.entRemitente,
+    entidad_productora: fuidMeta.entProductora, unidad_administrativa: fuidMeta.unidadAdmin
+  }]);
+  await syncFromSupabase();
+  tc = false; fq = { ...fuidMeta }; render();
+}
+
+async function trF() {
+  if (!can('inv.all') || !fq || fq.objeto !== 'Transferencias primarias' || fq.keep) return;
+  const r = fuidRowsAGN(fq);
+  const ids = r.map(x => x.o);
+  await sb.from('inventario_fuid').update({ etapa: 'Central', fecha_transferencia: td() }).in('numero_orden', ids);
+  fq.keep = ids; tc = false;
+  lm = `Se marcaron ${r.length} unidades como transferidas al Archivo Central en SQL (N° T: ${fq.regNT}).`;
+  await syncFromSupabase(); render();
+}
+
+function vFui() {
+  const all = can('inv.all');
+  if (!fuidMeta.elabNombre && U) fuidMeta.elabNombre = U.nom;
+  const q = fq || { ...fuidMeta, entRemitente: S.cfg.entRemitente, entProductora: S.cfg.entProductora, unidadAdmin: S.cfg.unidadAdmin, oficinaProd: all ? fuidMeta.oficinaProd : U.dep };
+
+  return `
+  <div class="form-sheet">
+    <div class="form-sheet-title">FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID) · MODELO OFICIAL AGN</div>
+    <div class="sec-bar">1. ENCABEZADO INSTITUCIONAL Y OBJETO</div>
+    <form class="sec-body" onsubmit="genF(event)">
+      <div class="f-row">
+        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD REMITENTE</label><input type="text" name="entRemitente" value="${esc(q.entRemitente)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD PRODUCTORA</label><input type="text" name="entProductora" value="${esc(q.entProductora)}" required></div>
+      </div>
+      <div class="f-row">
+        <div class="c-6 stack-fld"><label class="lbl">UNIDAD ADMINISTRATIVA</label><input type="text" name="unidadAdmin" value="${esc(q.unidadAdmin)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">OFICINA PRODUCTORA</label>
+          <select name="oficinaProd" ${all ? '' : 'disabled'}>
+            ${all ? `<option value="">Todas las oficinas productoras</option>` : ''}
+            ${(all ? DEP : [U.dep]).map(d => `<option value="${esc(d)}" ${d === q.oficinaProd ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="c-5 stack-fld"><label class="lbl">OBJETO</label><select name="objeto">${OBJETOS_FUID_AGN.map(o => `<option value="${esc(o)}" ${o === q.objeto ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+        <div class="c-2 stack-fld"><label class="lbl">Año Corte</label><input type="number" name="anio" value="${q.anio}"></div>
+        <div class="c-5 stack-fld"><label class="lbl">Criterio de Transferencia Primaria</label><select name="incluirAnteriores"><option value="1" ${q.incluirAnteriores ? 'selected' : ''}>Incluir vencidas en el año y anteriores</option><option value="0" ${!q.incluirAnteriores ? 'selected' : ''}>Solo vencidas exactamente en el año</option></select></div>
+      </div>
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">2. REGISTRO DE ENTRADA</div>
+      <div class="f-row">
+        <div class="c-2 stack-fld"><label class="lbl">AÑO</label><input type="text" name="regAnio" value="${esc(q.regAnio)}" maxlength="4"></div>
+        <div class="c-2 stack-fld"><label class="lbl">MES</label><input type="text" name="regMes" value="${esc(q.regMes)}" maxlength="2"></div>
+        <div class="c-2 stack-fld"><label class="lbl">DÍA</label><input type="text" name="regDia" value="${esc(q.regDia)}" maxlength="2"></div>
+        <div class="c-3 stack-fld"><label class="lbl">N° T</label><input type="text" name="regNT" value="${esc(q.regNT)}"></div>
+      </div>
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">3. FIRMAS DE RESPONSABLES</div>
+      <div class="f-row">
+        <div class="c-4 stack-fld"><label class="lbl">Elaborado por</label><input type="text" name="elabNombre" value="${esc(q.elabNombre)}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="elabCargo" value="${esc(q.elabCargo)}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="elabLugar" value="${esc(q.elabLugar)}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="elabFecha" value="${esc(q.elabFecha)}"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-4 stack-fld"><label class="lbl">Entregado por</label><input type="text" name="entrNombre" value="${esc(q.entrNombre)}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="entrCargo" value="${esc(q.entrCargo)}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="entrLugar" value="${esc(q.entrLugar)}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="entrFecha" value="${esc(q.entrFecha)}"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-4 stack-fld"><label class="lbl">Recibido por</label><input type="text" name="recNombre" value="${esc(q.recNombre)}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="recCargo" value="${esc(q.recCargo)}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="recLugar" value="${esc(q.recLugar)}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="recFecha" value="${esc(q.recFecha)}"></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn">Generar Formato Único de Inventario Documental (FUID)</button></div>
+    </form>
+  </div>
+  ${lm ? `<p class="ok">${esc(lm)}</p>` : ''}
+  ${fq ? fuidDocAGN(fq, fuidRowsAGN(fq)) : ''}`;
+}
+
+function fuidDocAGN(q, r) {
+  const oc = q.oficinaProd ? (S.ofc[q.oficinaProd] || {}) : {};
+  const ofProdTxt = (oc.cod ? oc.cod + ' – ' : '') + (q.oficinaProd || 'TODAS LAS OFICINAS PRODUCTORAS');
+  const totalFol = r.reduce((a, x) => a + (x.fol || 0), 0);
+  const isTransfer = q.objeto === 'Transferencias primarias' || q.objeto === 'Transferencias secundarias';
+  const totalPages = Math.max(1, Math.ceil(r.length / 16));
+
+  return `
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div><b>FUID Generado: ${r.length} asientos</b> · Total folios: <b>${totalFol}</b> · Hojas estimadas: <b>${totalPages}</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ok-btn" onclick="exportFUIDOfficialPDF()">📄 Descargar FUID Oficial AGN en PDF</button>
+      ${q.objeto === 'Transferencias primarias' && can('inv.all') && r.length && !q.keep ? `<button class="btn" onclick="if(tc){trF()}else{tc=true;render()}">${tc ? 'Confirmar Transferencia al Archivo Central' : 'Marcar como Transferidas'}</button>` : ''}
+    </div>
+  </div>
+  <div class="fuid-official-wrap tw">
+    <table class="fuid-tbl">
+      <tr><td colspan="10" style="border:0;padding:2px 4px;font-size:11px"><b>Colombia. Archivo General de la Nación</b></td><td colspan="3" style="border:0;text-align:right;padding:2px 4px;font-size:11.5px"><b>FORMATO ÚNICO DE INVENTARIO DOCUMENTAL</b></td></tr>
+      <tr><td class="fuid-meta-lbl" colspan="2">ENTIDAD REMITENTE:</td><td class="fuid-meta-val" colspan="6">${esc(q.entRemitente)}</td><td colspan="2" style="text-align:center;font-weight:700;background:#f4f6f8">HOJA No: 1</td><td colspan="3" style="text-align:center;font-weight:700;background:#f4f6f8">DE: ${totalPages}</td></tr>
+      <tr><td class="fuid-meta-lbl" colspan="2">ENTIDAD PRODUCTORA:</td><td class="fuid-meta-val" colspan="6">${esc(q.entProductora)}</td><td colspan="5" style="text-align:center;font-weight:700;background:#e8edf2">REGISTRO DE ENTRADA</td></tr>
+      <tr><td class="fuid-meta-lbl" colspan="2">UNIDAD ADMINISTRATIVA:</td><td class="fuid-meta-val" colspan="6">${esc(q.unidadAdmin)}</td><th>AÑO</th><th>MES</th><th>DÍA</th><th colspan="2">N° T</th></tr>
+      <tr><td class="fuid-meta-lbl" colspan="2">OFICINA PRODUCTORA:</td><td class="fuid-meta-val" colspan="6">${esc(ofProdTxt)}</td><td style="text-align:center">${isTransfer ? esc(q.regAnio) : '—'}</td><td style="text-align:center">${isTransfer ? esc(q.regMes) : '—'}</td><td style="text-align:center">${isTransfer ? esc(q.regDia) : '—'}</td><td colspan="2" style="text-align:center"><b>${isTransfer ? esc(q.regNT) : '—'}</b></td></tr>
+      <tr><td class="fuid-meta-lbl" colspan="2">OBJETO:</td><td colspan="11"><b>${esc(q.objeto)}</b></td></tr>
+      <tr><th rowspan="2">NÚMERO<br>DE ORDEN</th><th rowspan="2">CÓDIGO</th><th rowspan="2">NOMBRE DE LA SERIE,<br>SUBSERIE O ASUNTOS</th><th colspan="2">FECHAS EXTREMAS</th><th colspan="4">UNIDAD DE CONSERVACIÓN</th><th rowspan="2">NÚMERO<br>DE FOLIOS</th><th rowspan="2">SOPORTE</th><th rowspan="2">FRECUENCIA<br>DE CONSULTA</th><th rowspan="2">NOTAS</th></tr>
+      <tr><th>Inicial</th><th>Final</th><th>Caja</th><th>Carpeta</th><th>Tomo</th><th>Otro</th></tr>
+      ${r.length ? r.map((x, idx) => {
+        const b = ser(x.s);
+        const otroCell = (x.otroLbl || x.otroVal) ? `${esc(x.otroLbl)}${x.otroLbl && x.otroVal ? '<br>' : ''}${esc(x.otroVal)}` : '';
+        return `<tr><td style="text-align:center">${idx + 1}</td><td style="text-align:center">${esc(x.s)}</td><td>${esc(b ? `${b.n} – ${x.u}` : x.u)}</td><td style="text-align:center">${esc(x.fi)}</td><td style="text-align:center">${esc(x.ff)}</td><td style="text-align:center">${esc(x.caja || '')}</td><td style="text-align:center">${esc(x.carp || '')}</td><td style="text-align:center">${esc(x.tomo || '')}</td><td style="text-align:center">${otroCell}</td><td style="text-align:center">${x.fol || 0}</td><td style="text-align:center">${esc(x.sop || 'Papel')}</td><td style="text-align:center">${esc(x.fc || 'Bajo')}</td><td>${esc(x.nt || '')}</td></tr>`;
+      }).join('') : `<tr><td colspan="13" style="text-align:center;padding:12px">No existen unidades documentales para el filtro seleccionado.</td></tr>`}
+      <tr><td colspan="9" style="text-align:right;font-weight:700;background:#f4f6f8">TOTAL UNIDADES: ${r.length} &nbsp;|&nbsp; TOTAL FOLIOS:</td><td style="text-align:center;font-weight:700;background:#f4f6f8">${totalFol}</td><td colspan="3" style="background:#f4f6f8"></td></tr>
+      <tr>
+        <td colspan="4" style="vertical-align:top;padding:6px"><b>Elaborado por:</b> ${esc(q.elabNombre)}<br><b>Cargo:</b> ${esc(q.elabCargo)}<br><b>Firma:</b> _____________________<br><b>Lugar:</b> ${esc(q.elabLugar)} <b>Fecha:</b> ${esc(q.elabFecha)}</td>
+        <td colspan="4" style="vertical-align:top;padding:6px"><b>Entregado por:</b> ${esc(q.entrNombre)}<br><b>Cargo:</b> ${esc(q.entrCargo)}<br><b>Firma:</b> _____________________<br><b>Lugar:</b> ${esc(q.entrLugar)} <b>Fecha:</b> ${esc(q.entrFecha)}</td>
+        <td colspan="5" style="vertical-align:top;padding:6px"><b>Recibido por:</b> ${esc(q.recNombre)}<br><b>Cargo:</b> ${esc(q.recCargo)}<br><b>Firma:</b> _____________________<br><b>Lugar:</b> ${esc(q.recLugar)} <b>Fecha:</b> ${esc(q.recFecha)}</td>
+      </tr>
+    </table>
+  </div>`;
+}
+
+function exportFUIDOfficialPDF() {
+  if (!fq || !window.jspdf) return;
+  const q = fq, r = fuidRowsAGN(q), { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+  const oc = q.oficinaProd ? (S.ofc[q.oficinaProd] || {}) : {};
+  const ofProdTxt = (oc.cod ? oc.cod + ' – ' : '') + (q.oficinaProd || 'TODAS LAS OFICINAS PRODUCTORAS');
+  const isTransfer = q.objeto === 'Transferencias primarias' || q.objeto === 'Transferencias secundarias';
+  const totalFol = r.reduce((a, x) => a + (x.fol || 0), 0);
+  const rowsPerPage = 16, chunks = [];
+  if (!r.length) chunks.push([]); else for (let i = 0; i < r.length; i += rowsPerPage) chunks.push(r.slice(i, i + rowsPerPage));
+
+  chunks.forEach((chunk, pIdx) => {
+    if (pIdx > 0) doc.addPage('letter', 'landscape');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text('Colombia. Archivo General de la Nación', 12, 11);
+    doc.setFontSize(10); doc.text('FORMATO ÚNICO DE INVENTARIO DOCUMENTAL', 267.4, 11, { align: 'right' });
+    doc.autoTable({ startY: 13, margin: { left: 12, right: 12 }, theme: 'grid', styles: { fontSize: 7.5, cellPadding: 1.5 }, body: [
+      [{ content: 'ENTIDAD REMITENTE:', styles: { fontStyle: 'bold', fillColor: [242, 244, 247], cellWidth: 42 } }, { content: q.entRemitente, colSpan: 3 }, { content: `HOJA No: ${pIdx + 1}`, colSpan: 2, styles: { fontStyle: 'bold', halign: 'center' } }, { content: `DE: ${chunks.length}`, colSpan: 2, styles: { fontStyle: 'bold', halign: 'center' } }],
+      [{ content: 'ENTIDAD PRODUCTORA:', styles: { fontStyle: 'bold', fillColor: [242, 244, 247] } }, { content: q.entProductora, colSpan: 3 }, { content: 'REGISTRO DE ENTRADA', colSpan: 4, styles: { fontStyle: 'bold', halign: 'center', fillColor: [230, 236, 242] } }],
+      [{ content: 'UNIDAD ADMINISTRATIVA:', styles: { fontStyle: 'bold', fillColor: [242, 244, 247] } }, { content: q.unidadAdmin, colSpan: 3 }, 'AÑO', 'MES', 'DÍA', 'N° T'],
+      [{ content: 'OFICINA PRODUCTORA:', styles: { fontStyle: 'bold', fillColor: [242, 244, 247] } }, { content: ofProdTxt, colSpan: 3 }, isTransfer ? q.regAnio : '', isTransfer ? q.regMes : '', isTransfer ? q.regDia : '', isTransfer ? q.regNT : ''],
+      [{ content: 'OBJETO:', styles: { fontStyle: 'bold', fillColor: [242, 244, 247] } }, { content: q.objeto, colSpan: 7, styles: { fontStyle: 'bold' } }]
+    ]});
+    const bodyRows = chunk.map((x, idx) => {
+      const b = ser(x.s);
+      const otroTxt = (x.otroLbl || x.otroVal) ? `${x.otroLbl || ''}${x.otroLbl && x.otroVal ? ': ' : ''}${x.otroVal || ''}` : '';
+      return [String(pIdx * rowsPerPage + idx + 1), x.s, b ? `${b.n} – ${x.u}` : x.u, x.fi, x.ff, x.caja || '', x.carp || '', x.tomo || '', otroTxt, String(x.fol || 0), x.sop || 'Papel', x.fc || 'Bajo', x.nt || ''];
+    });
+    if (pIdx === chunks.length - 1) bodyRows.push([{ content: `TOTAL UNIDADES: ${r.length}   |   TOTAL FOLIOS:`, colSpan: 9, styles: { halign: 'right', fontStyle: 'bold' } }, { content: String(totalFol), styles: { halign: 'center', fontStyle: 'bold' } }, { content: '', colSpan: 3 }]);
+    doc.autoTable({ startY: doc.lastAutoTable.finalY + 1.5, margin: { left: 12, right: 12 }, theme: 'grid', headStyles: { fillColor: [230, 236, 242], textColor: [15, 15, 15], fontStyle: 'bold', halign: 'center', fontSize: 6.6 }, styles: { fontSize: 6.8, cellPadding: 1.4 }, head: [[{ content: 'NÚMERO\nDE ORDEN', rowSpan: 2 }, { content: 'CÓDIGO', rowSpan: 2 }, { content: 'NOMBRE DE LA SERIE,\nSUBSERIE O ASUNTOS', rowSpan: 2 }, { content: 'FECHAS EXTREMAS', colSpan: 2 }, { content: 'UNIDAD DE CONSERVACIÓN', colSpan: 4 }, { content: 'NÚMERO\nDE FOLIOS', rowSpan: 2 }, { content: 'SOPORTE', rowSpan: 2 }, { content: 'FRECUENCIA', rowSpan: 2 }, { content: 'NOTAS', rowSpan: 2 }], ['Inicial', 'Final', 'Caja', 'Carpeta', 'Tomo', 'Otro']], body: bodyRows });
+    doc.autoTable({ startY: doc.lastAutoTable.finalY + 1.5, margin: { left: 12, right: 12 }, theme: 'grid', styles: { fontSize: 6.9, cellPadding: 2 }, body: [[`Elaborado por: ${q.elabNombre}\nCargo: ${q.elabCargo}\nFirma: _____________________\nLugar: ${q.elabLugar}  Fecha: ${q.elabFecha}`, `Entregado por: ${q.entrNombre}\nCargo: ${q.entrCargo}\nFirma: _____________________\nLugar: ${q.entrLugar}  Fecha: ${q.entrFecha}`, `Recibido por: ${q.recNombre}\nCargo: ${q.recCargo}\nFirma: _____________________\nLugar: ${q.recLugar}  Fecha: ${q.recFecha}`]] });
+  });
+  doc.save(`FUID_Oficial_AGN_${td()}.pdf`);
+}
+
+/* ALERTAS E INFORMES */
+function vAle(A) {
+  const R = A.r.sort((a, b) => a.d - b.d), I = A.i.sort((a, b) => a.d - b.d);
+  return `
+  <h2 class="sec-h">Radicados con Términos por Vencer o Vencidos (${R.length})</h2>
+  <div class="card tw">${R.length ? `<table class="tbl"><tr><th>Radicado</th><th>Asunto</th><th>Dependencia</th><th>Estado del término</th></tr>${R.map(({ x, d }) => `<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.asunto)}</td><td>${esc(x.dep)}</td><td class="${d < 0 ? 'bad' : 'warn'}">${d < 0 ? 'Vencido hace ' + (-d) + ' días' : 'Vence en ' + d + ' días'}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay términos próximos a vencer.</p>'}</div>
+  ${hasTab('inv') ? `<h2 class="sec-h">Retención Documental Cumplida o Próxima (${I.length})</h2>
+  <div class="card tw">${I.length ? `<table class="tbl"><tr><th>Unidad documental</th><th>Serie</th><th>Retención hasta</th><th>Disposición Final TRD</th></tr>${I.map(({ x, s, f, d }) => `<tr><td>${esc(x.u)}</td><td>${esc(x.s)}</td><td class="${d <= 0 ? 'bad' : 'warn'}">${f} (${d <= 0 ? 'Cumplida' : 'Vence en ' + d + ' días'})</td><td>${esc(s.d)}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay unidades con retención próxima.</p>'}</div>` : ''}`;
+}
+
+function vInf() {
+  const c = (a, k) => a.reduce((o, x) => (o[x[k]] = (o[x[k]] || 0) + 1, o), {}), fo = S.inv.reduce((a, x) => a + (x.fol || 0), 0), rows = o => Object.entries(o).map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join('');
+  return `
+  <h2 class="sec-h">Indicadores de Gestión Documental</h2>
+  <div class="grid-auto" style="margin-bottom:14px">
+    <div class="kpi-box"><div class="num">${S.rad.length}</div><div class="mut">Comunicaciones radicadas</div></div>
+    ${hasTab('inv') ? `<div class="kpi-box"><div class="num">${S.inv.length}</div><div class="mut">Asientos en Inventario FUID</div></div><div class="kpi-box"><div class="num">${fo}</div><div class="mut">Folios inventariados</div></div>` : ''}
+  </div>
+  <div class="grid-auto">
+    <div class="card"><b>Radicados por estado</b><table class="tbl" style="margin-top:8px">${rows(c(S.rad, 'estado'))}</table></div>
+    <div class="card"><b>Radicados por dependencia</b><table class="tbl" style="margin-top:8px">${rows(c(S.rad, 'dep'))}</table></div>
+  </div>
+  <div class="card">
+    <b>Exportación y Respaldo</b>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      ${hasTab('inv') ? `<button class="btn sec" onclick="csv('inv')">Generar CSV Inventario (Metadata AGN)</button>` : ''}
+      <button class="btn sec" onclick="csv('rad')">Generar CSV Radicados</button>
+    </div>
+    <textarea id="o" readonly style="margin-top:10px;height:90px" placeholder="El CSV aparecerá aquí listo para copiar..."></textarea>
+  </div>`;
+}
+function csv(t) {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const L = t === 'inv'
+    ? [['N.º Orden', 'Código', 'Nombre Serie/Subserie/Asunto', 'Fecha Inicial', 'Fecha Final', 'Caja', 'Carpeta', 'Tomo', 'Otro', 'N.º Folios', 'Soporte', 'Frecuencia Consulta', 'Notas', 'Oficina Productora', 'Etapa'], ...RI().map(x => [x.o, x.s, x.u, x.fi, x.ff, x.caja, x.carp, x.tomo || '', (x.otroLbl ? x.otroLbl + ': ' : '') + (x.otroVal || ''), x.fol, x.sop, x.fc, x.nt || '', x.of, x.et])]
+    : [['Radicado', 'Trámite', 'Tipo', 'Fecha', 'Remitente', 'Asunto', 'Dependencia', 'Vence', 'Estado'], ...RD().map(x => [x.id, x.tramite, x.tipo, x.fecha, x.remitente, x.asunto, x.dep, x.venc, x.estado])];
+  const o = document.getElementById('o'); o.value = L.map(r => r.map(q).join(',')).join('\n'); o.select();
+}
+
+/* USUARIOS Y OFICINAS */
+function vUsr() {
+  return `
+  <div class="form-sheet">
+    <div class="form-sheet-title">ADMINISTRACIÓN DE USUARIOS Y PERFILES</div>
+    <div class="sec-bar">CREAR NUEVO USUARIO EN SUPABASE</div>
+    <form class="sec-body" onsubmit="addUsr(event)">
+      <div class="f-row">
+        <div class="c-2 stack-fld"><label class="lbl">Usuario</label><input type="text" name="u" required></div>
+        <div class="c-3 stack-fld"><label class="lbl">Nombre completo</label><input type="text" name="n" required></div>
+        <div class="c-3 stack-fld"><label class="lbl">Rol</label><select name="r">${Object.entries(ROL).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></div>
+        <div class="c-2 stack-fld"><label class="lbl">Dependencia</label><select name="d">${opts(DEP)}</select></div>
+        <div class="c-2 stack-fld"><label class="lbl">Contraseña (mín. 8)</label><input type="password" name="p" minlength="8" required></div>
+      </div>
+      ${lm ? `<p class="${/creado|cambiada/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}
+      <div style="margin-top:8px"><button class="btn">Crear Usuario</button></div>
+    </form>
+  </div>
+  <h2 class="sec-h">Usuarios Registrados (${S.usr.length})</h2>
+  <div class="card tw"><table class="tbl"><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Dependencia</th><th>Estado</th><th>Acciones</th></tr>
+    ${S.usr.map((x, i) => `<tr><td><b>${esc(x.u)}</b></td><td>${esc(x.nom)}</td><td>${ROL[x.rol].n}</td><td>${esc(x.dep) || '—'}</td><td class="${x.a ? 'ok' : 'bad'}">${x.a ? 'Activo' : 'Inactivo'}</td><td><button class="btn sec" style="padding:3px 8px;font-size:12px" onclick="togU(${i})">${x.a ? 'Desactivar' : 'Activar'}</button> <input id="np${i}" type="password" placeholder="Nueva clave" style="width:120px;padding:3px 6px"> <button class="btn sec" style="padding:3px 8px;font-size:12px" onclick="rstU(${i})">Cambiar</button></td></tr>`).join('')}
+  </table></div>`;
+}
+async function addUsr(e) {
+  e.preventDefault(); if (!can('usr')) return;
+  const f = new FormData(e.target), u = f.get('u').trim().toLowerCase(), s = salt(), r = f.get('r');
+  const { error } = await sb.from('usuarios').insert([{
+    username: u, nombre: f.get('n').trim(), rol: r, dependencia: r === 'jefe' ? f.get('d') : '',
+    password_salt: s, password_hash: await hp(f.get('p'), s), activo: true
+  }]);
+  lm = error ? 'Error: ' + error.message : 'Usuario creado en SQL: ' + u;
+  await syncFromSupabase(); render();
+}
+async function togU(i) {
+  if (!can('usr')) return;
+  const x = S.usr[i];
+  if (x.a && x.rol === 'admin' && S.usr.filter(y => y.a && y.rol === 'admin').length < 2) { lm = 'Debe quedar al menos un administrador activo.'; return render(); }
+  await sb.from('usuarios').update({ activo: !x.a }).eq('id', x.id);
+  lm = ''; await syncFromSupabase(); render();
+}
+async function rstU(i) {
+  if (!can('usr')) return;
+  const p = document.getElementById('np' + i).value;
+  if (p.length < 8) { lm = 'Mínimo 8 caracteres.'; return render(); }
+  const x = S.usr[i], s = salt();
+  await sb.from('usuarios').update({ password_salt: s, password_hash: await hp(p, s) }).eq('id', x.id);
+  lm = 'Contraseña cambiada para ' + x.u; await syncFromSupabase(); render();
+}
+
+function vOfi() {
+  return `
+  <h2 class="sec-h">Oficinas y Dependencias Productoras (${DEP.length})</h2>
+  <form class="card" onsubmit="addOfi(event)" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <input type="text" name="n" required placeholder="Nombre de la nueva oficina o dependencia" style="max-width:340px">
+    <button class="btn">Crear Oficina</button>
+    ${lm ? `<span class="${/creada|actualizada|eliminada/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</span>` : ''}
+  </form>
+  <div class="card tw"><table class="tbl"><tr><th>Oficina</th><th>Usuarios</th><th>Radicados</th><th>Código TRD</th><th>Versión</th><th>Vigencia</th><th>Acciones</th></tr>
+    ${DEP.map((d, i) => { const nu = S.usr.filter(x => x.dep === d).length, nr = S.rad.filter(x => x.dep === d).length; return `<tr><td><b>${esc(d)}</b></td><td>${nu}</td><td>${nr}</td><td><input id="oc${i}" value="${esc((S.ofc[d] || {}).cod || '')}" style="width:75px"></td><td><input id="ov${i}" value="${esc((S.ofc[d] || {}).ver || '')}" style="width:55px"></td><td><input id="od${i}" type="date" value="${esc((S.ofc[d] || {}).vig || '')}" style="width:130px"></td><td><input id="of${i}" value="${esc(d)}" style="width:160px"> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="datOfi(${i})">Guardar TRD</button> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="renOfi(${i})">Renombrar</button> ${nu + nr ? '' : `<button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="delOfi(${i})">Eliminar</button>`}</td></tr>`; }).join('')}
+  </table></div>`;
+}
+async function datOfi(i) {
+  if (!can('usr')) return;
+  const o = DEP[i], g = k => document.getElementById(k + i).value.trim();
+  await sb.from('dependencias').update({ codigo_trd: g('oc'), version_trd: g('ov'), vigencia_trd: g('od') || null }).eq('nombre', o);
+  lm = 'Oficina actualizada en SQL: ' + o; await syncFromSupabase(); render();
+}
+async function addOfi(e) {
+  e.preventDefault(); if (!can('usr')) return;
+  const n = new FormData(e.target).get('n').trim();
+  const { error } = await sb.from('dependencias').insert([{ nombre: n }]);
+  lm = error ? 'Error: ' + error.message : 'Oficina creada en SQL: ' + n;
+  await syncFromSupabase(); render();
+}
+async function renOfi(i) {
+  if (!can('usr')) return;
+  const o = DEP[i], n = document.getElementById('of' + i).value.trim();
+  if (!n || n === o) return;
+  await sb.from('dependencias').update({ nombre: n }).eq('nombre', o);
+  await sb.from('radicados').update({ dep_destino: n }).eq('dep_destino', o);
+  await sb.from('usuarios').update({ dependencia: n }).eq('dependencia', o);
+  lm = 'Oficina renombrada en SQL: ' + n; await syncFromSupabase(); render();
+}
+async function delOfi(i) {
+  if (!can('usr')) return;
+  await sb.from('dependencias').delete().eq('nombre', DEP[i]);
+  lm = 'Oficina eliminada.'; await syncFromSupabase(); render();
+}
+
+/* CARGA DE DATOS DE PRUEBA OPCIONAL */
+const TRD_CI = [
+  ['01.4-05', 'ACTAS', '01.4-05-01', 'Actas de Comité Institucional de Coordinación de Control Interno', 'Invitación|Listado de asistencia|Acta de Comité|Presentaciones realizadas', 'P/E', 2, 8, 'CM', 'Regida por Decreto 648 de 2017'],
+  ['01.4-05', 'ACTAS', '01.4-05-02', 'Actas de Comité Municipal de Auditoría Interna', 'Invitación|Listado de asistencia|Acta de Comité', 'P/E', 2, 8, 'CM', 'Regida por Decreto 648 de 2017'],
+  ['01.4-39', 'INFORMES', '01.4-39-1', 'Informes de Auditorías de Cumplimiento', 'Circular|Requerimientos|Informe|Papeles de trabajo', 'P', 2, 10, 'CM', 'Decreto 1499 de 2017'],
+  ['01.4-61', 'PROGRAMAS', '01.4-61.1', 'Programa Anual de Auditoría', 'Programa Anual|Evaluación del programa|Informe', 'P/E', 1, 5, 'S', 'Decreto 1080 de 2015']
+];
+async function cargaCI() {
+  if (!can('ser.edit')) return;
+  const o = 'Oficina de Control Interno';
+  await sb.from('dependencias').upsert([{ nombre: o, codigo_trd: '01.4', version_trd: '02', vigencia_trd: '2022-04-26' }], { onConflict: 'nombre' });
+  await impTRD(TRD_CI.map(([sc, sn, bc, bn, tp, so, g, ce, fl, ob]) => [o, sc, sn, bc, bn, tp, so, g, ce, fl.includes('C') ? 'X' : '', fl.includes('E') ? 'X' : '', fl.includes('M') ? 'X' : '', fl.includes('S') ? 'X' : '', ob].map(String)));
+}
+async function cargaUP() {
+  if (!can('inv.all')) return;
+  const of = 'Oficina de Control Interno';
+  const rows = [
+    ['01.4-05-01', 'Actas Comité Institucional 2022 – Carpeta 1', '2022-01-15', '2022-03-20', '1', '1', '', '', '', 86, 'Papel', 'Medio', 'Sin faltantes en numeración; estado físico óptimo'],
+    ['01.4-05-01', 'Actas Comité Institucional 2022 – Carpeta 2', '2022-04-01', '2022-06-20', '1', '2', '', '', '', 92, 'Papel', 'Medio', 'Sin faltantes; incluye listado de asistencia anexo'],
+    ['01.4-05-02', 'Actas Comité Auditoría Interna 2022 – Carpeta 3', '2022-02-10', '2022-05-15', '1', '3', '', '', '', 54, 'Papel', 'Bajo', 'Consecutivo completo sin saltos'],
+    ['01.4-39-1', 'Informe Auditoría Contratación 2022 – Carpeta 4', '2022-03-01', '2022-06-30', '1', '4', '1', 'CD', '1', 145, 'Soporte electrónico (CD)', 'Alto', 'Anexo 1 CD con papeles de trabajo en PDF/XLSX'],
+    ['01.4-39-1', 'Informe Auditoría Talento Humano 2022 – Carpeta 5', '2022-07-01', '2022-09-30', '1', '5', '', '', '', 118, 'Papel', 'Medio', 'Sin deterioro físico, químico ni biológico'],
+    ['01.4-61.1', 'Programa Anual de Auditoría 2022 – Carpeta 6', '2022-01-05', '2022-12-30', '1', '6', '', '', '', 40, 'Papel', 'Alto', 'Documento aprobado por Comité Institucional'],
+    ['01.4-05-01', 'Soportes Seguimiento Control Interno – Carpeta 7', '2022-08-01', '2022-11-15', '1', '7', '', '', '', 73, 'Papel', 'Bajo', 'Foliación verificada'],
+    ['01.4-05-02', 'Actas Cierre Vigencia 2022 – Carpeta 8', '2022-11-16', '2022-12-28', '1', '8', '', '', '', 65, 'Papel', 'Bajo', 'Sin novedades']
+  ].map(r => ({
+    subserie_codigo: r[0], unidad_documental: r[1], fecha_inicial: r[2], fecha_final: r[3],
+    caja: r[4], carpeta: r[5], tomo: r[6], otro_lbl: r[7], otro_val: r[8], folios: r[9],
+    soporte: r[10], frecuencia_consulta: r[11], notas: r[12], oficina: of, unidad_admin: 'Despacho Alcaldía',
+    etapa: 'Gestión', deposito: '1', modulo: 'A', estante: '3', entrepano: '2'
+  }));
+  await sb.from('inventario_fuid').insert(rows);
+  lm = 'Se cargaron 8 unidades de prueba en Supabase.';
+  await syncFromSupabase(); render();
+}
+
+/* ARRANQUE INICIAL */
+(async function init() {
+  await syncFromSupabase();
+  try {
+    const s = sessionStorage.getItem('gd_ses');
+    U = S.usr.find(x => x.u === s && x.a) || null;
+  } catch (e) {}
+  if (U) startInactivityWatchdog();
+  render();
+})();
+</script>
+</body>
+</html>
