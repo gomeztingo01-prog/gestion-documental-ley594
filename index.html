@@ -229,7 +229,7 @@ input[type="text"], input[type="number"], input[type="date"], input[type="email"
   width: 100%; padding: 6px 9px; border: 1px solid #aeb9c4; border-radius: 3px;
   background: var(--input-bg); color: var(--text-main); font: 13px/1.35 inherit;
 }
-input[readonly] { background: var(--input-readonly); color: #2c3a4a; font-weight: 600; }
+input[readonly], select:disabled { background: var(--input-readonly); color: #2c3a4a; font-weight: 600; }
 input:focus, select:focus, textarea:focus { outline: 2px solid #285294; border-color: #285294; }
 .radio-grp { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .radio-grp label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: #1b2430; cursor: pointer; margin: 0; }
@@ -483,32 +483,32 @@ async function syncFromSupabase() {
 }
 
 /* =========================================================
-   ROLES Y PERMISOS (BORRADO EXCLUSIVO DE ADMINISTRADOR)
+   ROLES Y PERMISOS (AISLAMIENTO POR DEPENDENCIA INTEGRADO)
    ========================================================= */
 const ROL = {
   admin: {
     n: 'Administrador',
     d: 'Crea usuarios, administra la TRD, oficinas, elimina registros erróneos y visualiza toda la información.',
     t: ['dash', 'ven', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf', 'usr', 'ofi'],
-    p: ['rad.all', 'rad.add', 'rad.mov', 'rad.del', 'ser.edit', 'inv.edit', 'inv.all', 'inv.del', 'reset', 'usr']
+    p: ['rad.all', 'rad.add', 'rad.mov', 'rad.del', 'ser.edit', 'ser.all', 'inv.edit', 'inv.all', 'inv.del', 'reset', 'usr']
   },
   radi: {
     n: 'Radicador de ventanilla única',
     d: 'Radica y distribuye comunicaciones; consulta tablero, radicados, alertas e informes.',
     t: ['dash', 'ven', 'dist', 'cons', 'ser', 'ale', 'inf'],
-    p: ['rad.all', 'rad.add', 'rad.mov']
+    p: ['rad.all', 'rad.add', 'rad.mov', 'ser.all']
   },
   jefe: {
     n: 'Responsable de oficina',
-    d: 'Tramita los radicados de su dependencia, registra su inventario y genera FUID y rótulos.',
+    d: 'Gestiona exclusivamente los radicados, TRD, inventario FUID y rótulos de su propia dependencia.',
     t: ['dash', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf'],
-    p: ['rad.mov', 'inv.edit']
+    p: ['rad.mov', 'ser.edit', 'inv.edit']
   },
   arch: {
     n: 'Responsable de archivo central',
-    d: 'Administra el inventario FUID, la TRD, rótulos y alertas de retención documental.',
+    d: 'Administra el inventario FUID, la TRD, rótulos y alertas de retención documental de todas las dependencias.',
     t: ['dash', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf'],
-    p: ['ser.edit', 'inv.edit', 'inv.all']
+    p: ['ser.edit', 'ser.all', 'inv.edit', 'inv.all']
   }
 };
 
@@ -519,6 +519,11 @@ const hasTab = t => U && ROL[U.rol].t.includes(t);
 const TABS = () => U ? ROL[U.rol].t : [];
 const RD = () => can('rad.all') ? S.rad : S.rad.filter(x => x.dep === U.dep);
 const RI = () => !hasTab('inv') ? [] : can('inv.all') ? S.inv : S.inv.filter(x => x.of === U.dep);
+const RSER = () => can('ser.all') ? S.ser : S.ser.filter(x => x.of === U.dep || !x.of);
+const RSUB = () => {
+  const allowedSer = new Set(RSER().map(s => s.c));
+  return can('ser.all') ? S.sub : S.sub.filter(b => allowedSer.has(b.ser));
+};
 
 /* INACTIVITY AUTO-LOGOUT (2 MINUTES) */
 const INACTIVITY_LIMIT_MS = 2 * 60 * 1000;
@@ -661,6 +666,7 @@ let formMedio = 'Físico';
 let formArchivo = '';
 let lastSticker = null;
 let dashDepFilter = '';
+let trdDepFilter = '';
 
 function toggleGrp(g) { openGroups[g] = !openGroups[g]; render(); }
 async function goTab(k) {
@@ -672,7 +678,26 @@ async function goTab(k) {
 const ser = c => S.sub.find(x => x.c === c);
 const serN = c => (S.ser.find(x => x.c === c) || {}).n || '';
 const opts = (a, v) => a.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
-const sopts = v => S.sub.map(x => `<option value="${esc(x.c)}" ${x.c === v ? 'selected' : ''}>${esc(x.c)} – ${esc(serN(x.ser))} / ${esc(x.n)}</option>`).join('');
+
+function sopts(v, depFilter) {
+  const list = depFilter
+    ? S.sub.filter(x => {
+        const sr = S.ser.find(y => y.c === x.ser);
+        return sr && (sr.of === depFilter || !sr.of);
+      })
+    : RSUB();
+  const base = list.length ? list : RSUB();
+  return base.map(x => {
+    const sr = S.ser.find(y => y.c === x.ser) || {};
+    const tagOf = can('ser.all') && sr.of ? ` [${sr.of}]` : '';
+    return `<option value="${esc(x.c)}" ${x.c === v ? 'selected' : ''}>${esc(x.c)} – ${esc(sr.n || '')} / ${esc(x.n)}${esc(tagOf)}</option>`;
+  }).join('');
+}
+
+function refreshSubSelectByDep(depVal, selectId) {
+  const el = document.getElementById(selectId);
+  if (el) el.innerHTML = sopts('', depVal);
+}
 
 function alerts() {
   const r = [], i = [];
@@ -764,8 +789,9 @@ function draw() {
 /* 0. TABLERO DE CONTROL */
 function vDash() {
   const ent = (S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || ENTIDAD_DEFAULT;
-  const radAll = dashDepFilter ? S.rad.filter(x => x.dep === dashDepFilter) : S.rad;
-  const invAll = dashDepFilter ? S.inv.filter(x => x.of === dashDepFilter) : S.inv;
+  const effectiveDep = can('rad.all') ? dashDepFilter : U.dep;
+  const radAll = effectiveDep ? S.rad.filter(x => x.dep === effectiveDep) : S.rad;
+  const invAll = effectiveDep ? S.inv.filter(x => x.of === effectiveDep) : S.inv;
 
   const totRad = radAll.length;
   const radCerrados = radAll.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
@@ -839,7 +865,7 @@ function vDash() {
   <div class="dash-banner">
     <div>
       <h2>CUADRO DE MANDO INTEGRAL · GESTIÓN DOCUMENTAL Y VENTANILLA ÚNICA</h2>
-      <p>${esc(ent)} · Monitoreo Ejecutivo Ley 594 de 2000, Acuerdo AGN 060 de 2001 y Ley 1755 de 2015</p>
+      <p>${esc(ent)} · ${can('rad.all') ? 'Supervisión Consolidada e Individual por Dependencia' : 'Gestión Exclusiva: ' + esc(U.dep)}</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn sec" onclick="exportDashboardPDF()">📄 Exportar Informe Ejecutivo PDF</button>
@@ -849,14 +875,14 @@ function vDash() {
 
   <div class="dash-filter-bar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="font-weight:700;font-size:12.5px;color:#1a3b6e">🔎 FILTRO DE SUPERVISIÓN:</span>
+      <span style="font-weight:700;font-size:12.5px;color:#1a3b6e">🔎 DEPENDENCIA ACTIVA:</span>
       ${can('rad.all') ? `
         <select style="width:auto;min-width:230px" onchange="dashDepFilter=this.value;render()">
           <option value="">Todas las Dependencias / Consolidado Cabildo</option>
           ${DEP.map(d => `<option value="${esc(d)}" ${dashDepFilter === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
         </select>
       ` : `<span class="tag">${esc(U.dep)}</span>`}
-      ${dashDepFilter ? `<button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="dashDepFilter='';render()">Ver Todo el Resguardo</button>` : ''}
+      ${can('rad.all') && dashDepFilter ? `<button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="dashDepFilter='';render()">Ver Todo el Resguardo</button>` : ''}
     </div>
     <div class="mut">Fecha de corte: <b>${td()}</b> · Usuario activo: <b>${esc(U.nom)}</b> (${esc(ROL[U.rol].n)})</div>
   </div>
@@ -1012,8 +1038,9 @@ function exportDashboardPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
   const ent = ((S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || ENTIDAD_DEFAULT).toUpperCase();
-  const radAll = dashDepFilter ? S.rad.filter(x => x.dep === dashDepFilter) : S.rad;
-  const invAll = dashDepFilter ? S.inv.filter(x => x.of === dashDepFilter) : S.inv;
+  const effectiveDep = can('rad.all') ? dashDepFilter : U.dep;
+  const radAll = effectiveDep ? S.rad.filter(x => x.dep === effectiveDep) : S.rad;
+  const invAll = effectiveDep ? S.inv.filter(x => x.of === effectiveDep) : S.inv;
   const totRad = radAll.length;
   const radCerrados = radAll.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
   const radAbiertos = radAll.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
@@ -1027,7 +1054,7 @@ function exportDashboardPDF() {
   doc.text('INFORME EJECUTIVO · CUADRO DE MANDO INTEGRAL (CMI)', 107.95, 21.5, { align: 'center' });
   doc.setFontSize(8.8); doc.text(`${ent}`, 107.95, 27.5, { align: 'center' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
-  doc.text(`Fecha de corte: ${td()} | Alcance: ${dashDepFilter || 'Consolidado General'} | Generado por: ${U.nom}`, 107.95, 33, { align: 'center' });
+  doc.text(`Fecha de corte: ${td()} | Alcance: ${effectiveDep || 'Consolidado General'} | Generado por: ${U.nom}`, 107.95, 33, { align: 'center' });
 
   doc.autoTable({
     startY: 40, margin: { left: 14, right: 14 }, theme: 'grid',
@@ -1042,12 +1069,13 @@ function exportDashboardPDF() {
     ]
   });
 
+  const depsReport = can('rad.all') ? DEP : [U.dep];
   doc.autoTable({
     startY: doc.lastAutoTable.finalY + 6, margin: { left: 14, right: 14 }, theme: 'grid',
     headStyles: { fillColor: [26, 59, 110], textColor: [255, 255, 255], fontStyle: 'bold' },
     styles: { fontSize: 8.5, cellPadding: 2.5 },
     head: [['DEPENDENCIA', 'TOTAL RADICADOS', 'CERRADOS', 'ACTIVOS', 'VENCIDOS']],
-    body: DEP.map(d => {
+    body: depsReport.map(d => {
       const items = S.rad.filter(x => x.dep === d);
       const cerr = items.filter(x => ['Respondido', 'Archivado'].includes(x.estado)).length;
       const pend = items.length - cerr;
@@ -1080,6 +1108,7 @@ function onFilePick(inp) {
 function vVen() {
   const nextId = nextRadPreview();
   const isExt = formTramite === 'Externa';
+  const defaultDep = DEP[0] || '';
 
   return `
   ${can('rad.add') ? `
@@ -1151,7 +1180,7 @@ function vVen() {
     <div class="sec-bar">DATOS DEL DESTINATARIO / DESTINO</div>
     <div class="sec-body">
       <div class="f-row">
-        <div class="c-5 inline-fld"><label class="lbl">Dependencia Destino</label><select name="dep" required>${opts(DEP)}</select></div>
+        <div class="c-5 inline-fld"><label class="lbl">Dependencia Destino</label><select name="dep" required onchange="refreshSubSelectByDep(this.value,'ven-sub-sel')">${opts(DEP, defaultDep)}</select></div>
         <div class="c-4 inline-fld"><label class="lbl xs">Cargo</label><input type="text" name="destCargo" placeholder="Cargo destinatario"></div>
         <div class="c-3 inline-fld"><label class="lbl xs">Municipio</label><input type="text" name="destCiudad" value="Sotará"></div>
       </div>
@@ -1161,7 +1190,7 @@ function vVen() {
       </div>
     </div>
 
-    <div class="sec-bar">DATOS DE LA COMUNICACIÓN (Clasificación Archivística)</div>
+    <div class="sec-bar">DATOS DE LA COMUNICACIÓN (Clasificación Archivística por Dependencia)</div>
     <div class="sec-body">
       <div class="f-row">
         <div class="c-6 inline-fld"><label class="lbl">Asunto</label><input type="text" name="asu" required placeholder="Síntesis clara del contenido de la comunicación"></div>
@@ -1179,8 +1208,8 @@ function vVen() {
         </div>
       </div>
       <div class="f-row">
-        <div class="c-7 inline-fld"><label class="lbl">Serie / Subserie TRD</label><select name="serie">${sopts()}</select></div>
-        <div class="c-5"><span class="hint-txt">(Clasificación basada en la Tabla de Retención Documental vigente)</span></div>
+        <div class="c-7 inline-fld"><label class="lbl">Serie / Subserie TRD</label><select id="ven-sub-sel" name="serie">${sopts('', defaultDep)}</select></div>
+        <div class="c-5"><span class="hint-txt">(Clasificación filtrada según la TRD de la dependencia destino)</span></div>
       </div>
       <div class="f-row">
         <div class="c-7 inline-fld"><label class="lbl">Expediente Asociado</label><input type="text" name="expediente" placeholder="ej. EXP-2026-001"></div>
@@ -1315,7 +1344,7 @@ function downloadStickerPDF(id) {
 /* 2. DISTRIBUCIÓN Y CONSULTA */
 function vDist() {
   const activos = S.rad.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
-  return `<h2 class="sec-h">Distribución y Trámite de Comunicaciones Activas (${activos.length})</h2>
+  return `<h2 class="sec-h">Distribución y Trámite de Comunicaciones Activas (${activos.length}) ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
     <p class="mut">Gestione la reasignación entre dependencias y registre el avance de respuesta según términos de ley.</p>
     ${renderRadTable(activos.slice().reverse())}`;
 }
@@ -1323,7 +1352,7 @@ function vDist() {
 let qCons = '';
 function vCons() {
   const list = S.rad.slice().reverse().filter(x => !qCons || JSON.stringify(x).toLowerCase().includes(qCons.toLowerCase()));
-  return `<h2 class="sec-h">Consulta General de Comunicaciones Oficiales (${list.length})</h2>
+  return `<h2 class="sec-h">Consulta General de Comunicaciones Oficiales (${list.length}) ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
     <div class="card" style="display:flex;gap:10px;align-items:center">
       <input type="text" value="${esc(qCons)}" oninput="qCons=this.value;render()" placeholder="Buscar por número de radicado, remitente, asunto, expediente o dependencia...">
       ${qCons ? `<button class="btn sec" onclick="qCons='';render()">Limpiar</button>` : ''}
@@ -1660,27 +1689,39 @@ function exportCajasPDF() {
   doc.save(`Rotulos_Cajas_Carta_${td()}.pdf`);
 }
 
-/* 4. TRD, INVENTARIO DOCUMENTAL Y FUID AGN */
+/* 4. TRD, INVENTARIO DOCUMENTAL Y FUID AGN (AISLADO POR DEPENDENCIA) */
 const ofRow = o => {
   const c = S.ofc[o] || {};
-  return `<tr style="background:#dce4ee"><td colspan="${can('ser.edit') ? 9 : 8}"><b>${o ? esc((c.cod ? c.cod + ' ' : '') + o) : 'Series generales'}</b>${c.ver ? ` <span class="mut">· TRD versión ${esc(c.ver)}${c.vig ? ' vigente desde ' + c.vig : ''}</span>` : ''}</td></tr>`;
+  return `<tr style="background:#dce4ee"><td colspan="${can('ser.edit') ? 9 : 8}"><b>${o ? esc((c.cod ? c.cod + ' ' : '') + o) : 'Series generales (Transversales)'}</b>${c.ver ? ` <span class="mut">· TRD versión ${esc(c.ver)}${c.vig ? ' vigente desde ' + c.vig : ''}</span>` : ''}</td></tr>`;
 };
 
 function vSer() {
   const dt = ['Conservación total', 'Eliminación', 'Selección', 'Microfilmación/digitalización'];
+  const allSer = can('ser.all');
+  const activeDepFilter = allSer ? trdDepFilter : U.dep;
+  const visibleSer = RSER().filter(s => !activeDepFilter || s.of === activeDepFilter || (!allSer && !s.of));
+  const formSerList = allSer
+    ? (trdDepFilter ? S.ser.filter(s => s.of === trdDepFilter) : S.ser)
+    : RSER();
+
   return `${can('ser.edit') ? `
-  <h2 class="sec-h">Alimentar el Cuadro de Clasificación Documental (CCD / TRD)</h2>
+  <h2 class="sec-h">Alimentar el Cuadro de Clasificación Documental (CCD / TRD) ${!allSer ? '· ' + esc(U.dep) : ''}</h2>
   <div class="grid-auto" style="align-items:start">
-    <form class="card" onsubmit="addS1(event)"><b>1. Serie</b>
+    <form class="card" onsubmit="addS1(event)"><b>1. Serie Documental</b>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Oficina productora</label>
+        <select name="o" ${allSer ? '' : 'disabled'}>
+          ${allSer ? `<option value="">(General / Transversal)</option>` : ''}
+          ${(allSer ? DEP : [U.dep]).map(d => `<option value="${esc(d)}" ${d === activeDepFilter ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select>
+      </div>
       <div class="stack-fld" style="margin-top:6px"><label class="lbl">Código</label><input type="text" name="c" required placeholder="400"></div>
-      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre de la serie</label><input type="text" name="n" required placeholder="HISTORIAS"></div>
-      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Oficina productora</label><select name="o"><option value="">(General)</option>${opts(DEP)}</select></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre de la serie</label><input type="text" name="n" required placeholder="ACTAS"></div>
       <button class="btn" style="margin-top:8px">Agregar serie</button>
     </form>
     <form class="card" onsubmit="addS2(event)"><b>2. Subserie y Retención</b>
-      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Serie</label><select name="s">${S.ser.map(x => `<option value="${esc(x.c)}">${esc(x.c)} – ${esc(x.n)}</option>`).join('')}</select></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Serie</label><select name="s" required>${formSerList.map(x => `<option value="${esc(x.c)}">${esc(x.c)} – ${esc(x.n)}${allSer && x.of ? ' [' + esc(x.of) + ']' : ''}</option>`).join('')}</select></div>
       <div class="stack-fld" style="margin-top:6px"><label class="lbl">Código</label><input type="text" name="c" required placeholder="400-01"></div>
-      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre de la subserie</label><input type="text" name="n" required placeholder="Actas de Asamblea"></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre de la subserie</label><input type="text" name="n" required placeholder="Actas de Eliminación de Archivo"></div>
       <div class="grid-auto" style="margin-top:6px">
         <div class="stack-fld"><label class="lbl">Años gestión</label><input type="number" name="g" min="0" value="2"></div>
         <div class="stack-fld"><label class="lbl">Años central</label><input type="number" name="ce" min="0" value="8"></div>
@@ -1691,11 +1732,12 @@ function vSer() {
       <button class="btn" style="margin-top:8px">Agregar subserie</button>
     </form>
     <form class="card" onsubmit="addS3(event)"><b>3. Tipo Documental</b>
-      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Subserie</label><select name="s">${sopts()}</select></div>
-      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre del tipo documental</label><input type="text" name="n" required placeholder="Acta de Asamblea General"></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Subserie</label><select name="s" required>${sopts('', activeDepFilter)}</select></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre del tipo documental</label><input type="text" name="n" required placeholder="Acta de Eliminación de Archivo"></div>
       <button class="btn" style="margin-top:8px">Agregar tipo documental</button>
     </form>
   </div>
+  ${allSer ? `
   <div class="card"><b>Importar TRD desde Excel o CSV</b>
     <p class="mut">Pegue las filas separadas por punto y coma o tabulación (oficina, código serie, nombre serie, código subserie, nombre subserie, tipologías separadas por |, soporte, años gestión, años central, CT, E, M, S, observaciones).</p>
     <textarea id="imp" style="height:75px" placeholder="Secretaría General Cabildo;01.4-05;ACTAS;01.4-05-01;Actas de Asamblea Comunitaria;Convocatoria|Listado de asistencia|Acta de Asamblea;P/E;2;8;X;;X;;Archivo histórico del Resguardo"></textarea>
@@ -1704,31 +1746,50 @@ function vSer() {
       <button class="btn sec" onclick="cargaCI()">Cargar TRD Control Interno (prueba)</button>
       <button class="btn sec" onclick="cargaUP()">Cargar 8 unidades de prueba en SQL</button>
     </div>
-  </div>
+  </div>` : ''}
   ${lm ? `<p class="${/agreg|actualiz|elimin|carg|completad/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}` : ''}
 
-  <h2 class="sec-h">Cuadro de Clasificación y Tabla de Retención Documental</h2>
+  <h2 class="sec-h">Cuadro de Clasificación y Tabla de Retención Documental ${!allSer ? '· ' + esc(U.dep) : ''}</h2>
+  <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-weight:700;font-size:12.5px;color:#1a3b6e">🏢 DEPENDENCIA PRODUCTORA:</span>
+      ${allSer ? `
+        <select style="width:auto;min-width:250px" onchange="trdDepFilter=this.value;render()">
+          <option value="">Todas las Dependencias (${S.ser.length} series)</option>
+          ${DEP.map(d => `<option value="${esc(d)}" ${trdDepFilter === d ? 'selected' : ''}>${esc(d)} (${S.ser.filter(s => s.of === d).length})</option>`).join('')}
+        </select>
+        ${trdDepFilter ? `<button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="trdDepFilter='';render()">Ver Todas</button>` : ''}
+      ` : `<span class="tag">${esc(U.dep)}</span>`}
+    </div>
+    <span class="mut">Mostrando <b>${visibleSer.length}</b> serie(s) documentales</span>
+  </div>
   <div class="card tw"><table class="tbl">
     <tr><th>Código</th><th>Serie / Subserie</th><th>Soporte</th><th>Gestión</th><th>Central</th><th>Disposición final</th><th>Tipos documentales</th><th>Observaciones</th>${can('ser.edit') ? '<th>Acción</th>' : ''}</tr>
-    ${S.ser.length ? S.ser.slice().sort((a, b) => (a.of || '').localeCompare(b.of || '') || a.c.localeCompare(b.c)).map((s, i, A) => (i && A[i - 1].of === s.of ? '' : ofRow(s.of)) +
+    ${visibleSer.length ? visibleSer.slice().sort((a, b) => (a.of || '').localeCompare(b.of || '') || a.c.localeCompare(b.c)).map((s, i, A) => (i && A[i - 1].of === s.of ? '' : ofRow(s.of)) +
       `<tr style="background:#eef3f8"><td><b>${esc(s.c)}</b></td><td colspan="7"><b>${esc(s.n)}</b>${s.of ? ` <span class="mut">· ${esc(s.of)}</span>` : ''}</td>${can('ser.edit') ? `<td><button class="btn del-btn" style="padding:2px 6px;font-size:11px" onclick="delSer('${esc(s.c)}')">Eliminar</button></td>` : ''}</tr>` +
       S.sub.filter(b => b.ser === s.c).map(b => `<tr><td>${esc(b.c)}</td><td style="padding-left:20px">${esc(b.n)}</td><td>${esc(b.so || 'P/E')}</td><td>${b.g} años</td><td>${b.ce} años</td><td>${esc(b.d)}</td><td>${S.tip.filter(t => t.sub === b.c).map(t => esc(t.n) + (can('ser.edit') ? ` <button onclick="delTip(${t.id})" style="border:0;background:none;color:var(--bad);cursor:pointer">✕</button>` : '')).join(' · ') || '<span class="mut">Sin tipos</span>'}</td><td class="mut" style="min-width:180px">${esc(b.ob || '')}</td>${can('ser.edit') ? `<td style="white-space:nowrap"><button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="editSub('${esc(b.c)}')">Editar</button> <button class="btn del-btn" style="padding:2px 6px;font-size:11px" onclick="delSub('${esc(b.c)}')">Eliminar</button></td>` : ''}</tr>`).join('')
-    ).join('') : `<tr><td colspan="${can('ser.edit') ? 9 : 8}" style="text-align:center;padding:14px" class="mut">No hay series ni subseries registradas en el Cuadro de Clasificación Documental.</td></tr>`}
+    ).join('') : `<tr><td colspan="${can('ser.edit') ? 9 : 8}" style="text-align:center;padding:14px" class="mut">No hay series ni subseries registradas para esta dependencia.</td></tr>`}
   </table></div>`;
 }
 
 async function addS1(e) {
   e.preventDefault(); if (!can('ser.edit')) return;
   const f = new FormData(e.target), c = f.get('c').trim();
-  const { error } = await sb.from('trd_series').insert([{ codigo: c, nombre: f.get('n').trim().toUpperCase(), oficina: f.get('o') }]);
+  const ofi = can('ser.all') ? f.get('o') : U.dep;
+  const { error } = await sb.from('trd_series').insert([{ codigo: c, nombre: f.get('n').trim().toUpperCase(), oficina: ofi }]);
   lm = error ? 'Error: ' + error.message : 'Serie agregada en SQL: ' + c;
   await syncFromSupabase(); render();
 }
 async function addS2(e) {
   e.preventDefault(); if (!can('ser.edit')) return;
-  const f = new FormData(e.target), c = f.get('c').trim();
+  const f = new FormData(e.target), c = f.get('c').trim(), sCod = f.get('s');
+  const parentSer = S.ser.find(x => x.c === sCod);
+  if (!can('ser.all') && parentSer && parentSer.of && parentSer.of !== U.dep) {
+    lm = 'No tiene permisos para modificar series de otra dependencia.';
+    return render();
+  }
   const payload = {
-    codigo: c, serie_codigo: f.get('s'), nombre: f.get('n').trim(),
+    codigo: c, serie_codigo: sCod, nombre: f.get('n').trim(),
     anos_gestion: +f.get('g') || 0, anos_central: +f.get('ce') || 0,
     disposicion_final: f.getAll('d').join(' + ') || 'Sin definir',
     soporte: f.get('so'), observaciones: f.get('ob')
@@ -1776,6 +1837,11 @@ async function delSub(c) {
 
 async function delSer(c) {
   if (!can('ser.edit')) return;
+  const sObj = S.ser.find(x => x.c === c);
+  if (!can('ser.all') && sObj && sObj.of !== U.dep) {
+    lm = 'No tiene permisos para eliminar series de otra dependencia.';
+    return render();
+  }
   const subs = S.sub.filter(x => x.ser === c).map(x => x.c);
   if (subs.some(sc => S.inv.some(x => x.s === sc) || S.rad.some(x => x.serie === sc))) {
     lm = 'No se puede borrar la serie ' + c + ': una de sus subseries tiene radicados o inventario asociado.';
@@ -1821,10 +1887,11 @@ async function impTRD(RR) {
     const a = r.map(x => x.trim()); while (a.length < 14) a.push('');
     const [ofi, sc, sn, bc, bn, tp, so, g, ce, ct, e, mm, s, ob] = a;
     if (!sc || !bc) continue;
-    if (ofi && !DEP.some(d => d.toLowerCase() === ofi.toLowerCase())) {
-      await sb.from('dependencias').upsert([{ nombre: ofi }], { onConflict: 'nombre' });
+    const targetOfi = can('ser.all') ? ofi : U.dep;
+    if (targetOfi && !DEP.some(d => d.toLowerCase() === targetOfi.toLowerCase())) {
+      await sb.from('dependencias').upsert([{ nombre: targetOfi }], { onConflict: 'nombre' });
     }
-    const { error: e1 } = await sb.from('trd_series').upsert([{ codigo: sc, nombre: sn.toUpperCase(), oficina: ofi }], { onConflict: 'codigo' });
+    const { error: e1 } = await sb.from('trd_series').upsert([{ codigo: sc, nombre: sn.toUpperCase(), oficina: targetOfi }], { onConflict: 'codigo' });
     if (!e1) ns++;
     const { error: e2 } = await sb.from('trd_subseries').upsert([{
       codigo: bc, serie_codigo: sc, nombre: bn, anos_gestion: +g || 0, anos_central: +ce || 0,
@@ -1847,6 +1914,8 @@ const FRECUENCIAS_AGN = ['Alto', 'Medio', 'Bajo', 'Ninguno'];
 
 function vInv() {
   const nextOrden = S.inv.reduce((a, x) => Math.max(a, x.o), 0) + 1;
+  const initialDep = can('inv.all') ? (DEP[0] || '') : U.dep;
+
   return `${can('inv.edit') ? `
   <div class="form-sheet">
     <div class="form-sheet-title">REGISTRO DE INVENTARIO DOCUMENTAL · METADATA OFICIAL AGN (FUID)</div>
@@ -1854,14 +1923,18 @@ function vInv() {
     <form class="sec-body" onsubmit="addInv(event)">
       <div class="f-row">
         <div class="c-2 stack-fld"><label class="lbl">N.º Orden (Auto SQL)</label><input type="number" value="${nextOrden}" readonly></div>
-        <div class="c-5 stack-fld"><label class="lbl">Código · Serie / Subserie TRD</label><select name="s" required>${sopts()}</select></div>
-        <div class="c-5 stack-fld"><label class="lbl">Nombre de la Serie, Subserie o Asuntos</label><input type="text" name="u" required placeholder="Ej. Actas de Asamblea General 2026"></div>
+        <div class="c-5 stack-fld"><label class="lbl">Oficina Productora</label>
+          <select name="of" ${can('inv.all') ? '' : 'disabled'} onchange="refreshSubSelectByDep(this.value,'inv-sub-sel')">
+            ${(can('inv.all') ? DEP : [U.dep]).map(d => `<option value="${esc(d)}" ${d === initialDep ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="c-5 stack-fld"><label class="lbl">Código · Serie / Subserie TRD (De la dependencia)</label><select id="inv-sub-sel" name="s" required>${sopts('', initialDep)}</select></div>
       </div>
       <div class="f-row">
-        <div class="c-3 stack-fld"><label class="lbl">Fecha Inicial (aaaa-mm-dd)</label><input type="text" name="fi" required value="${td()}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Fecha Final (aaaa-mm-dd)</label><input type="text" name="ff" required value="${td()}"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Oficina Productora</label><select name="of" ${can('inv.all') ? '' : 'disabled'}>${(can('inv.all') ? DEP : [U.dep]).map(d => `<option>${esc(d)}</option>`).join('')}</select></div>
-        <div class="c-3 stack-fld"><label class="lbl">Etapa de Archivo</label><select name="et" ${can('inv.all') ? '' : 'disabled'}>${opts(['Gestión', 'Central'])}</select></div>
+        <div class="c-6 stack-fld"><label class="lbl">Nombre de la Serie, Subserie o Asuntos</label><input type="text" name="u" required placeholder="Ej. Actas de Eliminación de Archivo 2026"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Fecha Inicial</label><input type="text" name="fi" required value="${td()}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Fecha Final</label><input type="text" name="ff" required value="${td()}"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Etapa de Archivo</label><select name="et" ${can('inv.all') ? '' : 'disabled'}>${opts(['Gestión', 'Central'])}</select></div>
       </div>
 
       <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">2. UNIDAD DE CONSERVACIÓN, FOLIACIÓN, SOPORTE Y FRECUENCIA</div>
@@ -1896,7 +1969,7 @@ function vInv() {
     </form>
   </div>` : ''}
 
-  <h2 class="sec-h">Inventario Documental Registrado (${S.inv.length} asientos)</h2>
+  <h2 class="sec-h">Inventario Documental Registrado (${S.inv.length} asientos) ${!can('inv.all') ? '· ' + esc(U.dep) : ''}</h2>
   <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <input type="text" id="q" oninput="filt()" placeholder="Filtrar por código, serie/subserie, caja, carpeta, soporte..." style="max-width:440px">
     <button class="btn ok-btn" onclick="goTab('fui')">📄 Ir a Generar Formato FUID Oficial</button>
@@ -1974,9 +2047,10 @@ let fuidMeta = {
 };
 
 function fuidRowsAGN(q) {
+  const targetOf = can('inv.all') ? q.oficinaProd : U.dep;
   return S.inv.filter(x => {
     if (q.keep) return q.keep.includes(x.o);
-    if (q.oficinaProd && x.of !== q.oficinaProd) return false;
+    if (targetOf && x.of !== targetOf) return false;
     if (q.objeto === 'Transferencias primarias') {
       if ((x.et || 'Central') !== 'Gestión') return false;
       const b = ser(x.s);
@@ -2160,16 +2234,16 @@ function exportFUIDOfficialPDF() {
 function vAle(A) {
   const R = A.r.sort((a, b) => a.d - b.d), I = A.i.sort((a, b) => a.d - b.d);
   return `
-  <h2 class="sec-h">Radicados con Términos por Vencer o Vencidos (${R.length})</h2>
+  <h2 class="sec-h">Radicados con Términos por Vencer o Vencidos (${R.length}) ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
   <div class="card tw">${R.length ? `<table class="tbl"><tr><th>Radicado</th><th>Asunto</th><th>Dependencia</th><th>Estado del término</th></tr>${R.map(({ x, d }) => `<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.asunto)}</td><td>${esc(x.dep)}</td><td class="${d < 0 ? 'bad' : 'warn'}">${d < 0 ? 'Vencido hace ' + (-d) + ' días' : 'Vence en ' + d + ' días'}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay términos próximos a vencer.</p>'}</div>
-  ${hasTab('inv') ? `<h2 class="sec-h">Retención Documental Cumplida o Próxima (${I.length})</h2>
+  ${hasTab('inv') ? `<h2 class="sec-h">Retención Documental Cumplida o Próxima (${I.length}) ${!can('inv.all') ? '· ' + esc(U.dep) : ''}</h2>
   <div class="card tw">${I.length ? `<table class="tbl"><tr><th>Unidad documental</th><th>Serie</th><th>Retención hasta</th><th>Disposición Final TRD</th></tr>${I.map(({ x, s, f, d }) => `<tr><td>${esc(x.u)}</td><td>${esc(x.s)}</td><td class="${d <= 0 ? 'bad' : 'warn'}">${f} (${d <= 0 ? 'Cumplida' : 'Vence en ' + d + ' días'})</td><td>${esc(s.d)}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay unidades con retención próxima.</p>'}</div>` : ''}`;
 }
 
 function vInf() {
   const c = (a, k) => a.reduce((o, x) => (o[x[k]] = (o[x[k]] || 0) + 1, o), {}), fo = S.inv.reduce((a, x) => a + (x.fol || 0), 0), rows = o => Object.entries(o).map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${v}</b></td></tr>`).join('');
   return `
-  <h2 class="sec-h">Indicadores de Gestión Documental</h2>
+  <h2 class="sec-h">Indicadores de Gestión Documental ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
   <div class="grid-auto" style="margin-bottom:14px">
     <div class="kpi-box"><div class="num">${S.rad.length}</div><div class="mut">Comunicaciones radicadas</div></div>
     ${hasTab('inv') ? `<div class="kpi-box"><div class="num">${S.inv.length}</div><div class="mut">Asientos en Inventario FUID</div></div><div class="kpi-box"><div class="num">${fo}</div><div class="mut">Folios inventariados</div></div>` : ''}
@@ -2282,6 +2356,8 @@ async function renOfi(i) {
   if (error) { lm = 'Error SQL: ' + error.message; return render(); }
   await sb.from('radicados').update({ dep_destino: n }).eq('dep_destino', o);
   await sb.from('usuarios').update({ dependencia: n }).eq('dependencia', o);
+  await sb.from('trd_series').update({ oficina: n }).eq('oficina', o);
+  await sb.from('inventario_fuid').update({ oficina: n }).eq('oficina', o);
   lm = 'Oficina renombrada en SQL: ' + n; await syncFromSupabase(); render();
 }
 async function delOfi(i) {
