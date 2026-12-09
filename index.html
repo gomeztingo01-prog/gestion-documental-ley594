@@ -234,16 +234,17 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #285294; border-c
 .radio-grp { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .radio-grp label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: #1b2430; cursor: pointer; margin: 0; }
 .hint-txt { font-size: 11.5px; color: var(--text-muted); line-height: 1.25; }
-.drop-zone { border: 1.5px dashed #8fa0b2; background: #f8fafc; border-radius: 4px; padding: 12px; text-align: center; color: #344456; font-size: 13px; cursor: pointer; }
+.drop-zone { border: 1.5px dashed #8fa0b2; background: #f8fafc; border-radius: 4px; padding: 12px; text-align: center; color: #344456; font-size: 13px; cursor: pointer; transition: all 0.15s; }
 .drop-zone:hover { background: #eef3f9; border-color: var(--btn-pri); }
+.drop-zone.loaded { border-color: #1e6f3d; background: #eefaf2; color: #166534; font-weight: 600; }
 
 .form-actions { background: #f4f6f9; border-top: 1px solid var(--border-col); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.btn { background: var(--btn-pri); color: #fff; border: 1px solid var(--btn-pri); border-radius: 4px; padding: 7px 15px; font: 600 13px inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn { background: var(--btn-pri); color: #fff; border: 1px solid var(--btn-pri); border-radius: 4px; padding: 7px 15px; font: 600 13px inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .btn:hover { background: var(--btn-pri-hover); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn.sec { background: #ffffff; color: #1f3a60; border: 1px solid #9aa8b8; }
 .btn.sec:hover { background: #eef2f7; }
-.btn.ok-btn { background: #1e6f3d; border-color: #1e6f3d; }
+.btn.ok-btn { background: #1e6f3d; border-color: #1e6f3d; color: #fff; }
 .btn.ok-btn:hover { background: #16552e; }
 .btn.del-btn { background: #b92b27; border-color: #b92b27; color: #ffffff; }
 .btn.del-btn:hover { background: #961f1c; }
@@ -291,9 +292,10 @@ table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; f
 .rot-caja-tbl th, .rot-caja-tbl td { border: 1px solid #1b2430; padding: 6px 8px; text-align: left; }
 .rot-caja-tbl th { background: #e6ecf2; width: 32%; font-weight: 700; }
 
-/* STICKER MODAL */
-.modal-bg { position: fixed; inset: 0; background: rgba(17, 40, 76, 0.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+/* MODALS (STICKER & PDF VIEWER) */
+.modal-bg { position: fixed; inset: 0; background: rgba(17, 40, 76, 0.65); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
 .modal-card { background: #fff; border-radius: 5px; max-width: 460px; width: 100%; border: 1px solid var(--border-col); box-shadow: 0 10px 28px rgba(0,0,0,0.28); overflow: hidden; }
+.modal-card.wide { max-width: 960px; width: 96%; height: 90vh; display: flex; flex-direction: column; }
 .sticker-box { border: 2px solid #111; padding: 10px 12px; margin: 14px; font-family: ui-monospace, monospace; font-size: 12px; background: #fff; }
 
 .lg-wrap { max-width: 430px; margin: 34px auto; }
@@ -366,10 +368,11 @@ table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; f
 
 <script>
 /* =========================================================
-   CONEXIÓN A SUPABASE POSTGRESQL
+   CONEXIÓN A SUPABASE POSTGRESQL & STORAGE
    ========================================================= */
 const SUPABASE_URL = 'https://eufdwkezjvancqcqcjye.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Erzm5DAoUW6YmxgOR73h6w_NODbDvsU';
+const STORAGE_BUCKET = 'documentos-sgd';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const EST = ['Radicado', 'En trámite', 'Respondido', 'Archivado'];
@@ -399,6 +402,43 @@ function setDbStatus(ok, msg) {
   const el = document.getElementById('db-status');
   if (!el) return;
   el.innerHTML = `<span class="db-dot ${ok ? '' : 'err'}"></span><span>${esc(msg)}</span>`;
+}
+
+async function uploadFileToStorage(fileOrBlob, folder, originalName) {
+  const safeName = String(originalName || 'documento.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `${folder}/${Date.now()}_${safeName}`;
+  const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, fileOrBlob, {
+    contentType: fileOrBlob.type || 'application/pdf',
+    upsert: false
+  });
+  if (error) throw new Error('Error subiendo archivo a Storage: ' + error.message);
+  const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  return { url: data.publicUrl, name: originalName || safeName };
+}
+
+function openDocViewerModal(title, url, fileName) {
+  if (!url) { alert('Este registro no tiene un archivo digital adjunto.'); return; }
+  const isPdf = /\.pdf(\?|$)/i.test(url) || /\.pdf$/i.test(fileName || '');
+  document.getElementById('modal-root').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card wide">
+      <div class="sec-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span>📄 VISOR DIGITAL · ${esc(title)} (${esc(fileName || 'Documento')})</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a href="${esc(url)}" target="_blank" rel="noopener" class="btn ok-btn" style="padding:4px 10px;font-size:12px">⬇️ Abrir / Descargar</a>
+          <button onclick="closeModal()" class="btn sec" style="padding:4px 10px;font-size:12px">✕ Cerrar</button>
+        </div>
+      </div>
+      <div style="flex:1;background:#2c3540;display:flex;align-items:center;justify-content:center;overflow:hidden">
+        ${isPdf
+          ? `<iframe src="${esc(url)}" style="width:100%;height:100%;border:0" title="Visor PDF"></iframe>`
+          : `<div style="text-align:center;color:#fff;padding:24px">
+               <p style="font-size:15px;margin-bottom:14px">Archivo adjunto: <b>${esc(fileName || 'Documento')}</b></p>
+               <a href="${esc(url)}" target="_blank" rel="noopener" class="btn ok-btn">Abrir o Descargar Archivo</a>
+             </div>`}
+      </div>
+    </div>
+  </div>`;
 }
 
 async function syncFromSupabase() {
@@ -472,6 +512,7 @@ async function syncFromSupabase() {
       sop: x.soporte, fc: x.frecuencia_consulta, nt: x.notas, of: x.oficina,
       ua: x.unidad_admin, et: x.etapa, dp: x.deposito, md: x.modulo,
       es: x.estante, en: x.entrepano, tf: x.fecha_transferencia,
+      archivoNombre: x.archivo_nombre || '', archivoUrl: x.archivo_url || '',
       ub: [x.deposito && 'Dep. ' + x.deposito, x.modulo && 'Mód. ' + x.modulo, x.estante && 'Est. ' + x.estante, x.entrepano && 'Entr. ' + x.entrepano].filter(Boolean).join(' · ')
     }));
 
@@ -664,6 +705,9 @@ let formTramite = 'Interna';
 let formTipo = 'Recibida';
 let formMedio = 'Físico';
 let formArchivo = '';
+let formFileObj = null;
+let invPdfFileObj = null;
+let invScanFiles = [];
 let lastSticker = null;
 let dashDepFilter = '';
 let trdDepFilter = '';
@@ -1100,9 +1144,13 @@ function setFormTramite(val) {
 function setFormTipo(val) { formTipo = val; render(); }
 function setFormMedio(val) { formMedio = val; render(); }
 function onFilePick(inp) {
-  formArchivo = inp.files && inp.files[0] ? inp.files[0].name : '';
+  const f = inp.files && inp.files[0];
+  formFileObj = f || null;
+  formArchivo = f ? f.name : '';
   const lbl = document.getElementById('file-lbl');
-  if (lbl) lbl.textContent = formArchivo ? `Archivo cargado: ${formArchivo}` : 'Arrastrar y cargar archivo (PDF, Word, firmados digitalmente)';
+  const zone = document.getElementById('drop-zone-rad');
+  if (lbl) lbl.textContent = f ? `✅ Archivo listo para subir a la nube: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)` : 'Arrastrar y cargar archivo (PDF, Word, firmados digitalmente)';
+  if (zone) zone.classList.toggle('loaded', !!f);
 }
 
 function vVen() {
@@ -1217,14 +1265,14 @@ function vVen() {
       </div>
     </div>
 
-    <div class="sec-bar">SOPORTE DIGITAL</div>
+    <div class="sec-bar">SOPORTE DIGITAL (VISIBLE EN LA OFICINA DESTINO)</div>
     <div class="sec-body">
       <div class="f-row">
-        <div class="c-3"><label class="lbl" style="font-weight:700;font-size:12.5px">Adjuntar documento y anexos<br><span class="mut">(PDF, Word, etc.)</span></label></div>
+        <div class="c-3"><label class="lbl" style="font-weight:700;font-size:12.5px">Adjuntar documento PDF y anexos<br><span class="mut">(Se almacena en la nube)</span></label></div>
         <div class="c-9">
-          <label class="drop-zone" style="display:block">
-            <input type="file" style="display:none" accept=".pdf,.doc,.docx,.png,.jpg" onchange="onFilePick(this)">
-            <span id="file-lbl">${formArchivo ? 'Archivo seleccionado: ' + esc(formArchivo) : 'Arrastrar y cargar archivo (PDF, firmados digitalmente)'}</span>
+          <label id="drop-zone-rad" class="drop-zone ${formFileObj ? 'loaded' : ''}" style="display:block">
+            <input type="file" style="display:none" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onchange="onFilePick(this)">
+            <span id="file-lbl">${formFileObj ? '✅ Archivo seleccionado: ' + esc(formArchivo) : '📎 Hacer clic para cargar PDF o documento digitalizado (Visible para la oficina destino)'}</span>
           </label>
         </div>
       </div>
@@ -1232,7 +1280,7 @@ function vVen() {
 
     <div class="form-actions">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="submit" class="btn">Radicar en Base de Datos y Generar Sticker</button>
+        <button type="submit" id="btn-submit-rad" class="btn">Radicar en Base de Datos y Generar Sticker</button>
         <button type="button" class="btn sec" onclick="resetRadForm()">Cancelar</button>
       </div>
       <div>
@@ -1245,48 +1293,65 @@ function vVen() {
   ${renderRadTable(S.rad.slice().reverse().slice(0, 8))}`;
 }
 
-function resetRadForm() { formArchivo = ''; const f = document.getElementById('frm-rad'); if (f) f.reset(); render(); }
+function resetRadForm() { formArchivo = ''; formFileObj = null; const f = document.getElementById('frm-rad'); if (f) f.reset(); render(); }
 
 async function addRad(e) {
   e.preventDefault();
   if (!can('rad.add')) return;
-  const f = new FormData(e.target);
-  const { count } = await sb.from('radicados').select('*', { count: 'exact', head: true });
-  const y = new Date().getFullYear();
-  const id = `RAD-${y}-${String((count || 0) + 1).padStart(6, '0')}`;
-  const tramite = f.get('tramite') || 'Externa';
-  const tipo = f.get('tipo') || 'Recibida';
-  const rem = tramite === 'Interna'
-    ? `${f.get('depOrigen') || 'Dependencia Interna'} (${f.get('funcOrigen') || U.nom})`
-    : (f.get('remNombre') || 'Remitente Externo');
-  const hora = new Date().toTimeString().slice(0, 8);
-  const venc = addD(td(), +f.get('dias') || 15);
+  const btn = document.getElementById('btn-submit-rad');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Subiendo documento y radicando...'; }
 
-  const { error } = await sb.from('radicados').insert([{
-    id, tramite, tipo, fecha: td(), hora, remitente: rem,
-    id_rem: f.get('remId') || '', dir_rem: f.get('remDir') || '', ciudad_rem: f.get('remCiudad') || '',
-    email_rem: f.get('remEmail') || '', tel_rem: f.get('remTel') || '',
-    dep_origen: f.get('depOrigen') || '', func_origen: f.get('funcOrigen') || '',
-    dep_destino: f.get('dep'), dest_nombre: f.get('destNombre') || '', dest_cargo: f.get('destCargo') || '',
-    dest_ciudad: f.get('destCiudad') || '', dest_dir: f.get('destDir') || '',
-    asunto: f.get('asu'), anexos: +f.get('anexos') || 0, folios: +f.get('folios') || 1,
-    medio: f.get('medio') || 'Físico', serie_codigo: f.get('serie'),
-    expediente: f.get('expediente') || '', archivo_nombre: formArchivo || '',
-    vencimiento: venc, estado: 'Radicado'
-  }]);
+  try {
+    const f = new FormData(e.target);
+    const { count } = await sb.from('radicados').select('*', { count: 'exact', head: true });
+    const y = new Date().getFullYear();
+    const id = `RAD-${y}-${String((count || 0) + 1).padStart(6, '0')}`;
+    const tramite = f.get('tramite') || 'Externa';
+    const tipo = f.get('tipo') || 'Recibida';
+    const rem = tramite === 'Interna'
+      ? `${f.get('depOrigen') || 'Dependencia Interna'} (${f.get('funcOrigen') || U.nom})`
+      : (f.get('remNombre') || 'Remitente Externo');
+    const hora = new Date().toTimeString().slice(0, 8);
+    const venc = addD(td(), +f.get('dias') || 15);
 
-  if (error) { alert('Error guardando radicado en SQL: ' + error.message); return; }
+    let archivoUrl = '';
+    let archivoNombre = formArchivo || '';
+    if (formFileObj) {
+      const uploaded = await uploadFileToStorage(formFileObj, 'radicados', formFileObj.name);
+      archivoUrl = uploaded.url;
+      archivoNombre = uploaded.name;
+    }
 
-  await sb.from('radicados_movimientos').insert([{
-    radicado_id: id, fecha: td(), dependencia_destino: f.get('dep'),
-    estado: 'Radicado', nota: `Radicación ${tramite}/${tipo} (${f.get('medio')})`, usuario: U.u
-  }]);
+    const { error } = await sb.from('radicados').insert([{
+      id, tramite, tipo, fecha: td(), hora, remitente: rem,
+      id_rem: f.get('remId') || '', dir_rem: f.get('remDir') || '', ciudad_rem: f.get('remCiudad') || '',
+      email_rem: f.get('remEmail') || '', tel_rem: f.get('remTel') || '',
+      dep_origen: f.get('depOrigen') || '', func_origen: f.get('funcOrigen') || '',
+      dep_destino: f.get('dep'), dest_nombre: f.get('destNombre') || '', dest_cargo: f.get('destCargo') || '',
+      dest_ciudad: f.get('destCiudad') || '', dest_dir: f.get('destDir') || '',
+      asunto: f.get('asu'), anexos: +f.get('anexos') || 0, folios: +f.get('folios') || 1,
+      medio: f.get('medio') || 'Físico', serie_codigo: f.get('serie'),
+      expediente: f.get('expediente') || '', archivo_nombre: archivoNombre, archivo_url: archivoUrl,
+      vencimiento: venc, estado: 'Radicado'
+    }]);
 
-  lastSticker = id;
-  formArchivo = '';
-  await syncFromSupabase();
-  render();
-  openStickerModal(id);
+    if (error) throw new Error(error.message);
+
+    await sb.from('radicados_movimientos').insert([{
+      radicado_id: id, fecha: td(), dependencia_destino: f.get('dep'),
+      estado: 'Radicado', nota: `Radicación ${tramite}/${tipo} (${f.get('medio')})${archivoNombre ? ' · Adjunto: ' + archivoNombre : ''}`, usuario: U.u
+    }]);
+
+    lastSticker = id;
+    formArchivo = '';
+    formFileObj = null;
+    await syncFromSupabase();
+    render();
+    openStickerModal(id);
+  } catch (err) {
+    alert('No se pudo completar la radicación: ' + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = 'Radicar en Base de Datos y Generar Sticker'; }
+  }
 }
 
 function openStickerModal(id) {
@@ -1345,7 +1410,7 @@ function downloadStickerPDF(id) {
 function vDist() {
   const activos = S.rad.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
   return `<h2 class="sec-h">Distribución y Trámite de Comunicaciones Activas (${activos.length}) ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
-    <p class="mut">Gestione la reasignación entre dependencias y registre el avance de respuesta según términos de ley.</p>
+    <p class="mut">Visualice los documentos PDF adjuntos desde Ventanilla Única, reasigne entre dependencias y registre el avance de respuesta.</p>
     ${renderRadTable(activos.slice().reverse())}`;
 }
 
@@ -1363,11 +1428,16 @@ function vCons() {
 function renderRadTable(lista) {
   if (!lista.length) return `<div class="card"><p class="mut" style="margin:0">No hay comunicaciones registradas para mostrar.</p></div>`;
   return `<div class="card tw"><table class="tbl">
-    <tr><th>Radicado / Trámite</th><th>Fecha</th><th>Remitente y Asunto</th><th>Destino</th><th>Término</th><th>Estado</th><th>Trazabilidad / Acción</th></tr>
+    <tr><th>Radicado / Trámite</th><th>Fecha</th><th>Remitente y Asunto</th><th>Documento Digital</th><th>Destino</th><th>Término</th><th>Estado</th><th>Trazabilidad / Acción</th></tr>
     ${lista.map(x => {
       const d = diff(x.venc, td());
       const open = !['Respondido', 'Archivado'].includes(x.estado);
       const cls = open ? (d < 0 ? 'bad' : d <= 3 ? 'warn' : 'ok') : 'mut';
+      const docCell = x.archivoUrl
+        ? `<button class="btn ok-btn" style="padding:4px 9px;font-size:11.5px;white-space:nowrap" onclick="openDocViewerModal('${esc(x.id)}','${esc(x.archivoUrl)}','${esc(x.archivoNombre || 'Documento.pdf')}')">📎 Ver PDF / Anexo</button><div class="mut" style="font-size:11px;margin-top:3px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.archivoNombre)}">${esc(x.archivoNombre || 'Adjunto')}</div>`
+        : (x.archivoNombre
+            ? `<span class="warn" style="font-size:11.5px" title="Archivo registrado antes de activar almacenamiento en nube">⚠️ ${esc(x.archivoNombre)} (Sin URL)</span>`
+            : `<span class="mut">Sin adjunto</span>`);
       return `<tr>
         <td>
           <b>${esc(x.id)}</b><br>
@@ -1379,6 +1449,7 @@ function renderRadTable(lista) {
         </td>
         <td>${esc(x.fecha)}<br><span class="mut">${esc(x.medio || '')}</span></td>
         <td><b>${esc(x.remitente)}</b><br>${esc(x.asunto)}<br><span class="mut">Folios: ${x.folios || 1} · Anexos: ${x.anexos || 0}${x.expediente ? ' · Exp: ' + esc(x.expediente) : ''}</span></td>
+        <td>${docCell}</td>
         <td>${esc(x.dep)}</td>
         <td class="${cls}">${esc(x.venc)}${open ? `<br>${d < 0 ? 'Vencido hace ' + (-d) + ' d' : d + ' d restantes'}` : ''}</td>
         <td><span class="tag">${esc(x.estado)}</span></td>
@@ -1908,9 +1979,70 @@ async function impTRD(RR) {
   await syncFromSupabase(); render();
 }
 
-/* INVENTARIO DOCUMENTAL AGN */
+/* INVENTARIO DOCUMENTAL AGN + ESCÁNER / ADJUNTO MULTIPÁGINA (2 A 120+ FOLIOS) */
 const SOPORTES_AGN = ['Papel', 'Microfilmes (M)', 'Videos (V)', 'Casetes (C)', 'Soporte electrónico (CD)', 'Soporte electrónico (DVD)', 'Soporte electrónico (DK / Digital)', 'Mixto (Papel / Electrónico)'];
 const FRECUENCIAS_AGN = ['Alto', 'Medio', 'Bajo', 'Ninguno'];
+
+function onInvPdfPick(inp) {
+  const f = inp.files && inp.files[0];
+  invPdfFileObj = f || null;
+  if (f) invScanFiles = [];
+  const lbl = document.getElementById('inv-pdf-lbl');
+  const zone = document.getElementById('drop-zone-inv');
+  if (lbl) lbl.textContent = f ? `✅ PDF multipágina cargado: ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)` : '📄 Adjuntar archivo PDF completo de la carpeta (2 a 120+ folios)';
+  if (zone) zone.classList.toggle('loaded', !!f);
+}
+
+function onInvScanPick(inp) {
+  const files = Array.from(inp.files || []);
+  if (!files.length) return;
+  invScanFiles = invScanFiles.concat(files);
+  invPdfFileObj = null;
+  const folInp = document.getElementById('inv-folios-input');
+  if (folInp && (!folInp.value || +folInp.value < invScanFiles.length)) {
+    folInp.value = invScanFiles.length;
+  }
+  const lbl = document.getElementById('inv-scan-lbl');
+  const zone = document.getElementById('drop-zone-scan');
+  if (lbl) lbl.textContent = `📸 ${invScanFiles.length} folio(s) escaneado(s) listo(s) para compilar en PDF único`;
+  if (zone) zone.classList.add('loaded');
+}
+
+function clearInvScan() {
+  invScanFiles = [];
+  invPdfFileObj = null;
+  render();
+}
+
+async function compileImagesToPdfBlob(imageFiles) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const pageW = 215.9, pageH = 279.4;
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    if (i > 0) doc.addPage('letter', 'portrait');
+    const dataUrl = await new Promise((res, rej) => {
+      const reader = new FileReader();
+      reader.onload = () => res(reader.result);
+      reader.onerror = rej;
+      reader.readAsDataURL(imageFiles[i]);
+    });
+    const img = await new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = dataUrl;
+    });
+    const ratio = Math.min((pageW - 12) / img.width, (pageH - 12) / img.height);
+    const w = img.width * ratio;
+    const h = img.height * ratio;
+    const x = (pageW - w) / 2;
+    const y = (pageH - h) / 2;
+    const fmt = /png/i.test(imageFiles[i].type) ? 'PNG' : 'JPEG';
+    doc.addImage(dataUrl, fmt, x, y, w, h, undefined, 'FAST');
+  }
+  return doc.output('blob');
+}
 
 function vInv() {
   const nextOrden = S.inv.reduce((a, x) => Math.max(a, x.o), 0) + 1;
@@ -1946,8 +2078,8 @@ function vInv() {
         <div class="c-3 stack-fld"><label class="lbl">Otro (Cantidad)</label><input type="text" name="otroVal" placeholder="Ej. 1"></div>
       </div>
       <div class="f-row">
-        <div class="c-3 stack-fld"><label class="lbl">Número de Folios</label><input type="number" name="fol" min="0" placeholder="Total folios"></div>
-        <div class="c-5 stack-fld"><label class="lbl">Soporte (Instructivo AGN)</label><select name="sop">${opts(SOPORTES_AGN)}</select></div>
+        <div class="c-3 stack-fld"><label class="lbl">Número de Folios</label><input type="number" id="inv-folios-input" name="fol" min="0" placeholder="Total folios (ej. 1 a 120)"></div>
+        <div class="c-5 stack-fld"><label class="lbl">Soporte (Instructivo AGN)</label><select name="sop">${opts(SOPORTES_AGN, 'Mixto (Papel / Electrónico)')}</select></div>
         <div class="c-4 stack-fld"><label class="lbl">Frecuencia de Consulta</label><select name="fc">${opts(FRECUENCIAS_AGN, 'Bajo')}</select></div>
       </div>
 
@@ -1962,9 +2094,27 @@ function vInv() {
       <div class="f-row">
         <div class="c-12 stack-fld"><label class="lbl">Notas (Faltantes, anexos y estado de conservación)</label><textarea name="nt" style="height:56px"></textarea></div>
       </div>
-      <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
-        <button class="btn">Guardar en Inventario SQL</button>
-        <span class="hint-txt">Almacenamiento persistente en PostgreSQL (Supabase).</span>
+
+      <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">4. DIGITALIZACIÓN DE CARPETA (2 A 120+ FOLIOS EN UN SOLO PDF)</div>
+      <div class="f-row">
+        <div class="c-6">
+          <label id="drop-zone-inv" class="drop-zone ${invPdfFileObj ? 'loaded' : ''}" style="display:block">
+            <input type="file" style="display:none" accept=".pdf" onchange="onInvPdfPick(this)">
+            <span id="inv-pdf-lbl">${invPdfFileObj ? '✅ PDF seleccionado: ' + esc(invPdfFileObj.name) : '📄 Opción A: Anexar PDF multipágina ya escaneado (2 a 120+ folios)'}</span>
+          </label>
+        </div>
+        <div class="c-6">
+          <label id="drop-zone-scan" class="drop-zone ${invScanFiles.length ? 'loaded' : ''}" style="display:block">
+            <input type="file" style="display:none" accept="image/*" capture="environment" multiple onchange="onInvScanPick(this)">
+            <span id="inv-scan-lbl">${invScanFiles.length ? `📸 ${invScanFiles.length} folio(s) listo(s) para compilar en PDF` : '📸 Opción B: Escanear folios / Fotos (Genera PDF único multipágina)'}</span>
+          </label>
+        </div>
+      </div>
+      ${(invPdfFileObj || invScanFiles.length) ? `<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center"><span class="ok">El archivo digital quedará vinculado permanentemente a esta carpeta en el Inventario FUID.</span><button type="button" class="btn sec" style="padding:3px 9px;font-size:11.5px" onclick="clearInvScan()">Quitar archivo digital</button></div>` : ''}
+
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button type="submit" id="btn-submit-inv" class="btn">Guardar en Inventario SQL y Subir Digital</button>
+        <span class="hint-txt">Almacenamiento persistente en PostgreSQL + Supabase Storage.</span>
       </div>
     </form>
   </div>` : ''}
@@ -1979,7 +2129,7 @@ function vInv() {
       <tr>
         <th rowspan="2">N.º ORDEN</th><th rowspan="2">CÓDIGO</th><th rowspan="2">NOMBRE DE LA SERIE, SUBSERIE O ASUNTOS</th>
         <th colspan="2" style="text-align:center">FECHAS EXTREMAS</th><th colspan="4" style="text-align:center">UNIDAD DE CONSERVACIÓN</th>
-        <th rowspan="2">N.º FOLIOS</th><th rowspan="2">SOPORTE</th><th rowspan="2">FRECUENCIA</th><th rowspan="2">OFICINA / ETAPA</th><th rowspan="2">NOTAS</th>
+        <th rowspan="2">N.º FOLIOS</th><th rowspan="2">ARCHIVO DIGITAL</th><th rowspan="2">SOPORTE</th><th rowspan="2">OFICINA / ETAPA</th><th rowspan="2">NOTAS</th>
         ${can('inv.del') ? '<th rowspan="2">ACCIÓN</th>' : ''}
       </tr>
       <tr><th>Inicial</th><th>Final</th><th>Caja</th><th>Carpeta</th><th>Tomo</th><th>Otro</th></tr>
@@ -1988,15 +2138,20 @@ function vInv() {
     ${S.inv.map(x => {
       const s = ser(x.s), f = s ? addY(x.ff, s.g + s.ce) : '—';
       const otroTxt = (x.otroLbl || x.otroVal) ? `${esc(x.otroLbl)}${x.otroLbl && x.otroVal ? ': ' : ''}${esc(x.otroVal)}` : '—';
+      const digCell = x.archivoUrl
+        ? `<button class="btn ok-btn" style="padding:3px 8px;font-size:11px;white-space:nowrap" onclick="openDocViewerModal('Carpeta ${esc(x.carp || x.o)} · ${esc(x.s)}','${esc(x.archivoUrl)}','${esc(x.archivoNombre || 'Carpeta.pdf')}')">📄 Ver PDF (${x.fol || '?'} fol.)</button>`
+        : `<span class="mut">Solo físico</span>`;
       return `<tr>
         <td style="text-align:center"><b>${x.o}</b></td><td><b>${esc(x.s)}</b></td>
         <td>${esc(x.u)}<br><span class="mut">Retención: ${f} ${s ? '(' + esc(s.d) + ')' : ''}</span></td>
         <td style="white-space:nowrap">${esc(x.fi)}</td><td style="white-space:nowrap">${esc(x.ff)}</td>
         <td style="text-align:center">${esc(x.caja || '—')}</td><td style="text-align:center">${esc(x.carp || '—')}</td>
         <td style="text-align:center">${esc(x.tomo || '—')}</td><td style="text-align:center">${otroTxt}</td>
-        <td style="text-align:center"><b>${x.fol || 0}</b></td><td>${esc(x.sop || 'Papel')}</td><td>${esc(x.fc || 'Bajo')}</td>
+        <td style="text-align:center"><b>${x.fol || 0}</b></td>
+        <td style="text-align:center">${digCell}</td>
+        <td>${esc(x.sop || 'Papel')}</td>
         <td>${esc(x.of || '—')}<br><span class="tag">${esc(x.et || 'Central')}</span></td>
-        <td class="mut" style="min-width:190px">${esc(x.nt || '')}</td>
+        <td class="mut" style="min-width:170px">${esc(x.nt || '')}</td>
         ${can('inv.del') ? `<td style="text-align:center"><button class="btn del-btn" style="padding:3px 7px;font-size:11px" onclick="delInv(${x.o})">🗑️ Eliminar</button></td>` : ''}
       </tr>`;
     }).join('')}
@@ -2011,19 +2166,46 @@ function filt() {
 
 async function addInv(e) {
   e.preventDefault(); if (!can('inv.edit')) return;
-  const f = new FormData(e.target);
-  const { error } = await sb.from('inventario_fuid').insert([{
-    subserie_codigo: f.get('s'), unidad_documental: f.get('u').trim(),
-    fecha_inicial: f.get('fi').trim(), fecha_final: f.get('ff').trim(),
-    caja: f.get('caja').trim(), carpeta: f.get('carp').trim(),
-    tomo: f.get('tomo').trim(), otro_lbl: f.get('otroLbl').trim(), otro_val: f.get('otroVal').trim(),
-    folios: +f.get('fol') || 0, soporte: f.get('sop'), frecuencia_consulta: f.get('fc'),
-    notas: f.get('nt').trim(), deposito: f.get('dp').trim(), modulo: f.get('md').trim(),
-    estante: f.get('es').trim(), entrepano: f.get('en').trim(), unidad_admin: f.get('ua').trim(),
-    oficina: can('inv.all') ? f.get('of') : U.dep, etapa: can('inv.all') ? f.get('et') : 'Gestión'
-  }]);
-  if (error) { alert('Error guardando inventario en SQL: ' + error.message); return; }
-  await syncFromSupabase(); render();
+  const btn = document.getElementById('btn-submit-inv');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando y subiendo PDF digital...'; }
+
+  try {
+    const f = new FormData(e.target);
+    let archivoUrl = '';
+    let archivoNombre = '';
+
+    if (invPdfFileObj) {
+      const up = await uploadFileToStorage(invPdfFileObj, 'inventario', invPdfFileObj.name);
+      archivoUrl = up.url;
+      archivoNombre = up.name;
+    } else if (invScanFiles.length) {
+      const pdfBlob = await compileImagesToPdfBlob(invScanFiles);
+      const genName = `Carpeta_${f.get('carp') || 'SN'}_${f.get('s')}_${td()}.pdf`;
+      const up = await uploadFileToStorage(pdfBlob, 'inventario', genName);
+      archivoUrl = up.url;
+      archivoNombre = up.name;
+    }
+
+    const { error } = await sb.from('inventario_fuid').insert([{
+      subserie_codigo: f.get('s'), unidad_documental: f.get('u').trim(),
+      fecha_inicial: f.get('fi').trim(), fecha_final: f.get('ff').trim(),
+      caja: f.get('caja').trim(), carpeta: f.get('carp').trim(),
+      tomo: f.get('tomo').trim(), otro_lbl: f.get('otroLbl').trim(), otro_val: f.get('otroVal').trim(),
+      folios: +f.get('fol') || (invScanFiles.length || 0), soporte: f.get('sop'), frecuencia_consulta: f.get('fc'),
+      notas: f.get('nt').trim(), deposito: f.get('dp').trim(), modulo: f.get('md').trim(),
+      estante: f.get('es').trim(), entrepano: f.get('en').trim(), unidad_admin: f.get('ua').trim(),
+      oficina: can('inv.all') ? f.get('of') : U.dep, etapa: can('inv.all') ? f.get('et') : 'Gestión',
+      archivo_nombre: archivoNombre, archivo_url: archivoUrl
+    }]);
+    if (error) throw new Error(error.message);
+
+    invPdfFileObj = null;
+    invScanFiles = [];
+    await syncFromSupabase(); render();
+  } catch (err) {
+    alert('Error guardando en inventario: ' + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = 'Guardar en Inventario SQL y Subir Digital'; }
+  }
 }
 
 async function delInv(orden) {
@@ -2264,8 +2446,8 @@ function vInf() {
 function csv(t) {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const L = t === 'inv'
-    ? [['N.º Orden', 'Código', 'Nombre Serie/Subserie/Asunto', 'Fecha Inicial', 'Fecha Final', 'Caja', 'Carpeta', 'Tomo', 'Otro', 'N.º Folios', 'Soporte', 'Frecuencia Consulta', 'Notas', 'Oficina Productora', 'Etapa'], ...RI().map(x => [x.o, x.s, x.u, x.fi, x.ff, x.caja, x.carp, x.tomo || '', (x.otroLbl ? x.otroLbl + ': ' : '') + (x.otroVal || ''), x.fol, x.sop, x.fc, x.nt || '', x.of, x.et])]
-    : [['Radicado', 'Trámite', 'Tipo', 'Fecha', 'Remitente', 'Asunto', 'Dependencia', 'Vence', 'Estado'], ...RD().map(x => [x.id, x.tramite, x.tipo, x.fecha, x.remitente, x.asunto, x.dep, x.venc, x.estado])];
+    ? [['N.º Orden', 'Código', 'Nombre Serie/Subserie/Asunto', 'Fecha Inicial', 'Fecha Final', 'Caja', 'Carpeta', 'Tomo', 'Otro', 'N.º Folios', 'Soporte', 'Frecuencia Consulta', 'Notas', 'Oficina Productora', 'Etapa', 'Archivo Digital'], ...RI().map(x => [x.o, x.s, x.u, x.fi, x.ff, x.caja, x.carp, x.tomo || '', (x.otroLbl ? x.otroLbl + ': ' : '') + (x.otroVal || ''), x.fol, x.sop, x.fc, x.nt || '', x.of, x.et, x.archivoUrl || ''])]
+    : [['Radicado', 'Trámite', 'Tipo', 'Fecha', 'Remitente', 'Asunto', 'Dependencia', 'Vence', 'Estado', 'Archivo Digital'], ...RD().map(x => [x.id, x.tramite, x.tipo, x.fecha, x.remitente, x.asunto, x.dep, x.venc, x.estado, x.archivoUrl || ''])];
   const o = document.getElementById('o'); o.value = L.map(r => r.map(q).join(',')).join('\n'); o.select();
 }
 
