@@ -39,8 +39,8 @@
                 <div id="login-logo-box" class="w-16 h-16 bg-white/10 backdrop-blur rounded-2xl mx-auto flex items-center justify-center mb-4 border border-white/20 overflow-hidden">
                     <i class="fas fa-archive text-3xl text-blue-400"></i>
                 </div>
-                <h1 id="login-entidad-titulo" class="text-xl font-extrabold tracking-tight">SGD PROFESIONAL</h1>
-                <p id="login-entidad-subtitulo" class="text-xs text-slate-300 mt-1">Gestión Documental Integral • Ley 594 de 2000</p>
+                <h1 id="login-entidad-titulo" class="text-xl font-extrabold tracking-tight">SISTEMA DE GESTIÓN DOCUMENTAL</h1>
+                <p id="login-entidad-subtitulo" class="text-xs text-slate-300 mt-1">Cumplimiento Ley 594 de 2000 • Acuerdo 060</p>
                 <div class="mt-3 flex flex-col items-center gap-1.5">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px]">
                         <span id="db-dot-login" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <!-- PANEL DESPLEGABLE CONEXIÓN SUPABASE -->
+            <!-- PANEL CONEXIÓN SUPABASE -->
             <div id="db-config-panel" class="hidden bg-slate-100 px-6 py-4 border-b border-slate-200 space-y-2.5">
                 <p class="text-[11px] font-bold text-slate-700">Credenciales de tu Proyecto Supabase (Settings → API):</p>
                 <input type="text" id="input-sb-url" placeholder="Project URL (https://xxxx.supabase.co)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
@@ -81,9 +81,6 @@
                     <span>Ingresar al Sistema</span>
                     <i class="fas fa-arrow-right"></i>
                 </button>
-                <div class="pt-3 border-t border-slate-100 text-center">
-                    <p class="text-[11px] text-slate-400">Acceso autorizado únicamente para personal de la entidad.<br>Toda actividad queda registrada en la pista de auditoría.</p>
-                </div>
             </form>
         </div>
     </div>
@@ -99,7 +96,7 @@
                         <i class="fas fa-folder-tree text-blue-400 text-lg"></i>
                     </div>
                     <div class="min-w-0">
-                        <h2 id="sidebar-entidad" class="font-extrabold text-sm leading-tight truncate">ENTIDAD PÚBLICA / PRIVADA</h2>
+                        <h2 id="sidebar-entidad" class="font-extrabold text-sm leading-tight truncate">ENTIDAD</h2>
                         <p id="sidebar-subtitulo" class="text-[11px] text-slate-300 truncate mt-0.5">Gestión Documental</p>
                     </div>
                 </div>
@@ -109,7 +106,8 @@
                         <i class="fas fa-chart-pie w-5 text-center"></i>
                         <span>Panel de Control</span>
                     </button>
-                    <button onclick="switchTab('ventanilla')" data-tab="ventanilla" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+                    <!-- SOLO ADMIN Y VENTANILLA ÚNICA -->
+                    <button id="nav-ventanilla" onclick="switchTab('ventanilla')" data-tab="ventanilla" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                         <i class="fas fa-inbox w-5 text-center"></i>
                         <span>Ventanilla Única</span>
                     </button>
@@ -124,11 +122,11 @@
                     </button>
                     <button onclick="switchTab('prestamos')" data-tab="prestamos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                         <i class="fas fa-hand-holding-file w-5 text-center"></i>
-                        <span>Préstamos de Archivo</span>
+                        <span>Consulta y Préstamos</span>
                     </button>
                     <button onclick="switchTab('trd')" data-tab="trd" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                         <i class="fas fa-table-list w-5 text-center"></i>
-                        <span>Tablas TRD</span>
+                        <span id="nav-trd-label">Tablas TRD</span>
                     </button>
                     <div id="admin-menu-group" class="pt-3 mt-3 border-t border-white/10 space-y-1.5">
                         <p class="px-4 text-[10px] font-bold uppercase tracking-wider text-slate-400">Administración</p>
@@ -152,8 +150,8 @@
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-9 h-9 rounded-full bg-blue-500/20 border border-blue-400/30 flex items-center justify-center font-bold text-sm text-blue-300" id="user-avatar">ET</div>
                     <div class="min-w-0 flex-1">
-                        <p id="user-display-name" class="text-xs font-bold truncate">Edgar Hernan Gomez</p>
-                        <p id="user-display-role" class="text-[11px] text-slate-400 truncate">ADMIN • Dirección General</p>
+                        <p id="user-display-name" class="text-xs font-bold truncate">Usuario</p>
+                        <p id="user-display-role" class="text-[11px] text-slate-400 truncate">ROL • Oficina</p>
                     </div>
                 </div>
                 <div class="flex gap-2">
@@ -179,7 +177,8 @@
                         <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span id="header-nit-badge">Nube Conectada</span>
                     </div>
-                    <button onclick="switchTab('ventanilla')" class="px-4 py-2 rounded-xl text-xs font-bold brand-btn shadow-sm flex items-center gap-2">
+                    <!-- SOLO VISIBLE PARA VENTANILLA ÚNICA Y ADMIN -->
+                    <button id="header-btn-nuevo-rad" onclick="switchTab('ventanilla')" class="px-4 py-2 rounded-xl text-xs font-bold brand-btn shadow-sm flex items-center gap-2">
                         <i class="fas fa-plus"></i> Nuevo Radicado
                     </button>
                 </div>
@@ -196,7 +195,7 @@
                                 <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fas fa-file-lines"></i></div>
                             </div>
                             <p id="kpi-total" class="text-3xl font-extrabold text-slate-800 mt-3">0</p>
-                            <p class="text-xs text-slate-500 mt-1">Entradas, salidas e internos</p>
+                            <p id="kpi-total-sub" class="text-xs text-slate-500 mt-1">Correspondencia asignada</p>
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
@@ -227,8 +226,8 @@
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados Registrados</h3>
-                                <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-blue-600 hover:underline">Ver todos →</button>
+                                <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados</h3>
+                                <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-blue-600 hover:underline">Ver bandeja →</button>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
@@ -252,20 +251,20 @@
                             </div>
                             <div class="mt-6 pt-4 border-t border-slate-100">
                                 <button onclick="exportRadicadosExcel()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-file-excel"></i> Descargar Reporte General (.xlsx)
+                                    <i class="fas fa-file-excel"></i> Descargar Reporte (.xlsx)
                                 </button>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- 2. VENTANILLA ÚNICA -->
+                <!-- 2. VENTANILLA ÚNICA (EXCLUSIVO VENTANILLA Y ADMIN) -->
                 <section id="view-ventanilla" class="view-section hidden">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl mx-auto">
                         <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
                             <div>
-                                <h2 class="text-base font-bold text-slate-800">Radicación en Ventanilla Única</h2>
-                                <p class="text-xs text-slate-500">Genera consecutivo automático, sticker PDF y almacena anexo digital</p>
+                                <h2 class="text-base font-bold text-slate-800">Ventanilla Única de Radicación (Acuerdo 060)</h2>
+                                <p class="text-xs text-slate-500">Genera consecutivo único oficial y sticker adhesivo (75 × 42 mm)</p>
                             </div>
                             <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono text-xs font-bold" id="preview-consecutivo">RAD-2026-0001</span>
                         </div>
@@ -280,7 +279,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia Destino / Origen *</label>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia Destino / Productora *</label>
                                 <select id="rad-dependencia" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
                             </div>
                             <div>
@@ -316,7 +315,7 @@
                             <div class="md:col-span-2 flex justify-end gap-3 pt-4 border-t border-slate-100">
                                 <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">Limpiar</button>
                                 <button type="submit" id="btn-submit-radicado" class="px-6 py-2.5 rounded-xl brand-btn text-xs font-bold shadow-md flex items-center gap-2">
-                                    <i class="fas fa-stamp"></i> Radicar y Generar Comprobante
+                                    <i class="fas fa-stamp"></i> Radicar y Generar Sticker
                                 </button>
                             </div>
                         </form>
@@ -406,66 +405,187 @@
                     </div>
                 </section>
 
-                <!-- 5. PRÉSTAMOS DE ARCHIVO -->
+                <!-- 5. FORMATO OFICIAL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS -->
                 <section id="view-prestamos" class="view-section hidden space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <h3 class="font-bold text-slate-800 text-sm mb-1">Control de Préstamos de Expedientes Físicos</h3>
-                        <p class="text-xs text-slate-500 mb-4">Registro de salida temporal y devolución de unidades documentales</p>
-                        
-                        <form id="form-prestamo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
-                            <input type="text" id="prest-codigo" required placeholder="Caja/Carpeta (Ej: C-01 / 001)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <input type="text" id="prest-solicitante" required placeholder="Nombre del solicitante" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <select id="prest-dep" required class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
-                            <input type="date" id="prest-devolucion" required class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <button type="submit" class="px-4 py-2 rounded-lg brand-btn text-xs font-bold">
-                                <i class="fas fa-hand-holding"></i> Registrar Préstamo
-                            </button>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Procedimiento Consulta, Préstamo y Devolución • Archivo de Gestión y Central</span>
+                                <h3 class="font-bold text-slate-800 text-base">Formato de Consulta, Préstamo y Devolución de Documentos</h3>
+                                <p class="text-xs text-slate-500">Los campos de entrega, devolución y ubicación topográfica son gestionados por Archivo / Gestión Documental</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="exportPrestamosExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fas fa-file-excel"></i> Formato Excel
+                                </button>
+                                <button onclick="exportPrestamosPDF()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fas fa-file-pdf"></i> Planilla PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- FORMULARIO DE SOLICITUD (OFICINA) + CAMPOS EXCLUSIVOS ARCHIVO -->
+                        <form id="form-prestamo" class="space-y-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                                <p class="text-xs font-bold text-slate-700 uppercase"><i class="fas fa-file-signature text-blue-600 mr-1.5"></i>1. Datos de Solicitud del Expediente / Documento</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Orden</label>
+                                        <input type="text" id="prest-orden" readonly class="w-full px-3 py-2 bg-slate-200/70 border border-slate-300 rounded-lg text-xs font-mono font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del Expediente / Serie *</label>
+                                        <input type="text" id="prest-expediente" required placeholder="Ej: Historias Laborales / Contratos" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Documento / Carpeta *</label>
+                                        <input type="text" id="prest-documento" required placeholder="Ej: Carpeta 014 / Rad-2026-001" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Dependencia Solicitante *</label>
+                                        <select id="prest-dep" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre Funcionario Solicitante *</label>
+                                        <input type="text" id="prest-solicitante" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Solicitud *</label>
+                                        <input type="date" id="prest-fecha-sol" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Folio Desde</label>
+                                            <input type="number" id="prest-folio-desde" min="1" value="1" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Folio Hasta</label>
+                                            <input type="number" id="prest-folio-hasta" min="1" value="1" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tomos</label>
+                                            <input type="number" id="prest-tomos" min="1" value="1" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Prevista Devolución *</label>
+                                        <input type="date" id="prest-devolucion" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE EXCLUSIVO GESTIÓN DOCUMENTAL / ARCHIVO -->
+                            <div id="prestamo-archivo-fields" class="p-4 rounded-xl bg-slate-200/70 border border-slate-300 space-y-3">
+                                <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-lock text-slate-600 mr-1.5"></i>2. Uso Exclusivo Gestión Administrativa y Documental (Entrega y Ubicación Topográfica)</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Servicio Prestado</label>
+                                        <select id="prest-servicio" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                            <option value="Préstamo Físico">Préstamo Físico</option>
+                                            <option value="Consulta en Sala">Consulta en Sala</option>
+                                            <option value="Copia Digitalizada">Copia Digitalizada</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Funcionario que Entrega</label>
+                                        <input type="text" id="prest-entrega-func" placeholder="Nombre archivista" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Fecha Entrega del Servicio</label>
+                                        <input type="date" id="prest-fecha-entrega" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                    <div class="grid grid-cols-5 gap-1">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Bod.</label>
+                                            <input type="text" id="prest-bodega" placeholder="B1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Cuer.</label>
+                                            <input type="text" id="prest-cuerpo" placeholder="C1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Torre</label>
+                                            <input type="text" id="prest-torre" placeholder="T1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Piso</label>
+                                            <input type="text" id="prest-piso" placeholder="P1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-700 mb-1">Caja</label>
+                                            <input type="text" id="prest-caja" placeholder="01" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-4">
+                                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Observaciones</label>
+                                        <input type="text" id="prest-obs" placeholder="Estado físico de folios, novedades de entrega o devolución..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" id="btn-submit-prestamo" class="px-5 py-2.5 rounded-xl brand-btn text-xs font-bold shadow-sm flex items-center gap-2">
+                                    <i class="fas fa-paper-plane"></i> Registrar Solicitud / Préstamo
+                                </button>
+                            </div>
                         </form>
 
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                        <!-- TABLA COMPLETA DEL FORMATO DE PRÉSTAMOS -->
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse text-[11px]">
                                 <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
-                                        <th class="py-3 px-4">Unidad</th>
-                                        <th class="py-3 px-4">Solicitante</th>
-                                        <th class="py-3 px-4">Dependencia</th>
-                                        <th class="py-3 px-4">Devolución Prevista</th>
-                                        <th class="py-3 px-4">Estado</th>
-                                        <th class="py-3 px-4 text-right">Acción</th>
+                                    <tr class="bg-slate-800 text-white uppercase">
+                                        <th class="py-2.5 px-3">Orden</th>
+                                        <th class="py-2.5 px-3">Expediente / Documento</th>
+                                        <th class="py-2.5 px-3">Dependencia / Solicitante</th>
+                                        <th class="py-2.5 px-3">Folios / Tomos</th>
+                                        <th class="py-2.5 px-3">Entrega Servicio</th>
+                                        <th class="py-2.5 px-3">Ubic. Topográfica</th>
+                                        <th class="py-2.5 px-3">Devolución</th>
+                                        <th class="py-2.5 px-3">Estado</th>
+                                        <th class="py-2.5 px-3 text-right">Gestión</th>
                                     </tr>
                                 </thead>
-                                <tbody id="prestamos-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                                <tbody id="prestamos-tbody" class="divide-y divide-slate-200"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- 6. TABLAS DE RETENCIÓN DOCUMENTAL (TRD) -->
+                <!-- 6. TABLAS DE RETENCIÓN DOCUMENTAL (TRD) - SOLO LECTURA PARA OFICINAS -->
                 <section id="view-trd" class="view-section hidden">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h3 class="font-bold text-slate-800 text-sm">Tablas de Retención Documental (TRD)</h3>
-                                <p class="text-xs text-slate-500">Tiempos de retención en Archivo de Gestión, Central y Disposición Final</p>
+                                <h3 id="trd-view-title" class="font-bold text-slate-800 text-sm">Tablas de Retención Documental (TRD)</h3>
+                                <p id="trd-view-subtitle" class="text-xs text-slate-500">Tiempos de retención en Archivo de Gestión, Central y Disposición Final</p>
                             </div>
+                            <span id="trd-readonly-badge" class="hidden px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                                <i class="fas fa-eye mr-1"></i> Consulta de Cuadro de Clasificación (Solo Lectura)
+                            </span>
                         </div>
-                        <form id="form-trd" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
+
+                        <!-- FORMULARIO CREACIÓN TRD: SOLO ADMIN Y ARCHIVISTA -->
+                        <form id="form-trd" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <select id="trd-dep" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
                             <input type="text" id="trd-codigo" required placeholder="Código (Ej: 100.01)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <input type="text" id="trd-serie" required placeholder="Nombre Serie / Subserie" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                            <input type="text" id="trd-serie" required placeholder="Serie / Subserie" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             <input type="number" id="trd-gestion" required min="0" placeholder="Años Gestión" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             <input type="number" id="trd-central" required min="0" placeholder="Años Central" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             <select id="trd-disposicion" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                                 <option value="CT - Conservación Total">CT - Conservación Total</option>
                                 <option value="S - Selección">S - Selección</option>
                                 <option value="E - Eliminación">E - Eliminación</option>
-                                <option value="M/D - Microfilmación / Digitalización">M/D - Digitalización</option>
+                                <option value="M/D - Digitalización">M/D - Digitalización</option>
                             </select>
                             <button type="submit" class="px-4 py-2 rounded-lg brand-btn text-xs font-bold">+ Guardar Serie</button>
                         </form>
+
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
+                                        <th class="py-3 px-4">Dependencia</th>
                                         <th class="py-3 px-4">Código</th>
                                         <th class="py-3 px-4">Serie Documental</th>
                                         <th class="py-3 px-4 text-center">A. Gestión</th>
@@ -499,8 +619,8 @@
                             <select id="usr-rol" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                                 <option value="admin">Administrador Total</option>
                                 <option value="radi">Ventanilla Única (Radicador)</option>
-                                <option value="jefe">Jefe de Dependencia</option>
-                                <option value="arch">Archivista (FUID / TRD)</option>
+                                <option value="jefe">Jefe / Funcionario de Oficina</option>
+                                <option value="arch">Archivista (Archivo Central / TRD)</option>
                             </select>
                             <select id="usr-dep" class="sm:col-span-2 px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
                             <button type="submit" class="sm:col-span-2 py-2 rounded-lg brand-btn text-xs font-bold">Crear Usuario</button>
@@ -526,7 +646,7 @@
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto">
                         <div class="pb-4 mb-6 border-b border-slate-100">
                             <h3 class="font-bold text-slate-800 text-base">Personalización Multi-Cliente (Marca, Logo y Firma)</h3>
-                            <p class="text-xs text-slate-500">Adapta el sistema con la identidad corporativa de tu entidad o cliente. Se refleja en interfaz, stickers, rótulos y oficios PDF.</p>
+                            <p class="text-xs text-slate-500">Adapta el sistema con la identidad corporativa de tu entidad o cliente.</p>
                         </div>
 
                         <form id="form-branding" class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -552,14 +672,14 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / Correo Oficial</label>
-                                <input type="text" id="cfg-telefono" placeholder="Tel y/o correo institucional" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                                <input type="text" id="cfg-telefono" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Color Primario (Barra Lateral / Encabezados)</label>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Color Primario</label>
                                 <input type="color" id="cfg-color1" value="#0f172a" class="w-full h-10 p-1 bg-slate-50 border border-slate-300 rounded-xl cursor-pointer">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Color Secundario (Botones / Acentos)</label>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Color Secundario</label>
                                 <input type="color" id="cfg-color2" value="#2563eb" class="w-full h-10 p-1 bg-slate-50 border border-slate-300 rounded-xl cursor-pointer">
                             </div>
                             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -568,7 +688,7 @@
                                 <img id="cfg-logo-preview" src="" alt="Vista previa logo" class="mt-3 h-14 object-contain hidden rounded border bg-white p-1">
                             </div>
                             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Firma / Sello Digital para Respuestas (PNG transparente)</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Firma / Sello Digital (PNG transparente)</label>
                                 <input type="file" id="cfg-firma-file" accept="image/*" class="w-full text-xs text-slate-500">
                                 <img id="cfg-firma-preview" src="" alt="Vista previa firma" class="mt-3 h-14 object-contain hidden rounded border bg-white p-1">
                             </div>
@@ -632,16 +752,16 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Cargo del Firmante *</label>
-                        <input type="text" id="resp-cargo" required placeholder="Ej: Secretario General" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                        <input type="text" id="resp-cargo" required placeholder="Ej: Jefe de Talento Humano" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Cuerpo del Oficio de Respuesta *</label>
-                    <textarea id="resp-texto" rows="6" required placeholder="Redacte aquí la respuesta formal dirigida al peticionario..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs leading-relaxed outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    <textarea id="resp-texto" rows="6" required placeholder="Redacte aquí la respuesta formal..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs leading-relaxed outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                 </div>
                 <label class="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
                     <input type="checkbox" id="resp-incluir-firma" checked class="rounded text-blue-600">
-                    <span>Incluir imagen de firma / sello institucional configurado en el PDF</span>
+                    <span>Incluir imagen de firma / sello institucional en el PDF</span>
                 </label>
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
                     <button type="button" onclick="closeModalRespuesta()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Cancelar</button>
@@ -653,9 +773,77 @@
         </div>
     </div>
 
+    <!-- MODAL GESTIÓN DE PRÉSTAMO / DEVOLUCIÓN (EXCLUSIVO ARCHIVISTA / ADMIN) -->
+    <div id="modal-prestamo-gestion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden">
+            <div class="px-6 py-4 brand-sidebar text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-sm">Gestión de Entrega, Ubicación Topográfica y Devolución</h3>
+                    <p id="gp-sub" class="text-[11px] text-slate-300">Orden #</p>
+                </div>
+                <button onclick="closeModalPrestamo()" class="text-slate-300 hover:text-white"><i class="fas fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-gestion-prestamo" class="p-6 space-y-4 text-xs">
+                <input type="hidden" id="gp-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Estado del Préstamo</label>
+                        <select id="gp-estado" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                            <option value="Solicitado">Solicitado (Pendiente Entrega)</option>
+                            <option value="Prestado">Entregado / Prestado</option>
+                            <option value="Devuelto">Devuelto a Archivo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Servicio Prestado</label>
+                        <select id="gp-servicio" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                            <option value="Préstamo Físico">Préstamo Físico</option>
+                            <option value="Consulta en Sala">Consulta en Sala</option>
+                            <option value="Copia Digitalizada">Copia Digitalizada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Funcionario que Entrega</label>
+                        <input type="text" id="gp-entrega-func" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Fecha Entrega del Servicio</label>
+                        <input type="date" id="gp-fecha-entrega" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Fecha Devolución Real</label>
+                        <input type="date" id="gp-fecha-dev" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Recibido por (Nombre Funcionario)</label>
+                        <input type="text" id="gp-recibido-por" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Ubicación Topográfica (Bodega / Cuerpo / Torre / Piso / Caja)</label>
+                    <div class="grid grid-cols-5 gap-2">
+                        <input type="text" id="gp-bodega" placeholder="Bodega" class="px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                        <input type="text" id="gp-cuerpo" placeholder="Cuerpo" class="px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                        <input type="text" id="gp-torre" placeholder="Torre" class="px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                        <input type="text" id="gp-piso" placeholder="Piso" class="px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                        <input type="text" id="gp-caja" placeholder="Caja N°" class="px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Observaciones</label>
+                    <input type="text" id="gp-obs" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModalPrestamo()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl brand-btn font-bold">Guardar Actualización</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // =========================================================================
-        // CONEXIÓN SUPABASE (Con soporte dinámico desde localStorage o constantes)
+        // CONEXIÓN SUPABASE
         // =========================================================================
         const DEFAULT_SUPABASE_URL = 'https://wvhqoniyvffgsvsqpdrf.supabase.co';
         const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aHFvbml5dmZmZ3N2c3FwZHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMzU3NzEsImV4cCI6MjA5MTcxMTc3MX0.x3r4-jZsh8a92c-bN4n9f84iH-n741K22E_o6a6mQ_I';
@@ -687,7 +875,6 @@
             syncFromSupabase(true);
         }
 
-        // ESTADO GLOBAL (Con credenciales originales etintinago / gestiondoc)
         let state = {
             currentUser: null,
             cloudOnline: false,
@@ -710,9 +897,10 @@
             ],
             dependencias: ['Dirección General', 'Secretaría General', 'Ventanilla Única', 'Archivo Central', 'Talento Humano', 'Financiera'],
             trd: [
-                { id: 1, codigo: '100.01', serie: 'Actas de Comité Directivo', gestion: 2, central: 8, disposicion: 'CT - Conservación Total' },
-                { id: 2, codigo: '100.15', serie: 'Correspondencia General y PQRSD', gestion: 2, central: 3, disposicion: 'S - Selección' },
-                { id: 3, codigo: '200.04', serie: 'Contratos y Convenios', gestion: 5, central: 15, disposicion: 'CT - Conservación Total' }
+                { id: 1, dependencia: 'Dirección General', codigo: '100.01', serie: 'Actas de Comité Directivo', gestion: 2, central: 8, disposicion: 'CT - Conservación Total' },
+                { id: 2, dependencia: 'Ventanilla Única', codigo: '100.15', serie: 'Correspondencia General y PQRSD', gestion: 2, central: 3, disposicion: 'S - Selección' },
+                { id: 3, dependencia: 'Financiera', codigo: '200.04', serie: 'Contratos y Convenios', gestion: 5, central: 15, disposicion: 'CT - Conservación Total' },
+                { id: 4, dependencia: 'Talento Humano', codigo: '300.12', serie: 'Historias Laborales', gestion: 2, central: 80, disposicion: 'CT - Conservación Total' }
             ],
             radicados: [],
             fuid: [],
@@ -720,8 +908,16 @@
             auditoria: []
         };
 
+        // Helpers de permisos por rol
+        const isAdmin = () => state.currentUser?.rol === 'admin';
+        const isRadi = () => state.currentUser?.rol === 'radi';
+        const isArch = () => state.currentUser?.rol === 'arch';
+        const isOficina = () => state.currentUser?.rol === 'jefe';
+        const canRadicar = () => isAdmin() || isRadi();
+        const canManageArchivo = () => isAdmin() || isArch();
+
         // =========================================================================
-        // UTILIDADES UI Y NOTIFICACIONES
+        // UTILIDADES UI
         // =========================================================================
         function notify(msg, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -792,6 +988,50 @@
             document.getElementById('cfg-telefono').value = c.telefono || '';
             document.getElementById('cfg-color1').value = c.color_primario || '#0f172a';
             document.getElementById('cfg-color2').value = c.color_secundario || '#2563eb';
+        }
+
+        // =========================================================================
+        // SEGREGACIÓN ESTRICTA DE PERMISOS POR ROL (ACUERDO 060 / LEY 594)
+        // =========================================================================
+        function applyRolePermissions() {
+            const u = state.currentUser;
+            if (!u) return;
+
+            // 1. Menú Administración: solo Admin
+            document.getElementById('admin-menu-group').classList.toggle('hidden', !isAdmin());
+
+            // 2. Ventanilla Única (Radicación): SOLO Admin y Ventanilla Única (radi).
+            // Oficinas (jefe) y Archivo (arch) NO pueden radicar ni generar consecutivos.
+            document.getElementById('nav-ventanilla').classList.toggle('hidden', !canRadicar());
+            document.getElementById('header-btn-nuevo-rad').classList.toggle('hidden', !canRadicar());
+
+            // 3. Tablas TRD: Oficinas (jefe) y Ventanilla (radi) SOLO VEN su cuadro de clasificación (sin crear/editar series).
+            const formTrd = document.getElementById('form-trd');
+            const badgeReadonly = document.getElementById('trd-readonly-badge');
+            if (canManageArchivo()) {
+                formTrd.classList.remove('hidden');
+                badgeReadonly.classList.add('hidden');
+                document.getElementById('nav-trd-label').textContent = 'Tablas TRD';
+                document.getElementById('trd-view-title').textContent = 'Tablas de Retención Documental (TRD)';
+                document.getElementById('trd-view-subtitle').textContent = 'Administración de series, subseries, tiempos de retención y disposición final';
+            } else {
+                formTrd.classList.add('hidden');
+                badgeReadonly.classList.remove('hidden');
+                document.getElementById('nav-trd-label').textContent = 'Cuadro TRD Oficina';
+                document.getElementById('trd-view-title').textContent = `Cuadro de Clasificación y TRD — ${u.dependencia}`;
+                document.getElementById('trd-view-subtitle').textContent = 'Consulta normativa de series documentales autorizadas para su dependencia';
+            }
+
+            // 4. Préstamos: Oficinas solicitan; Archivo/Admin diligencian campos exclusivos (entrega, ubicación topográfica y devolución)
+            const archivoFields = document.getElementById('prestamo-archivo-fields');
+            const btnSubmitPrest = document.getElementById('btn-submit-prestamo');
+            if (canManageArchivo()) {
+                archivoFields.classList.remove('hidden');
+                btnSubmitPrest.innerHTML = `<i class="fas fa-floppy-disk"></i> Registrar Préstamo y Ubicación`;
+            } else {
+                archivoFields.classList.add('hidden');
+                btnSubmitPrest.innerHTML = `<i class="fas fa-paper-plane"></i> Enviar Solicitud de Préstamo a Archivo`;
+            }
         }
 
         // =========================================================================
@@ -873,7 +1113,7 @@
         }
 
         // =========================================================================
-        // AUTENTICACIÓN Y NAVEGACIÓN (Restaurada con etintinago / gestiondoc)
+        // AUTENTICACIÓN Y NAVEGACIÓN
         // =========================================================================
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -908,16 +1148,12 @@
             document.getElementById('app-shell').classList.remove('hidden');
 
             document.getElementById('user-display-name').textContent = found.nombre || found.usuario;
-            document.getElementById('user-display-role').textContent = `${(found.rol || 'admin').toUpperCase()} • ${found.dependencia || 'General'}`;
+            document.getElementById('user-display-role').textContent = `${(found.rol || 'jefe').toUpperCase()} • ${found.dependencia || 'General'}`;
             document.getElementById('user-avatar').textContent = (found.nombre || found.usuario).slice(0, 2).toUpperCase();
 
-            if (found.rol !== 'admin') {
-                document.getElementById('admin-menu-group').classList.add('hidden');
-            } else {
-                document.getElementById('admin-menu-group').classList.remove('hidden');
-            }
-
-            logAudit('INICIO DE SESIÓN', `Ingreso exitoso del usuario ${found.usuario}`);
+            applyRolePermissions();
+            logAudit('INICIO DE SESIÓN', `Ingreso exitoso de ${found.usuario} (${found.rol} - ${found.dependencia})`);
+            switchTab('dashboard');
             refreshAllViews();
             notify(`Bienvenido, ${found.nombre || found.usuario}`);
         });
@@ -930,6 +1166,15 @@
         }
 
         function switchTab(tab) {
+            if (tab === 'ventanilla' && !canRadicar()) {
+                notify('Acceso restringido: Solo Ventanilla Única puede radicar documentos.', 'error');
+                return;
+            }
+            if (['usuarios', 'marca', 'auditoria'].includes(tab) && !isAdmin()) {
+                notify('Acceso exclusivo del Administrador.', 'error');
+                return;
+            }
+
             document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
             document.getElementById(`view-${tab}`).classList.remove('hidden');
 
@@ -941,8 +1186,8 @@
                 dashboard: ['Panel de Control Documental', 'Indicadores en tiempo real y cumplimiento Ley 594'],
                 ventanilla: ['Ventanilla Única de Radicación', 'Registro oficial de comunicaciones recibidas, enviadas e internas'],
                 bandeja: ['Bandeja de Radicados y Respuestas', 'Gestión de trámites, proyección de oficios y trazabilidad'],
-                archivo: ['Archivo Central — FUID y Rótulos', 'Inventario documental y rotulación normativa de carpetas y cajas'],
-                prestamos: ['Préstamos y Consulta de Archivo', 'Control de salidas y devoluciones de expedientes físicos'],
+                archivo: ['Archivo FUID y Rótulos', 'Inventario documental y rotulación normativa de carpetas y cajas'],
+                prestamos: ['Consulta, Préstamo y Devolución de Documentos', 'Formato oficial de control en Archivo de Gestión y Archivo Central'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Cuadro de clasificación, tiempos de retención y disposición final'],
                 usuarios: ['Usuarios y Dependencias', 'Administración de oficinas productoras y permisos de acceso'],
                 marca: ['Marca, Logo y Firma Institucional', 'Personalización corporativa del sistema y documentos PDF'],
@@ -953,8 +1198,40 @@
         }
 
         // =========================================================================
-        // RENDERIZADO DE SELECTORES Y VISTAS
+        // RENDERIZADO DE SELECTORES Y VISTAS (FILTRADAS POR DEPENDENCIA SI ES OFICINA)
         // =========================================================================
+        function getVisibleRadicados() {
+            if (!state.currentUser) return [];
+            if (isOficina()) {
+                return state.radicados.filter(r => r.dependencia === state.currentUser.dependencia);
+            }
+            return state.radicados;
+        }
+
+        function getVisibleFuid() {
+            if (!state.currentUser) return [];
+            if (isOficina()) {
+                return state.fuid.filter(u => u.dependencia === state.currentUser.dependencia);
+            }
+            return state.fuid;
+        }
+
+        function getVisibleTrd() {
+            if (!state.currentUser) return [];
+            if (isOficina()) {
+                return state.trd.filter(t => !t.dependencia || t.dependencia === 'Todas las Dependencias' || t.dependencia === state.currentUser.dependencia);
+            }
+            return state.trd;
+        }
+
+        function getVisiblePrestamos() {
+            if (!state.currentUser) return [];
+            if (isOficina()) {
+                return state.prestamos.filter(p => p.dependencia === state.currentUser.dependencia);
+            }
+            return state.prestamos;
+        }
+
         function refreshAllViews() {
             populateSelects();
             updateConsecutivoPreview();
@@ -969,18 +1246,49 @@
 
         function populateSelects() {
             const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
-            ['rad-dependencia', 'fuid-dependencia', 'prest-dep', 'usr-dep'].forEach(id => {
+            ['rad-dependencia', 'usr-dep'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = depOptions;
             });
-            const filterDep = document.getElementById('filter-dep');
-            if (filterDep) filterDep.innerHTML = `<option value="">Todas las dependencias</option>${depOptions}`;
 
-            const serieOptions = state.trd.map(t => `<option value="${t.codigo} - ${t.serie}">${t.codigo} - ${t.serie}</option>`).join('');
+            // Si es usuario de oficina, bloquear selector de dependencia a su propia oficina
+            ['fuid-dependencia', 'prest-dep'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (isOficina() && state.currentUser?.dependencia) {
+                    el.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    el.innerHTML = depOptions;
+                }
+            });
+
+            const trdDep = document.getElementById('trd-dep');
+            if (trdDep) {
+                trdDep.innerHTML = `<option value="Todas las Dependencias">Todas las Dependencias</option>${depOptions}`;
+            }
+
+            const filterDep = document.getElementById('filter-dep');
+            if (filterDep) {
+                if (isOficina() && state.currentUser?.dependencia) {
+                    filterDep.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    filterDep.innerHTML = `<option value="">Todas las dependencias</option>${depOptions}`;
+                }
+            }
+
+            const serieOptions = getVisibleTrd().map(t => `<option value="${t.codigo} - ${t.serie}">${t.codigo} - ${t.serie}</option>`).join('');
             ['rad-serie', 'fuid-serie'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = serieOptions;
             });
+
+            // Prefijar datos de solicitud en Préstamos
+            const ordenEl = document.getElementById('prest-orden');
+            if (ordenEl) ordenEl.value = String(state.prestamos.length + 1).padStart(3, '0');
+            const solEl = document.getElementById('prest-solicitante');
+            if (solEl && !solEl.value && state.currentUser) solEl.value = state.currentUser.nombre;
+            const fSolEl = document.getElementById('prest-fecha-sol');
+            if (fSolEl && !fSolEl.value) fSolEl.value = new Date().toISOString().split('T')[0];
         }
 
         function updateConsecutivoPreview() {
@@ -990,17 +1298,19 @@
         }
 
         function renderDashboard() {
-            const total = state.radicados.length;
-            const respondidos = state.radicados.filter(r => r.estado === 'Respondido').length;
+            const rads = getVisibleRadicados();
+            const total = rads.length;
+            const respondidos = rads.filter(r => r.estado === 'Respondido').length;
             const pendientes = total - respondidos;
 
             document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-total-sub').textContent = isOficina() ? `Oficina: ${state.currentUser.dependencia}` : 'Entradas, salidas e internos';
             document.getElementById('kpi-pendientes').textContent = pendientes;
             document.getElementById('kpi-respondidos').textContent = respondidos;
-            document.getElementById('kpi-fuid').textContent = state.fuid.length;
+            document.getElementById('kpi-fuid').textContent = getVisibleFuid().length;
             document.getElementById('badge-pendientes').textContent = pendientes;
 
-            const recent = state.radicados.slice(0, 6);
+            const recent = rads.slice(0, 6);
             document.getElementById('dash-recent-table').innerHTML = recent.length ? recent.map(r => `
                 <tr class="hover:bg-slate-50">
                     <td class="py-2.5 px-3 font-mono font-bold text-blue-700">${r.numero}</td>
@@ -1008,10 +1318,10 @@
                     <td class="py-2.5 px-3 text-slate-500">${r.dependencia}</td>
                     <td class="py-2.5 px-3">${badgeEstado(r.estado)}</td>
                 </tr>
-            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Aún no hay radicados registrados</td></tr>`;
+            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Aún no hay radicados asignados</td></tr>`;
 
             const counts = {};
-            state.radicados.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
+            rads.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
             const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
             document.getElementById('dash-dept-bars').innerHTML = entries.length ? entries.map(([dep, cnt]) => {
                 const pct = total ? Math.round((cnt / total) * 100) : 0;
@@ -1036,10 +1346,12 @@
         }
 
         // =========================================================================
-        // VENTANILLA ÚNICA
+        // VENTANILLA ÚNICA + STICKER PROPORCIONAL (75 x 42 MM LANDSCAPE)
         // =========================================================================
         document.getElementById('form-radicado').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!canRadicar()) { notify('No tiene permisos de Ventanilla Única', 'error'); return; }
+
             const btn = document.getElementById('btn-submit-radicado');
             btn.disabled = true;
             btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Guardando...`;
@@ -1075,69 +1387,86 @@
                 if (error) {
                     notify(`Error al guardar en Supabase: ${error.message}`, 'error');
                     btn.disabled = false;
-                    btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Comprobante`;
+                    btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Sticker`;
                     return;
                 }
                 if (data) saved = data;
             }
 
             state.radicados.unshift(saved);
-            await logAudit('RADICACIÓN', `Radicado ${numero} (${nuevo.tipo}) - ${nuevo.asunto}`);
+            await logAudit('RADICACIÓN', `Radicado ${numero} (${nuevo.tipo}) asignado a ${nuevo.dependencia}`);
             generarStickerPDF(saved);
-            notify(`Radicado ${numero} registrado y comprobante generado`);
+            notify(`Radicado ${numero} registrado y sticker descargado`);
             e.target.reset();
             refreshAllViews();
 
             btn.disabled = false;
-            btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Comprobante`;
+            btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Sticker`;
         });
 
         function generarStickerPDF(rad) {
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ unit: 'mm', format: [105, 65] });
+            // Sticker horizontal proporcional 75mm ancho x 42mm alto para margen superior derecho
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [75, 42] });
             const c = state.config;
 
             doc.setDrawColor(15, 23, 42);
-            doc.setLineWidth(0.5);
-            doc.rect(3, 3, 99, 59);
+            doc.setLineWidth(0.35);
+            doc.rect(1.5, 1.5, 72, 39);
+
+            // Encabezado entidad
+            doc.setFillColor(15, 23, 42);
+            doc.rect(1.5, 1.5, 72, 7.5, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(6.5);
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase().slice(0, 42), 37.5, 5.2, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(5);
+            doc.text(`VENTANILLA ÚNICA • ${c.nit || 'LEY 594'}`, 37.5, 7.8, { align: 'center' });
+
+            // Número de radicado destacado
+            doc.setTextColor(15, 23, 42);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text(`RAD: ${rad.numero}`, 3.5, 13.5);
+            doc.setFontSize(6.5);
+            doc.text(`${rad.tipo.toUpperCase()}`, 71.5, 13.5, { align: 'right' });
+
+            doc.setLineWidth(0.2);
+            doc.line(3, 15, 72, 15);
+
+            // Datos compactos sin desbordar
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(6);
+            doc.text(`Fecha: ${rad.fecha} ${rad.hora || ''}`, 3.5, 18.8);
+            doc.text(`Folios: ${rad.folios} | Plazo: ${rad.plazo}d`, 71.5, 18.8, { align: 'right' });
 
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.5);
-            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 52.5, 9, { align: 'center' });
-            doc.setFontSize(6.5);
+            doc.text(`Destino: ${(rad.dependencia || '').slice(0, 36)}`, 3.5, 22.8);
+
             doc.setFont('helvetica', 'normal');
-            doc.text(`VENTANILLA ÚNICA • ${c.nit || ''}`, 52.5, 13, { align: 'center' });
+            doc.text(`Remitente: ${(rad.remitente || '').slice(0, 35)}`, 3.5, 26.8);
+            doc.text(`Asunto: ${(rad.asunto || '').slice(0, 38)}`, 3.5, 30.8);
 
-            doc.line(3, 15.5, 102, 15.5);
-
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.text(`RADICADO: ${rad.numero}`, 6, 22);
-
-            doc.setFontSize(7.5);
-            doc.setFont('helvetica', 'normal');
-            doc.text(`Fecha: ${rad.fecha}   Hora: ${rad.hora || ''}   Folios: ${rad.folios}`, 6, 28);
-            doc.text(`Tipo: ${rad.tipo}   Plazo: ${rad.plazo} días`, 6, 33);
-            doc.text(`Destino: ${rad.dependencia}`, 6, 38);
-            doc.text(`Remitente: ${(rad.remitente || '').slice(0, 42)}`, 6, 43);
-            doc.text(`Asunto: ${(rad.asunto || '').slice(0, 45)}`, 6, 48);
-
-            doc.line(3, 52, 102, 52);
-            doc.setFontSize(6.5);
-            doc.text(`Radicado por: ${state.currentUser?.nombre || 'Ventanilla'} • Ley 594`, 52.5, 57.5, { align: 'center' });
+            doc.line(3, 33.2, 72, 33.2);
+            doc.setFontSize(5.2);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Radicador: ${(state.currentUser?.nombre || 'Ventanilla').slice(0, 34)}`, 3.5, 37.2);
+            doc.text(`Al recibir no implica aceptación`, 71.5, 37.2, { align: 'right' });
 
             doc.save(`Sticker_${rad.numero}.pdf`);
         }
 
         // =========================================================================
-        // BANDEJA Y RESPUESTAS CON FIRMA DIGITAL
+        // BANDEJA Y RESPUESTAS
         // =========================================================================
         function renderBandeja() {
             const q = (document.getElementById('filter-search').value || '').toLowerCase();
             const dep = document.getElementById('filter-dep').value;
             const est = document.getElementById('filter-estado').value;
 
-            const filtered = state.radicados.filter(r => {
+            const filtered = getVisibleRadicados().filter(r => {
                 const matchQ = !q || r.numero.toLowerCase().includes(q) || (r.remitente || '').toLowerCase().includes(q) || (r.asunto || '').toLowerCase().includes(q);
                 const matchDep = !dep || r.dependencia === dep;
                 const matchEst = !est || r.estado === est;
@@ -1156,14 +1485,14 @@
                     <td class="py-3 px-4 text-slate-600">${r.dependencia}</td>
                     <td class="py-3 px-4">${badgeEstado(r.estado)}</td>
                     <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                        <button onclick='generarStickerPDF(${JSON.stringify(r).replace(/'/g, "&#39;")})' title="Descargar Sticker" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fas fa-tag"></i></button>
+                        <button onclick='generarStickerPDF(${JSON.stringify(r).replace(/'/g, "&#39;")})' title="Descargar Sticker 75x42mm" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fas fa-tag"></i></button>
                         ${r.archivo_url ? `<a href="${r.archivo_url}" target="_blank" title="Ver Anexo" class="inline-block p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700"><i class="fas fa-paperclip"></i></a>` : ''}
                         <button onclick="openModalRespuesta(${r.id})" title="Responder / Generar Oficio PDF" class="px-2.5 py-1.5 rounded-lg brand-btn text-[11px] font-bold">
                             <i class="fas fa-reply"></i> Responder
                         </button>
                     </td>
                 </tr>
-            `).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-400">No se encontraron radicados con los filtros actuales</td></tr>`;
+            `).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay radicados para mostrar en esta bandeja</td></tr>`;
         }
 
         function openModalRespuesta(id) {
@@ -1216,9 +1545,7 @@
             const c = state.config;
 
             const logoData = await loadImageAsDataURL(c.logo_url);
-            if (logoData) {
-                doc.addImage(logoData, 'PNG', 20, 14, 22, 22);
-            }
+            if (logoData) doc.addImage(logoData, 'PNG', 20, 14, 22, 22);
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(12);
@@ -1291,7 +1618,7 @@
         });
 
         // =========================================================================
-        // ARCHIVO FUID Y RÓTULOS DE CARPETAS / CAJAS
+        // ARCHIVO FUID Y RÓTULOS
         // =========================================================================
         document.getElementById('form-fuid').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1317,7 +1644,8 @@
         });
 
         function renderFuid() {
-            document.getElementById('fuid-tbody').innerHTML = state.fuid.length ? state.fuid.map(u => `
+            const lista = getVisibleFuid();
+            document.getElementById('fuid-tbody').innerHTML = lista.length ? lista.map(u => `
                 <tr class="hover:bg-slate-50">
                     <td class="py-3 px-4 font-mono font-bold text-indigo-700">Caja ${u.caja} • Carpeta ${u.carpeta}</td>
                     <td class="py-3 px-4 text-slate-600">${u.dependencia}</td>
@@ -1333,7 +1661,7 @@
                         </button>
                     </td>
                 </tr>
-            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay unidades documentales registradas en el FUID</td></tr>`;
+            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay unidades documentales registradas</td></tr>`;
         }
 
         function generarRotuloPDF(u, tipo) {
@@ -1377,18 +1705,40 @@
         }
 
         // =========================================================================
-        // PRÉSTAMOS DE ARCHIVO
+        // FORMATO OFICIAL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS
         // =========================================================================
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const isArchUser = canManageArchivo();
+            const numOrden = document.getElementById('prest-orden').value;
+            const exp = document.getElementById('prest-expediente').value.trim();
+            const docNum = document.getElementById('prest-documento').value.trim();
+
             const prest = {
-                codigo_unidad: document.getElementById('prest-codigo').value.trim(),
-                solicitante: document.getElementById('prest-solicitante').value.trim(),
+                num_orden: numOrden,
+                nombre_expediente: exp,
+                num_documento: docNum,
+                codigo_unidad: `${exp} / ${docNum}`,
                 dependencia: document.getElementById('prest-dep').value,
-                fecha_prestamo: new Date().toISOString().split('T')[0],
+                solicitante: document.getElementById('prest-solicitante').value.trim(),
+                fecha_solicitud: document.getElementById('prest-fecha-sol').value,
+                fecha_prestamo: document.getElementById('prest-fecha-sol').value,
+                folio_desde: parseInt(document.getElementById('prest-folio-desde').value) || 1,
+                folio_hasta: parseInt(document.getElementById('prest-folio-hasta').value) || 1,
+                tomos: parseInt(document.getElementById('prest-tomos').value) || 1,
                 fecha_devolucion: document.getElementById('prest-devolucion').value,
-                estado: 'Prestado'
+                servicio_prestado: isArchUser ? document.getElementById('prest-servicio').value : 'Pendiente Asignación',
+                funcionario_entrega: isArchUser ? document.getElementById('prest-entrega-func').value.trim() : '',
+                fecha_entrega: isArchUser ? (document.getElementById('prest-fecha-entrega').value || null) : null,
+                bodega: isArchUser ? document.getElementById('prest-bodega').value.trim() : '',
+                cuerpo: isArchUser ? document.getElementById('prest-cuerpo').value.trim() : '',
+                torre: isArchUser ? document.getElementById('prest-torre').value.trim() : '',
+                piso: isArchUser ? document.getElementById('prest-piso').value.trim() : '',
+                caja_num: isArchUser ? document.getElementById('prest-caja').value.trim() : '',
+                observaciones: isArchUser ? document.getElementById('prest-obs').value.trim() : '',
+                estado: isArchUser ? 'Prestado' : 'Solicitado'
             };
+
             let saved = { ...prest, id: Date.now() };
             if (state.cloudOnline) {
                 const { data, error } = await sb.from('prestamos_archivo').insert([prest]).select().single();
@@ -1396,48 +1746,109 @@
                 if (data) saved = data;
             }
             state.prestamos.unshift(saved);
-            await logAudit('PRÉSTAMO ARCHIVO', `Unidad ${prest.codigo_unidad} prestada a ${prest.solicitante}`);
+            await logAudit('PRÉSTAMO DOCUMENTAL', `Orden #${numOrden}: ${exp} (${docNum}) - ${prest.estado}`);
             e.target.reset();
-            renderPrestamos();
-            notify('Préstamo de expediente registrado');
+            refreshAllViews();
+            notify(isArchUser ? 'Préstamo registrado con ubicación topográfica' : 'Solicitud de préstamo enviada a Archivo');
         });
 
-        async function devolverPrestamo(id) {
-            if (state.cloudOnline) {
-                await sb.from('prestamos_archivo').update({ estado: 'Devuelto' }).eq('id', id);
-            }
-            const item = state.prestamos.find(p => p.id === id);
-            if (item) {
-                item.estado = 'Devuelto';
-                await logAudit('DEVOLUCIÓN ARCHIVO', `Unidad ${item.codigo_unidad} devuelta al archivo`);
-            }
-            renderPrestamos();
-            notify('Devolución registrada correctamente');
+        function openModalPrestamo(id) {
+            const p = state.prestamos.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('gp-id').value = id;
+            document.getElementById('gp-sub').textContent = `Orden #${p.num_orden || p.id} • ${p.nombre_expediente || p.codigo_unidad}`;
+            document.getElementById('gp-estado').value = p.estado || 'Solicitado';
+            document.getElementById('gp-servicio').value = p.servicio_prestado || 'Préstamo Físico';
+            document.getElementById('gp-entrega-func').value = p.funcionario_entrega || state.currentUser?.nombre || '';
+            document.getElementById('gp-fecha-entrega').value = p.fecha_entrega || new Date().toISOString().split('T')[0];
+            document.getElementById('gp-fecha-dev').value = p.fecha_devolucion_real || '';
+            document.getElementById('gp-recibido-por').value = p.recibido_por || '';
+            document.getElementById('gp-bodega').value = p.bodega || '';
+            document.getElementById('gp-cuerpo').value = p.cuerpo || '';
+            document.getElementById('gp-torre').value = p.torre || '';
+            document.getElementById('gp-piso').value = p.piso || '';
+            document.getElementById('gp-caja').value = p.caja_num || '';
+            document.getElementById('gp-obs').value = p.observaciones || '';
+
+            const m = document.getElementById('modal-prestamo-gestion');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
         }
 
+        function closeModalPrestamo() {
+            const m = document.getElementById('modal-prestamo-gestion');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        document.getElementById('form-gestion-prestamo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('gp-id').value);
+            const p = state.prestamos.find(x => x.id === id);
+            if (!p) return;
+
+            const updates = {
+                estado: document.getElementById('gp-estado').value,
+                servicio_prestado: document.getElementById('gp-servicio').value,
+                funcionario_entrega: document.getElementById('gp-entrega-func').value.trim(),
+                fecha_entrega: document.getElementById('gp-fecha-entrega').value || null,
+                fecha_devolucion_real: document.getElementById('gp-fecha-dev').value || null,
+                recibido_por: document.getElementById('gp-recibido-por').value.trim(),
+                bodega: document.getElementById('gp-bodega').value.trim(),
+                cuerpo: document.getElementById('gp-cuerpo').value.trim(),
+                torre: document.getElementById('gp-torre').value.trim(),
+                piso: document.getElementById('gp-piso').value.trim(),
+                caja_num: document.getElementById('gp-caja').value.trim(),
+                observaciones: document.getElementById('gp-obs').value.trim()
+            };
+
+            if (state.cloudOnline) {
+                await sb.from('prestamos_archivo').update(updates).eq('id', id);
+            }
+            Object.assign(p, updates);
+            await logAudit('GESTIÓN PRÉSTAMO', `Orden #${p.num_orden || id} actualizada a ${updates.estado}`);
+            closeModalPrestamo();
+            renderPrestamos();
+            notify('Registro de préstamo y ubicación topográfica actualizado');
+        });
+
         function renderPrestamos() {
-            document.getElementById('prestamos-tbody').innerHTML = state.prestamos.length ? state.prestamos.map(p => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 font-mono font-bold text-slate-800">${p.codigo_unidad}</td>
-                    <td class="py-3 px-4 font-medium">${p.solicitante}</td>
-                    <td class="py-3 px-4 text-slate-600">${p.dependencia}</td>
-                    <td class="py-3 px-4 text-slate-600">${p.fecha_devolucion}</td>
-                    <td class="py-3 px-4">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${p.estado === 'Devuelto' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.estado}</span>
-                    </td>
-                    <td class="py-3 px-4 text-right">
-                        ${p.estado === 'Prestado' ? `<button onclick="devolverPrestamo(${p.id})" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Marcar Devuelto</button>` : '<span class="text-slate-400">Completado</span>'}
-                    </td>
-                </tr>
-            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay préstamos de archivo registrados</td></tr>`;
+            const lista = getVisiblePrestamos();
+            document.getElementById('prestamos-tbody').innerHTML = lista.length ? lista.map(p => {
+                const ubic = [p.bodega && `B:${p.bodega}`, p.cuerpo && `C:${p.cuerpo}`, p.torre && `T:${p.torre}`, p.piso && `P:${p.piso}`, p.caja_num && `Caja:${p.caja_num}`].filter(Boolean).join(' ') || 'Sin asignar';
+                const badgeColor = p.estado === 'Devuelto' ? 'bg-emerald-100 text-emerald-800' : (p.estado === 'Prestado' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-bold text-slate-700">#${p.num_orden || p.id}</td>
+                        <td class="py-2.5 px-3">
+                            <p class="font-bold text-slate-800">${p.nombre_expediente || p.codigo_unidad}</p>
+                            <p class="text-slate-500">Doc: ${p.num_documento || 'N/A'}</p>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <p class="font-semibold text-slate-700">${p.dependencia}</p>
+                            <p class="text-slate-500">${p.solicitante} (${p.fecha_solicitud || p.fecha_prestamo || ''})</p>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-600">Folios: ${p.folio_desde || 1} a ${p.folio_hasta || 1}<br>Tomos: ${p.tomos || 1}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${p.servicio_prestado || 'Pendiente'}<br><span class="text-slate-400">${p.funcionario_entrega || ''}</span></td>
+                        <td class="py-2.5 px-3 font-mono text-slate-700">${ubic}</td>
+                        <td class="py-2.5 px-3 text-slate-600">Prev: ${p.fecha_devolucion}<br>${p.fecha_devolucion_real ? `<span class="text-emerald-700 font-bold">Real: ${p.fecha_devolucion_real}</span>` : ''}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${p.estado}</span></td>
+                        <td class="py-2.5 px-3 text-right">
+                            ${canManageArchivo() ? `<button onclick="openModalPrestamo(${p.id})" class="px-2.5 py-1 rounded-lg brand-btn text-[10px] font-bold">Gestionar</button>` : '<span class="text-slate-400">En trámite</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">No hay solicitudes ni préstamos registrados</td></tr>`;
         }
 
         // =========================================================================
-        // TRD, DEPENDENCIAS Y USUARIOS
+        // TRD (ADMIN/ARCHIVISTA CREAN; OFICINAS SOLO CONSULTAN SU CUADRO)
         // =========================================================================
         document.getElementById('form-trd').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!canManageArchivo()) { notify('Solo Archivo o Administración pueden modificar la TRD', 'error'); return; }
             const item = {
+                dependencia: document.getElementById('trd-dep').value,
                 codigo: document.getElementById('trd-codigo').value.trim(),
                 serie: document.getElementById('trd-serie').value.trim(),
                 gestion: parseInt(document.getElementById('trd-gestion').value) || 0,
@@ -1451,24 +1862,29 @@
                 if (data) saved = data;
             }
             state.trd.push(saved);
-            await logAudit('TRD', `Agregada serie ${item.codigo} - ${item.serie}`);
+            await logAudit('TRD', `Agregada serie ${item.codigo} - ${item.serie} (${item.dependencia})`);
             e.target.reset();
             refreshAllViews();
             notify('Serie documental agregada a la TRD');
         });
 
         function renderTrd() {
-            document.getElementById('trd-tbody').innerHTML = state.trd.map(t => `
+            const lista = getVisibleTrd();
+            document.getElementById('trd-tbody').innerHTML = lista.length ? lista.map(t => `
                 <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 text-slate-600 font-medium">${t.dependencia || 'Todas las Dependencias'}</td>
                     <td class="py-3 px-4 font-mono font-bold text-blue-700">${t.codigo}</td>
                     <td class="py-3 px-4 font-medium text-slate-800">${t.serie}</td>
                     <td class="py-3 px-4 text-center">${t.gestion} años</td>
                     <td class="py-3 px-4 text-center">${t.central} años</td>
                     <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[11px]">${t.disposicion}</span></td>
                 </tr>
-            `).join('');
+            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay series TRD asignadas a esta dependencia</td></tr>`;
         }
 
+        // =========================================================================
+        // DEPENDENCIAS, USUARIOS, BRANDING Y AUDITORÍA
+        // =========================================================================
         document.getElementById('form-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nombre = document.getElementById('dep-nombre').value.trim();
@@ -1499,7 +1915,7 @@
                 if (data) saved = data;
             }
             state.usuarios.push(saved);
-            await logAudit('USUARIOS', `Creado usuario ${u.usuario} (${u.rol})`);
+            await logAudit('USUARIOS', `Creado usuario ${u.usuario} (${u.rol} - ${u.dependencia})`);
             e.target.reset();
             renderUsuariosYDeps();
             notify('Usuario creado correctamente');
@@ -1522,9 +1938,6 @@
             `).join('');
         }
 
-        // =========================================================================
-        // BRANDING MULTI-CLIENTE (LOGO + FIRMA + COLORES)
-        // =========================================================================
         document.getElementById('form-branding').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btn-save-branding');
@@ -1591,7 +2004,7 @@
         }
 
         // =========================================================================
-        // EXPORTACIONES NATIVAS A EXCEL (.XLSX)
+        // EXPORTACIONES A EXCEL Y PLANILLA PDF DE PRÉSTAMOS
         // =========================================================================
         function downloadExcel(rows, sheetName, filename) {
             if (!rows.length) { notify('No hay registros para exportar', 'info'); return; }
@@ -1603,41 +2016,90 @@
         }
 
         function exportRadicadosExcel() {
-            const rows = state.radicados.map(r => ({
-                Radicado: r.numero,
-                Fecha: r.fecha,
-                Hora: r.hora || '',
-                Tipo: r.tipo,
-                Remitente: r.remitente,
-                Contacto: r.contacto || '',
-                Asunto: r.asunto,
-                Dependencia: r.dependencia,
-                Serie_TRD: r.serie || '',
-                Folios: r.folios,
-                Estado: r.estado
+            const rows = getVisibleRadicados().map(r => ({
+                Radicado: r.numero, Fecha: r.fecha, Hora: r.hora || '', Tipo: r.tipo,
+                Remitente: r.remitente, Asunto: r.asunto, Dependencia: r.dependencia,
+                Serie_TRD: r.serie || '', Folios: r.folios, Estado: r.estado
             }));
             downloadExcel(rows, 'Radicados', `Reporte_Radicados_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         function exportFuidExcel() {
-            const rows = state.fuid.map(u => ({
-                Caja: u.caja,
-                Carpeta: u.carpeta,
-                Dependencia: u.dependencia,
-                Serie_Documental: u.serie,
-                Titulo_Expediente: u.asunto,
-                Fecha_Registro: u.fecha_registro || ''
+            const rows = getVisibleFuid().map(u => ({
+                Caja: u.caja, Carpeta: u.carpeta, Dependencia: u.dependencia,
+                Serie_Documental: u.serie, Titulo_Expediente: u.asunto, Fecha_Registro: u.fecha_registro || ''
             }));
             downloadExcel(rows, 'Inventario_FUID', `FUID_Ley594_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function exportPrestamosExcel() {
+            const rows = getVisiblePrestamos().map(p => ({
+                No_Orden: p.num_orden || p.id,
+                Nombre_Expediente: p.nombre_expediente || p.codigo_unidad,
+                No_Documento: p.num_documento || '',
+                Dependencia_Solicitante: p.dependencia,
+                Funcionario_Solicitante: p.solicitante,
+                Fecha_Solicitud: p.fecha_solicitud || p.fecha_prestamo || '',
+                Folio_Desde: p.folio_desde || 1,
+                Folio_Hasta: p.folio_hasta || 1,
+                Tomos: p.tomos || 1,
+                Servicio_Prestado: p.servicio_prestado || '',
+                Funcionario_Entrega: p.funcionario_entrega || '',
+                Fecha_Entrega: p.fecha_entrega || '',
+                Fecha_Devolucion_Prevista: p.fecha_devolucion,
+                Fecha_Devolucion_Real: p.fecha_devolucion_real || '',
+                Recibido_Por: p.recibido_por || '',
+                Bodega: p.bodega || '',
+                Cuerpo: p.cuerpo || '',
+                Torre: p.torre || '',
+                Piso: p.piso || '',
+                Caja_No: p.caja_num || '',
+                Observaciones: p.observaciones || ''
+            }));
+            downloadExcel(rows, 'Prestamo_Documentos', `Formato_Consulta_Prestamo_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function exportPrestamosPDF() {
+            const lista = getVisiblePrestamos();
+            if (!lista.length) { notify('No hay registros de préstamo para generar planilla', 'info'); return; }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            const c = state.config;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 14, 12);
+            doc.text('FORMATO DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS - ARCHIVO DE GESTIÓN Y CENTRAL', 14, 17);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            doc.text('Nota: Los campos de entrega, devolución y ubicación topográfica son de uso exclusivo del Grupo de Gestión Documental.', 14, 22);
+
+            doc.autoTable({
+                startY: 25,
+                styles: { fontSize: 6.5, cellPadding: 1.5 },
+                headStyles: { fillColor: [15, 23, 42] },
+                head: [['Orden', 'Expediente / Doc.', 'Dep. / Solicitante', 'F. Sol.', 'Folios/Tomos', 'Servicio / Entrega', 'Ubic. Topográfica', 'Devolución / Recibe', 'Observaciones']],
+                body: lista.map(p => [
+                    p.num_orden || p.id,
+                    `${p.nombre_expediente || p.codigo_unidad}\nDoc: ${p.num_documento || ''}`,
+                    `${p.dependencia}\n${p.solicitante}`,
+                    p.fecha_solicitud || p.fecha_prestamo || '',
+                    `${p.folio_desde || 1}-${p.folio_hasta || 1} (${p.tomos || 1}T)`,
+                    `${p.servicio_prestado || ''}\n${p.funcionario_entrega || ''}`,
+                    `B:${p.bodega || '-'} C:${p.cuerpo || '-'} T:${p.torre || '-'} P:${p.piso || '-'} Caja:${p.caja_num || '-'}`,
+                    `${p.fecha_devolucion_real || p.fecha_devolucion}\n${p.recibido_por || ''}`,
+                    p.observaciones || ''
+                ])
+            });
+
+            doc.save(`Formato_Prestamo_Documentos_${new Date().toISOString().split('T')[0]}.pdf`);
+            notify('Planilla PDF de Consulta y Préstamo generada');
         }
 
         function exportAuditoriaExcel() {
             const rows = state.auditoria.map(a => ({
                 Fecha_Hora: new Date(a.fecha).toLocaleString('es-CO'),
-                Usuario: a.usuario,
-                Rol: a.rol || '',
-                Accion: a.accion,
-                Detalle: a.detalle
+                Usuario: a.usuario, Rol: a.rol || '', Accion: a.accion, Detalle: a.detalle
             }));
             downloadExcel(rows, 'Auditoria', `Auditoria_SGD_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
