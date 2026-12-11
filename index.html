@@ -117,7 +117,7 @@
                     </button>
                     <button onclick="switchTab('archivo')" data-tab="archivo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                         <i class="fas fa-boxes-stacked w-5 text-center"></i>
-                        <span>Archivo FUID y Rótulos</span>
+                        <span id="nav-fuid-label">Inventario FUID (AGN)</span>
                     </button>
                     <button onclick="switchTab('prestamos')" data-tab="prestamos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                         <i class="fas fa-hand-holding-file w-5 text-center"></i>
@@ -213,11 +213,11 @@
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Unidades FUID</span>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Unidades FUID Oficina</span>
                                 <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fas fa-box-archive"></i></div>
                             </div>
                             <p id="kpi-fuid" class="text-3xl font-extrabold text-indigo-600 mt-3">0</p>
-                            <p class="text-xs text-slate-500 mt-1">Carpetas/Cajas inventariadas</p>
+                            <p id="kpi-fuid-sub" class="text-xs text-slate-500 mt-1">Inventario propio de dependencia</p>
                         </div>
                     </div>
 
@@ -256,7 +256,7 @@
                     </div>
                 </section>
 
-                <!-- 2. VENTANILLA ÚNICA (EXCLUSIVO VENTANILLA Y ADMIN) -->
+                <!-- 2. VENTANILLA ÚNICA -->
                 <section id="view-ventanilla" class="view-section hidden">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl mx-auto">
                         <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
@@ -320,7 +320,7 @@
                     </div>
                 </section>
 
-                <!-- 3. BANDEJA DE RADICADOS Y TRAZABILIDAD -->
+                <!-- 3. BANDEJA Y TRAZABILIDAD -->
                 <section id="view-bandeja" class="view-section hidden space-y-4">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
                         <div class="relative flex-1 min-w-[220px]">
@@ -361,43 +361,154 @@
                     </div>
                 </section>
 
-                <!-- 4. ARCHIVO FUID Y RÓTULOS -->
+                <!-- 4. FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID OFICIAL AGN - PROPIO DE CADA DEPENDENCIA) -->
                 <section id="view-archivo" class="view-section hidden space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
-                                <h3 class="font-bold text-slate-800 text-sm">Formato Único de Inventario Documental (FUID)</h3>
-                                <p class="text-xs text-slate-500">Destino final de expedientes, unidades de conservación y rótulos normativos</p>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Colombia • Archivo General de la Nación (AGN) • Ley 594 de 2000</span>
+                                <h3 id="fuid-header-title" class="font-bold text-slate-800 text-base">Formato Único de Inventario Documental (FUID)</h3>
+                                <p id="fuid-header-sub" class="text-xs text-slate-500">Inventario documental exclusivo de su oficina productora</p>
                             </div>
-                            <button onclick="exportFuidExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-                                <i class="fas fa-file-excel"></i> Exportar FUID (.xlsx)
-                            </button>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="exportFuidOficialPDF()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                    <i class="fas fa-file-pdf"></i> Exportar FUID Oficial AGN (PDF)
+                                </button>
+                                <button onclick="exportFuidExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                    <i class="fas fa-file-excel"></i> Exportar Excel (.xlsx)
+                                </button>
+                            </div>
                         </div>
 
-                        <form id="form-fuid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
-                            <input type="text" id="fuid-caja" required placeholder="N° Caja (Ej: C-01)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <input type="text" id="fuid-carpeta" required placeholder="N° Carpeta (Ej: 001)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <select id="fuid-dependencia" required class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
-                            <select id="fuid-serie" required class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
-                            <input type="text" id="fuid-asunto" required placeholder="Título del expediente" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                            <button type="submit" class="px-4 py-2 rounded-lg brand-btn text-xs font-bold">
-                                <i class="fas fa-plus"></i> Agregar Unidad
-                            </button>
+                        <!-- ENCABEZADO OFICIAL DEL INVENTARIO DE LA DEPENDENCIA (METADATOS AGN) -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                            <p class="text-xs font-bold text-slate-700 uppercase"><i class="fas fa-building-columns text-blue-600 mr-1.5"></i>1. Encabezado Oficial del Inventario (Archivo General de la Nación)</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Unidad Administrativa *</label>
+                                    <input type="text" id="fuid-unidad-admin" value="Secretaría General y Administrativa" placeholder="Ej: Secretaría General" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Oficina Productora *</label>
+                                    <select id="fuid-dependencia" onchange="renderFuid()" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-blue-900"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Objeto del Inventario *</label>
+                                    <select id="fuid-objeto" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                        <option value="Transferencias primarias">Transferencias primarias</option>
+                                        <option value="Transferencias secundarias">Transferencias secundarias</option>
+                                        <option value="Valoración de fondos acumulados">Valoración de fondos acumulados</option>
+                                        <option value="Inventarios individuales">Inventarios individuales</option>
+                                        <option value="Fusión y supresión de entidades">Fusión y supresión de entidades</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Transferencia (N° T)</label>
+                                    <input type="text" id="fuid-num-transf" value="001" placeholder="001" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Cargo quien Elabora</label>
+                                    <input type="text" id="fuid-cargo-elabora" value="Profesional Universitario / Auxiliar de Archivo" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FORMULARIO COMPLETO DE UNIDAD DOCUMENTAL (TODOS LOS CAMPOS NORMATIVOS FUID) -->
+                        <form id="form-fuid" class="p-4 rounded-xl bg-blue-50/50 border border-blue-200 space-y-3">
+                            <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-folder-plus text-blue-600 mr-1.5"></i>2. Registrar Unidad Documental en el Inventario de la Dependencia</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Orden</label>
+                                    <input type="number" id="fuid-orden" readonly class="w-full px-3 py-2 bg-slate-200/80 border border-slate-300 rounded-lg font-mono font-bold">
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Código y Serie / Subserie (TRD) *</label>
+                                    <select id="fuid-serie" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"></select>
+                                </div>
+                                <div class="lg:col-span-3">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre de la Serie, Subserie o Asuntos *</label>
+                                    <input type="text" id="fuid-asunto" required placeholder="Ej: Contratos de Prestación de Servicios / Historias Laborales" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Extrema Inicial *</label>
+                                    <input type="date" id="fuid-fecha-ini" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Extrema Final *</label>
+                                    <input type="date" id="fuid-fecha-fin" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div class="lg:col-span-2">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Unidad de Conservación (Caja / Carpeta / Tomo / Otro)</label>
+                                    <div class="grid grid-cols-4 gap-1.5">
+                                        <input type="text" id="fuid-caja" placeholder="Caja" class="px-2 py-2 bg-white border border-slate-300 rounded-lg text-center">
+                                        <input type="text" id="fuid-carpeta" required placeholder="Carp.*" class="px-2 py-2 bg-white border border-slate-300 rounded-lg text-center">
+                                        <input type="text" id="fuid-tomo" placeholder="Tomo" class="px-2 py-2 bg-white border border-slate-300 rounded-lg text-center">
+                                        <input type="text" id="fuid-otro" placeholder="Otro" class="px-2 py-2 bg-white border border-slate-300 rounded-lg text-center">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Número de Folios *</label>
+                                    <input type="number" id="fuid-folios" min="1" value="1" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Soporte *</label>
+                                    <select id="fuid-soporte" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                        <option value="Papel">Papel</option>
+                                        <option value="Electrónico">Electrónico</option>
+                                        <option value="Híbrido (Papel/Electrónico)">Híbrido</option>
+                                        <option value="Óptico / Magnético">Óptico / Magnético</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Frecuencia de Consulta *</label>
+                                    <select id="fuid-frecuencia" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                        <option value="Baja">Baja</option>
+                                        <option value="Media">Media</option>
+                                        <option value="Alta">Alta</option>
+                                        <option value="Nula">Nula</option>
+                                    </select>
+                                </div>
+                                <div class="lg:col-span-4">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Notas (Estado de conservación, anexos, signatura topográfica, etc.)</label>
+                                    <input type="text" id="fuid-notas" placeholder="Observaciones archivísticas de la unidad documental..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="submit" class="w-full py-2.5 px-4 rounded-lg brand-btn text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-plus"></i> Agregar al FUID
+                                    </button>
+                                </div>
+                            </div>
                         </form>
 
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                        <!-- TABLA NORMATIVA DEL FUID CON SUMATORIA DE UNIDADES Y FOLIOS -->
+                        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+                            <table class="w-full text-left border-collapse text-[11px]">
                                 <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
-                                        <th class="py-3 px-4">Caja / Carpeta</th>
-                                        <th class="py-3 px-4">Dependencia</th>
-                                        <th class="py-3 px-4">Serie Documental</th>
-                                        <th class="py-3 px-4">Expediente</th>
-                                        <th class="py-3 px-4">Fecha Registro</th>
-                                        <th class="py-3 px-4 text-right">Rótulos PDF</th>
+                                    <tr class="bg-slate-800 text-white uppercase text-[10px]">
+                                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-600 text-center">N° Orden</th>
+                                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-600">Código</th>
+                                        <th rowspan="2" class="py-2 px-3 border-r border-slate-600">Nombre de la Serie, Subserie o Asuntos</th>
+                                        <th colspan="2" class="py-1.5 px-2 border-r border-slate-600 text-center bg-slate-700">Fechas Extremas</th>
+                                        <th colspan="4" class="py-1.5 px-2 border-r border-slate-600 text-center bg-slate-700">Unidad de Conservación</th>
+                                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-600 text-center">N° Folios</th>
+                                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-600">Soporte</th>
+                                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-600">Frec. Consulta</th>
+                                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-600">Notas</th>
+                                        <th rowspan="2" class="py-2 px-2.5 text-right">Rótulos</th>
+                                    </tr>
+                                    <tr class="bg-slate-700 text-slate-200 text-[9.5px] uppercase">
+                                        <th class="py-1 px-2 border-r border-slate-600 text-center">Inicial</th>
+                                        <th class="py-1 px-2 border-r border-slate-600 text-center">Final</th>
+                                        <th class="py-1 px-2 border-r border-slate-600 text-center">Caja</th>
+                                        <th class="py-1 px-2 border-r border-slate-600 text-center">Carp.</th>
+                                        <th class="py-1 px-2 border-r border-slate-600 text-center">Tomo</th>
+                                        <th class="py-1 px-2 border-r border-slate-600 text-center">Otro</th>
                                     </tr>
                                 </thead>
-                                <tbody id="fuid-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                                <tbody id="fuid-tbody" class="divide-y divide-slate-200"></tbody>
+                                <tfoot id="fuid-tfoot" class="bg-slate-100 font-bold text-slate-800 border-t-2 border-slate-400"></tfoot>
                             </table>
                         </div>
                     </div>
@@ -744,16 +855,13 @@
             </div>
 
             <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
-                <!-- FICHA RESUMEN DEL RADICADO -->
                 <div id="traza-resumen-card" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
 
-                <!-- TIMELINE HISTÓRICO -->
                 <div>
                     <h4 class="text-xs font-bold uppercase text-slate-500 mb-3">Historial Cronológico de Movimientos</h4>
                     <div id="traza-timeline" class="relative pl-6 border-l-2 border-blue-200 space-y-4"></div>
                 </div>
 
-                <!-- ACCIÓN DE TRAZABILIDAD (RECIBIR, TRASLADAR O DESTINO FINAL) -->
                 <form id="form-traza-evento" class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
                     <input type="hidden" id="traza-rad-id">
                     <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-plus-circle text-blue-600 mr-1.5"></i>Registrar Nuevo Movimiento en la Traza</p>
@@ -836,7 +944,7 @@
         </div>
     </div>
 
-    <!-- MODAL GESTIÓN DE PRÉSTAMO / DEVOLUCIÓN (EXCLUSIVO ARCHIVISTA / ADMIN) -->
+    <!-- MODAL GESTIÓN DE PRÉSTAMO / DEVOLUCIÓN -->
     <div id="modal-prestamo-gestion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden">
             <div class="px-6 py-4 brand-sidebar text-white flex items-center justify-between">
@@ -1061,6 +1169,17 @@
             document.getElementById('nav-ventanilla').classList.toggle('hidden', !canRadicar());
             document.getElementById('header-btn-nuevo-rad').classList.toggle('hidden', !canRadicar());
 
+            // Etiquetas personalizadas del FUID propio de cada oficina
+            if (canManageArchivo()) {
+                document.getElementById('nav-fuid-label').textContent = 'Inventario FUID (AGN)';
+                document.getElementById('fuid-header-title').textContent = 'Formato Único de Inventario Documental (FUID — AGN)';
+                document.getElementById('fuid-header-sub').textContent = 'Seleccione la Oficina Productora para consultar o registrar su inventario documental';
+            } else {
+                document.getElementById('nav-fuid-label').textContent = `FUID — ${u.dependencia}`;
+                document.getElementById('fuid-header-title').textContent = `Formato Único de Inventario Documental (FUID) — ${u.dependencia}`;
+                document.getElementById('fuid-header-sub').textContent = 'Inventario documental exclusivo de su dependencia (Ley 594 de 2000)';
+            }
+
             const formTrd = document.getElementById('form-trd');
             const badgeReadonly = document.getElementById('trd-readonly-badge');
             if (canManageArchivo()) {
@@ -1118,7 +1237,7 @@
                     sb.from('dependencias').select('*').order('nombre'),
                     sb.from('trd').select('*').order('codigo'),
                     sb.from('radicados').select('*').order('id', { ascending: false }),
-                    sb.from('fuid').select('*').order('id', { ascending: false }),
+                    sb.from('fuid').select('*').order('id', { ascending: true }),
                     sb.from('prestamos_archivo').select('*').order('id', { ascending: false }),
                     sb.from('auditoria_sgd').select('*').order('id', { ascending: false }).limit(150)
                 ]);
@@ -1254,7 +1373,7 @@
                 dashboard: ['Panel de Control Documental', 'Indicadores en tiempo real y cumplimiento Ley 594'],
                 ventanilla: ['Ventanilla Única de Radicación', 'Registro oficial de comunicaciones recibidas, enviadas e internas'],
                 bandeja: ['Bandeja y Trazabilidad Documental', 'Hoja de ruta desde la recepción hasta el destino final en archivo'],
-                archivo: ['Archivo FUID y Rótulos', 'Inventario documental y rotulación normativa de carpetas y cajas'],
+                archivo: ['Formato Único de Inventario Documental (FUID — AGN)', 'Inventario documental normativo por oficina productora y rótulos'],
                 prestamos: ['Consulta, Préstamo y Devolución de Documentos', 'Formato oficial de control en Archivo de Gestión y Archivo Central'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Cuadro de clasificación, tiempos de retención y disposición final'],
                 usuarios: ['Usuarios y Dependencias', 'Administración de oficinas productoras y permisos de acceso'],
@@ -1266,7 +1385,7 @@
         }
 
         // =========================================================================
-        // RENDERIZADO DE SELECTORES Y VISTAS
+        // RENDERIZADO DE SELECTORES Y VISTAS (AISLAMIENTO POR DEPENDENCIA)
         // =========================================================================
         function getVisibleRadicados() {
             if (!state.currentUser) return [];
@@ -1281,10 +1400,17 @@
             return state.radicados;
         }
 
+        // CADA DEPENDENCIA TIENE SU PROPIO INVENTARIO FUID
         function getVisibleFuid() {
             if (!state.currentUser) return [];
-            if (isOficina()) {
+            if (!canManageArchivo()) {
+                // Usuarios de oficina (jefe) y ventanilla (radi) ven ÚNICAMENTE el inventario de su propia dependencia
                 return state.fuid.filter(u => u.dependencia === state.currentUser.dependencia);
+            }
+            // Admin y Archivista ven el de la dependencia seleccionada en el selector de Oficina Productora
+            const selDep = document.getElementById('fuid-dependencia')?.value;
+            if (selDep) {
+                return state.fuid.filter(u => u.dependencia === selDep);
             }
             return state.fuid;
         }
@@ -1324,15 +1450,26 @@
                 if (el) el.innerHTML = depOptions;
             });
 
-            ['fuid-dependencia', 'prest-dep'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (isOficina() && state.currentUser?.dependencia) {
-                    el.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+            // FUID: si es oficina o ventanilla, fijo a su dependencia; si es Admin/Archivista, conserva la seleccionada
+            const fuidDepEl = document.getElementById('fuid-dependencia');
+            if (fuidDepEl) {
+                const prevVal = fuidDepEl.value;
+                if (!canManageArchivo() && state.currentUser?.dependencia) {
+                    fuidDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
                 } else {
-                    el.innerHTML = depOptions;
+                    fuidDepEl.innerHTML = depOptions;
+                    if (prevVal && state.dependencias.includes(prevVal)) fuidDepEl.value = prevVal;
                 }
-            });
+            }
+
+            const prestDepEl = document.getElementById('prest-dep');
+            if (prestDepEl) {
+                if (isOficina() && state.currentUser?.dependencia) {
+                    prestDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    prestDepEl.innerHTML = depOptions;
+                }
+            }
 
             const trdDep = document.getElementById('trd-dep');
             if (trdDep) {
@@ -1373,12 +1510,14 @@
             const total = rads.length;
             const cerrados = rads.filter(r => r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final').length;
             const pendientes = total - cerrados;
+            const fuidOficina = getVisibleFuid();
 
             document.getElementById('kpi-total').textContent = total;
             document.getElementById('kpi-total-sub').textContent = isOficina() ? `Oficina: ${state.currentUser.dependencia}` : 'Entradas, salidas e internos';
             document.getElementById('kpi-pendientes').textContent = pendientes;
             document.getElementById('kpi-respondidos').textContent = cerrados;
-            document.getElementById('kpi-fuid').textContent = getVisibleFuid().length;
+            document.getElementById('kpi-fuid').textContent = fuidOficina.length;
+            document.getElementById('kpi-fuid-sub').textContent = state.currentUser ? `Oficina: ${document.getElementById('fuid-dependencia')?.value || state.currentUser.dependencia}` : 'Unidades inventariadas';
             document.getElementById('badge-pendientes').textContent = pendientes;
 
             const recent = rads.slice(0, 6);
@@ -1882,50 +2021,235 @@
         });
 
         // =========================================================================
-        // ARCHIVO FUID Y RÓTULOS
+        // FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID OFICIAL AGN POR DEPENDENCIA)
         // =========================================================================
         document.getElementById('form-fuid').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const depSeleccionada = document.getElementById('fuid-dependencia').value;
+            const serieFull = document.getElementById('fuid-serie').value || '';
+            const codigoExtraido = serieFull.includes(' - ') ? serieFull.split(' - ')[0].trim() : '';
+            const listaActualDep = state.fuid.filter(u => u.dependencia === depSeleccionada);
+            const numOrden = listaActualDep.length + 1;
+
             const item = {
+                num_orden: numOrden,
+                unidad_administrativa: document.getElementById('fuid-unidad-admin').value.trim(),
+                dependencia: depSeleccionada,
+                objeto_fuid: document.getElementById('fuid-objeto').value,
+                num_transferencia: document.getElementById('fuid-num-transf').value.trim() || '001',
+                codigo_serie: codigoExtraido,
+                serie: serieFull,
+                asunto: document.getElementById('fuid-asunto').value.trim(),
+                fecha_inicial: document.getElementById('fuid-fecha-ini').value,
+                fecha_final: document.getElementById('fuid-fecha-fin').value,
                 caja: document.getElementById('fuid-caja').value.trim(),
                 carpeta: document.getElementById('fuid-carpeta').value.trim(),
-                dependencia: document.getElementById('fuid-dependencia').value,
-                serie: document.getElementById('fuid-serie').value,
-                asunto: document.getElementById('fuid-asunto').value.trim(),
+                tomo: document.getElementById('fuid-tomo').value.trim(),
+                otro: document.getElementById('fuid-otro').value.trim(),
+                folios: parseInt(document.getElementById('fuid-folios').value) || 1,
+                soporte: document.getElementById('fuid-soporte').value,
+                frecuencia_consulta: document.getElementById('fuid-frecuencia').value,
+                notas: document.getElementById('fuid-notas').value.trim(),
+                elaborado_por: state.currentUser?.nombre || '',
+                cargo_elabora: document.getElementById('fuid-cargo-elabora').value.trim(),
                 fecha_registro: new Date().toISOString().split('T')[0]
             };
+
             let saved = { ...item, id: Date.now() };
             if (state.cloudOnline) {
                 const { data, error } = await sb.from('fuid').insert([item]).select().single();
                 if (error) { notify(`Error FUID: ${error.message}`, 'error'); return; }
                 if (data) saved = data;
             }
-            state.fuid.unshift(saved);
-            await logAudit('INVENTARIO FUID', `Registrada Caja ${item.caja} / Carpeta ${item.carpeta} - ${item.asunto}`);
-            e.target.reset();
+            state.fuid.push(saved);
+            await logAudit('INVENTARIO FUID AGN', `[${depSeleccionada}] Orden #${numOrden}: ${item.asunto} (${item.folios} folios)`);
+
+            // Limpiar solo campos de la unidad documental manteniendo encabezado de oficina
+            document.getElementById('fuid-asunto').value = '';
+            document.getElementById('fuid-caja').value = '';
+            document.getElementById('fuid-carpeta').value = '';
+            document.getElementById('fuid-tomo').value = '';
+            document.getElementById('fuid-otro').value = '';
+            document.getElementById('fuid-folios').value = '1';
+            document.getElementById('fuid-notas').value = '';
+
             refreshAllViews();
-            notify('Unidad documental agregada al FUID');
+            notify(`Unidad #${numOrden} agregada al FUID de ${depSeleccionada}`);
         });
 
         function renderFuid() {
             const lista = getVisibleFuid();
-            document.getElementById('fuid-tbody').innerHTML = lista.length ? lista.map(u => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 font-mono font-bold text-indigo-700">Caja ${u.caja} • Carpeta ${u.carpeta}</td>
-                    <td class="py-3 px-4 text-slate-600">${u.dependencia}</td>
-                    <td class="py-3 px-4 text-slate-600">${u.serie}</td>
-                    <td class="py-3 px-4 font-medium text-slate-800">${u.asunto}</td>
-                    <td class="py-3 px-4 text-slate-500">${u.fecha_registro || ''}</td>
-                    <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                        <button onclick='generarRotuloPDF(${JSON.stringify(u).replace(/'/g, "&#39;")}, "CARPETA")' class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold">
-                            <i class="fas fa-folder"></i> Rótulo Carpeta
-                        </button>
-                        <button onclick='generarRotuloPDF(${JSON.stringify(u).replace(/'/g, "&#39;")}, "CAJA")' class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">
-                            <i class="fas fa-box"></i> Rótulo Caja
-                        </button>
-                    </td>
+            const ordenEl = document.getElementById('fuid-orden');
+            if (ordenEl) ordenEl.value = lista.length + 1;
+
+            const totalFolios = lista.reduce((acc, u) => acc + (parseInt(u.folios) || 0), 0);
+
+            document.getElementById('fuid-tbody').innerHTML = lista.length ? lista.map((u, idx) => {
+                const cod = u.codigo_serie || (u.serie && u.serie.includes(' - ') ? u.serie.split(' - ')[0] : '');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-2.5 border-r border-slate-200 text-center font-mono font-bold text-slate-700">${idx + 1}</td>
+                        <td class="py-2.5 px-2.5 border-r border-slate-200 font-mono font-bold text-blue-700">${cod}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-200">
+                            <p class="font-bold text-slate-800">${u.asunto}</p>
+                            <p class="text-[10px] text-slate-500">${u.serie || ''}</p>
+                        </td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center whitespace-nowrap font-mono text-[10px]">${u.fecha_inicial || u.fecha_registro || ''}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center whitespace-nowrap font-mono text-[10px]">${u.fecha_final || u.fecha_registro || ''}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center font-semibold">${u.caja || '-'}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center font-semibold">${u.carpeta || '-'}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${u.tomo || '-'}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${u.otro || '-'}</td>
+                        <td class="py-2.5 px-2.5 border-r border-slate-200 text-center font-bold text-slate-800">${u.folios || 1}</td>
+                        <td class="py-2.5 px-2.5 border-r border-slate-200 text-slate-600">${u.soporte || 'Papel'}</td>
+                        <td class="py-2.5 px-2.5 border-r border-slate-200 text-slate-600">${u.frecuencia_consulta || 'Baja'}</td>
+                        <td class="py-2.5 px-2.5 border-r border-slate-200 text-slate-500 max-w-[140px] truncate">${u.notas || ''}</td>
+                        <td class="py-2.5 px-2.5 text-right whitespace-nowrap space-x-1">
+                            <button onclick='generarRotuloPDF(${JSON.stringify(u).replace(/'/g, "&#39;")}, "CARPETA")' title="Rótulo Carpeta" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold">
+                                <i class="fas fa-folder"></i> Carp.
+                            </button>
+                            <button onclick='generarRotuloPDF(${JSON.stringify(u).replace(/'/g, "&#39;")}, "CAJA")' title="Rótulo Caja" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                                <i class="fas fa-box"></i> Caja
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="14" class="py-8 text-center text-slate-400">No hay unidades documentales registradas en el FUID de esta oficina</td></tr>`;
+
+            document.getElementById('fuid-tfoot').innerHTML = `
+                <tr>
+                    <td colspan="5" class="py-2.5 px-3 text-right uppercase text-[10px]">Totales Inventario Oficina Productora:</td>
+                    <td colspan="4" class="py-2.5 px-2 text-center text-blue-800">TOTAL UNIDADES: ${lista.length}</td>
+                    <td class="py-2.5 px-2.5 text-center text-blue-800">TOTAL FOLIOS: ${totalFolios}</td>
+                    <td colspan="4"></td>
                 </tr>
-            `).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay unidades documentales registradas</td></tr>`;
+            `;
+        }
+
+        function exportFuidOficialPDF() {
+            const lista = getVisibleFuid();
+            const dep = document.getElementById('fuid-dependencia')?.value || state.currentUser?.dependencia || '';
+            const unidadAdmin = document.getElementById('fuid-unidad-admin')?.value || 'Secretaría General y Administrativa';
+            const objeto = document.getElementById('fuid-objeto')?.value || 'Transferencias primarias';
+            const numT = document.getElementById('fuid-num-transf')?.value || '001';
+            const cargoElab = document.getElementById('fuid-cargo-elabora')?.value || 'Profesional Universitario / Auxiliar de Archivo';
+            const c = state.config;
+            const hoy = new Date();
+            const yyyy = String(hoy.getFullYear());
+            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dd = String(hoy.getDate()).padStart(2, '0');
+            const fechaStr = `${yyyy}-${mm}-${dd}`;
+            const ciudadLugar = (c.ciudad || 'Popayán').split(',')[0];
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+
+            // Encabezado oficial AGN idéntico al formato normativo
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text('Colombia. Archivo General de la Nación', 14, 11);
+            doc.setFontSize(10.5);
+            doc.text('FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID)', 265, 11, { align: 'right' });
+
+            doc.autoTable({
+                startY: 14,
+                theme: 'grid',
+                styles: { fontSize: 7.5, cellPadding: 1.5, lineColor: [30, 41, 59], lineWidth: 0.25, textColor: [15, 23, 42] },
+                body: [
+                    [
+                        { content: 'ENTIDAD REMITENTE:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+                        { content: c.nombre_entidad || 'Entidad', colSpan: 3 },
+                        { content: 'HOJA No: 1', styles: { fontStyle: 'bold', halign: 'center' } },
+                        { content: 'DE: 1', styles: { fontStyle: 'bold', halign: 'center' } }
+                    ],
+                    [
+                        { content: 'ENTIDAD PRODUCTORA:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+                        { content: c.nombre_entidad || 'Entidad', colSpan: 3 },
+                        { content: 'REGISTRO DE ENTRADA', colSpan: 2, styles: { fontStyle: 'bold', halign: 'center', fillColor: [226, 232, 240] } }
+                    ],
+                    [
+                        { content: 'UNIDAD ADMINISTRATIVA:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+                        { content: unidadAdmin, colSpan: 3 },
+                        { content: `AÑO: ${yyyy}   |   MES: ${mm}`, styles: { halign: 'center', fontStyle: 'bold' } },
+                        { content: `DÍA: ${dd}   |   N° T: ${numT}`, styles: { halign: 'center', fontStyle: 'bold' } }
+                    ],
+                    [
+                        { content: 'OFICINA PRODUCTORA:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+                        { content: dep, styles: { fontStyle: 'bold' } },
+                        { content: 'OBJETO:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+                        { content: objeto, colSpan: 3 }
+                    ]
+                ]
+            });
+
+            const totalFolios = lista.reduce((acc, u) => acc + (parseInt(u.folios) || 0), 0);
+            const bodyRows = lista.map((u, idx) => {
+                const cod = u.codigo_serie || (u.serie && u.serie.includes(' - ') ? u.serie.split(' - ')[0] : '');
+                return [
+                    idx + 1,
+                    cod,
+                    `${u.asunto}${u.serie ? `\n(${u.serie})` : ''}`,
+                    u.fecha_inicial || u.fecha_registro || '',
+                    u.fecha_final || u.fecha_registro || '',
+                    u.caja || '',
+                    u.carpeta || '',
+                    u.tomo || '',
+                    u.otro || '',
+                    u.folios || 1,
+                    u.soporte || 'Papel',
+                    u.frecuencia_consulta || 'Baja',
+                    u.notas || ''
+                ];
+            });
+
+            bodyRows.push([
+                { content: 'TOTAL UNIDADES:', colSpan: 5, styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 245, 249] } },
+                { content: String(lista.length), colSpan: 4, styles: { fontStyle: 'bold', halign: 'center', fillColor: [241, 245, 249] } },
+                { content: `TOTAL FOLIOS: ${totalFolios}`, colSpan: 4, styles: { fontStyle: 'bold', halign: 'left', fillColor: [241, 245, 249] } }
+            ]);
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 1,
+                theme: 'grid',
+                styles: { fontSize: 6.8, cellPadding: 1.5, lineColor: [30, 41, 59], lineWidth: 0.25 },
+                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], halign: 'center', valign: 'middle', fontSize: 6.5 },
+                head: [
+                    [
+                        { content: 'NÚMERO DE ORDEN', rowSpan: 2 },
+                        { content: 'CÓDIGO', rowSpan: 2 },
+                        { content: 'NOMBRE DE LA SERIE, SUBSERIE O ASUNTOS', rowSpan: 2 },
+                        { content: 'FECHAS EXTREMAS (aaaa-mm-dd)', colSpan: 2 },
+                        { content: 'UNIDAD DE CONSERVACIÓN', colSpan: 4 },
+                        { content: 'NÚMERO DE FOLIOS', rowSpan: 2 },
+                        { content: 'SOPORTE', rowSpan: 2 },
+                        { content: 'FRECUENCIA DE CONSULTA', rowSpan: 2 },
+                        { content: 'NOTAS', rowSpan: 2 }
+                    ],
+                    ['Inicial', 'Final', 'Caja', 'Carpeta', 'Tomo', 'Otro']
+                ],
+                body: bodyRows
+            });
+
+            // Bloque oficial de firmas AGN
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 3,
+                theme: 'grid',
+                styles: { fontSize: 7.2, cellPadding: 2, lineColor: [30, 41, 59], lineWidth: 0.25 },
+                body: [
+                    [
+                        { content: `Elaborado por: ${state.currentUser?.nombre || ''}\nCargo: ${cargoElab}\nFirma:\nLugar: ${ciudadLugar}   Fecha: ${fechaStr}` },
+                        { content: `Entregado por:\nCargo: Jefe de Oficina Productora (${dep})\nFirma:\nLugar: ${ciudadLugar}   Fecha: ${fechaStr}` },
+                        { content: `Recibido por:\nCargo: Coordinador Archivo Central\nFirma:\nLugar: ${ciudadLugar}   Fecha: ${fechaStr}` }
+                    ]
+                ]
+            });
+
+            doc.setFontSize(6.5);
+            doc.text('N° T: Número de Transferencia • Cumplimiento Acuerdo 042 de 2002 / Ley 594 de 2000 (AGN)', 14, doc.lastAutoTable.finalY + 4);
+
+            const cleanDep = dep.replace(/[^a-zA-Z0-9]/g, '_');
+            doc.save(`FUID_Oficial_AGN_${cleanDep}_${fechaStr}.pdf`);
+            notify(`FUID Oficial AGN de ${dep} descargado en PDF`);
         }
 
         function generarRotuloPDF(u, tipo) {
@@ -1934,13 +2258,13 @@
             const c = state.config;
 
             doc.setLineWidth(0.8);
-            doc.rect(15, 15, 186, 120);
+            doc.rect(15, 15, 186, 130);
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(13);
             doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 108, 26, { align: 'center' });
             doc.setFontSize(10);
-            doc.text(`RÓTULO DE IDENTIFICACIÓN DE ${tipo} — ARCHIVO CENTRAL (LEY 594)`, 108, 33, { align: 'center' });
+            doc.text(`RÓTULO DE IDENTIFICACIÓN DE ${tipo} — ARCHIVO DE GESTIÓN / CENTRAL (LEY 594)`, 108, 33, { align: 'center' });
 
             doc.line(15, 38, 201, 38);
 
@@ -1948,9 +2272,9 @@
                 ['DEPENDENCIA PRODUCTORA:', u.dependencia],
                 ['SERIE / SUBSERIE (TRD):', u.serie],
                 ['TÍTULO DEL EXPEDIENTE:', u.asunto],
-                ['NÚMERO DE CAJA:', u.caja],
-                ['NÚMERO DE CARPETA:', u.carpeta],
-                ['FECHA DE INVENTARIO:', u.fecha_registro || new Date().toISOString().split('T')[0]]
+                ['FECHAS EXTREMAS:', `${u.fecha_inicial || u.fecha_registro || ''}  a  ${u.fecha_final || u.fecha_registro || ''}`],
+                ['UNIDAD CONSERVACIÓN:', `Caja: ${u.caja || '-'}  |  Carpeta: ${u.carpeta || '-'}  |  Tomo: ${u.tomo || '-'}`],
+                ['NÚMERO DE FOLIOS / SOPORTE:', `${u.folios || 1} folios  •  Soporte: ${u.soporte || 'Papel'}`]
             ];
 
             let y = 50;
@@ -1961,10 +2285,10 @@
                 doc.setFont('helvetica', 'normal');
                 doc.text(String(val || ''), 82, y);
                 doc.line(20, y + 3, 196, y + 3);
-                y += 13;
+                y += 14;
             });
 
-            doc.save(`Rotulo_${tipo}_Caja${u.caja}_Carpeta${u.carpeta}.pdf`);
+            doc.save(`Rotulo_${tipo}_${u.dependencia}_Carpeta${u.carpeta || '01'}.pdf`);
             notify(`Rótulo de ${tipo} descargado`);
         }
 
@@ -2291,11 +2615,27 @@
         }
 
         function exportFuidExcel() {
-            const rows = getVisibleFuid().map(u => ({
-                Caja: u.caja, Carpeta: u.carpeta, Dependencia: u.dependencia,
-                Serie_Documental: u.serie, Titulo_Expediente: u.asunto, Fecha_Registro: u.fecha_registro || ''
+            const lista = getVisibleFuid();
+            const dep = document.getElementById('fuid-dependencia')?.value || state.currentUser?.dependencia || 'Oficina';
+            const rows = lista.map((u, idx) => ({
+                Numero_Orden: idx + 1,
+                Oficina_Productora: u.dependencia,
+                Codigo_Serie: u.codigo_serie || '',
+                Serie_Subserie_TRD: u.serie || '',
+                Nombre_Serie_o_Asunto: u.asunto,
+                Fecha_Extrema_Inicial: u.fecha_inicial || u.fecha_registro || '',
+                Fecha_Extrema_Final: u.fecha_final || u.fecha_registro || '',
+                Caja: u.caja || '',
+                Carpeta: u.carpeta || '',
+                Tomo: u.tomo || '',
+                Otro: u.otro || '',
+                Numero_Folios: u.folios || 1,
+                Soporte: u.soporte || 'Papel',
+                Frecuencia_Consulta: u.frecuencia_consulta || 'Baja',
+                Notas: u.notas || ''
             }));
-            downloadExcel(rows, 'Inventario_FUID', `FUID_Ley594_${new Date().toISOString().split('T')[0]}.xlsx`);
+            const cleanDep = dep.replace(/[^a-zA-Z0-9]/g, '_');
+            downloadExcel(rows, 'FUID_AGN', `FUID_AGN_${cleanDep}_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         function exportPrestamosExcel() {
