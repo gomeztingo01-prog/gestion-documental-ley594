@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ventanilla Única y Gestión Documental – Resguardo Ancestral de Rioblanco Sotará</title>
+<title>Ventanilla Única y Gestión Documental – Ley 594</title>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -13,6 +13,7 @@
   --nav-blue: #1a3b6e;
   --nav-blue-dark: #11284c;
   --nav-blue-light: #285294;
+  --accent-gold: #d4af37;
   --sidebar-bg: #3e4752;
   --sidebar-hover: #4c5663;
   --sidebar-active: #1f4e8c;
@@ -25,8 +26,8 @@
   --input-readonly: #eef1f5;
   --text-main: #1b2430;
   --text-muted: #5a6675;
-  --btn-pri: #1f4e8c;
-  --btn-pri-hover: #163a6b;
+  --btn-pri: #1a3b6e;
+  --btn-pri-hover: #11284c;
   --ok: #1e6f3d;
   --warn: #b4690e;
   --bad: #b92b27;
@@ -47,7 +48,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 3px solid #d4af37;
+  border-bottom: 3px solid var(--accent-gold);
   box-shadow: 0 2px 6px rgba(0,0,0,0.18);
   flex-wrap: wrap;
   gap: 12px;
@@ -56,7 +57,7 @@ body {
 .gov-shield {
   width: 58px; height: 58px; border-radius: 50%;
   background: #ffffff;
-  border: 2.5px solid #d4af37;
+  border: 2.5px solid var(--accent-gold);
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
@@ -101,7 +102,7 @@ body {
 /* LAYOUT & LEFT SIDEBAR */
 .lay { display: flex; min-height: calc(100vh - 81px); }
 nav.sidebar {
-  width: 258px; flex-shrink: 0; background: var(--sidebar-bg); color: #eef2f6;
+  width: 262px; flex-shrink: 0; background: var(--sidebar-bg); color: #eef2f6;
   display: flex; flex-direction: column; user-select: none;
   box-shadow: 2px 0 6px rgba(0,0,0,0.08);
 }
@@ -113,7 +114,7 @@ nav.sidebar:empty { display: none; }
   border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.15s;
 }
 .nav-item:hover { background: var(--sidebar-hover); }
-.nav-item.on { background: var(--sidebar-active); border-left: 4px solid #63a4ff; padding-left: 12px; }
+.nav-item.on { background: var(--sidebar-active); border-left: 4px solid var(--accent-gold); padding-left: 12px; }
 .nav-grp-hdr {
   border: 0; background: rgba(0,0,0,0.14); color: #ffffff; padding: 11px 16px;
   font: 700 13px inherit; cursor: pointer; display: flex; align-items: center;
@@ -123,13 +124,13 @@ nav.sidebar:empty { display: none; }
 .nav-grp-hdr:hover { background: var(--sidebar-hover); }
 .nav-sub { background: #333b44; display: flex; flex-direction: column; }
 .nav-sub button {
-  border: 0; background: transparent; color: #d5dde6; padding: 9px 16px 9px 32px;
+  border: 0; background: transparent; color: #d5dde6; padding: 9px 16px 9px 30px;
   font: 500 13px inherit; cursor: pointer; text-align: left; display: flex;
   justify-content: space-between; align-items: center;
   border-bottom: 1px solid rgba(255,255,255,0.04);
 }
 .nav-sub button:hover { background: var(--sidebar-hover); color: #fff; }
-.nav-sub button.on { background: var(--sidebar-active); color: #fff; font-weight: 700; border-left: 4px solid #63a4ff; padding-left: 28px; }
+.nav-sub button.on { background: var(--sidebar-active); color: #fff; font-weight: 700; border-left: 4px solid var(--accent-gold); padding-left: 26px; }
 .badge-al { background: #d9383a; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
 .session-box {
   margin-top: auto; padding: 12px 14px; background: #2b323a;
@@ -145,12 +146,80 @@ nav.sidebar:empty { display: none; }
 /* MAIN WORKSPACE */
 main { flex: 1; min-width: 0; padding: 18px 22px 40px; max-width: 1280px; margin: 0 auto; }
 
+/* CAPTCHA / VERIFICACIÓN ANTI-BOT */
+.captcha-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 11px 13px;
+  margin: 12px 0;
+  user-select: none;
+}
+.captcha-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.captcha-check-lbl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #1e293b;
+}
+.captcha-chk {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #94a3b8;
+  border-radius: 4px;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #16a34a;
+  transition: all 0.15s;
+}
+.captcha-chk.verified {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+.captcha-brand {
+  text-align: right;
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.2;
+}
+.captcha-challenge {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.captcha-code-pill {
+  background: #1e293b;
+  color: #f8fafc;
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  letter-spacing: 1px;
+}
+
 /* EXECUTIVE DASHBOARD */
 .dash-banner {
-  background: linear-gradient(135deg, #132c52 0%, #1f4e8c 65%, #2b66b3 100%);
+  background: linear-gradient(135deg, var(--nav-blue-dark) 0%, var(--nav-blue) 65%, var(--nav-blue-light) 100%);
   color: #ffffff; border-radius: 6px; padding: 18px 22px; margin-bottom: 16px;
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
-  box-shadow: 0 4px 12px rgba(17, 40, 76, 0.16); border-left: 5px solid #d4af37;
+  box-shadow: 0 4px 12px rgba(17, 40, 76, 0.16); border-left: 5px solid var(--accent-gold);
 }
 .dash-banner h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
 .dash-banner p { margin: 4px 0 0; font-size: 12.5px; opacity: 0.9; }
@@ -167,7 +236,7 @@ main { flex: 1; min-width: 0; padding: 18px 22px 40px; max-width: 1280px; margin
   box-shadow: 0 2px 5px rgba(0,0,0,0.04); transition: transform 0.12s;
 }
 .dash-kpi:hover { transform: translateY(-2px); }
-.dash-kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--kpi-accent, #1f4e8c); }
+.dash-kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--kpi-accent, var(--nav-blue)); }
 .dash-kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #4a5768; text-transform: uppercase; letter-spacing: 0.3px; }
 .dash-kpi-val { font-size: 28px; font-weight: 800; color: #132338; margin: 6px 0 4px; line-height: 1.1; }
 .dash-kpi-sub { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -205,7 +274,7 @@ main { flex: 1; min-width: 0; padding: 18px 22px 40px; max-width: 1280px; margin
 
 .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
 .qa-btn { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px; padding: 10px 12px; text-align: left; cursor: pointer; font: 600 12.5px inherit; color: #1e293b; display: flex; align-items: center; gap: 9px; transition: all 0.15s; }
-.qa-btn:hover { background: #eef4fc; border-color: #1f4e8c; color: #1a3b6e; }
+.qa-btn:hover { background: #eef4fc; border-color: var(--nav-blue); color: var(--nav-blue); }
 
 /* FORMS */
 .form-sheet { background: var(--card-bg); border: 1px solid var(--border-col); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px; overflow: hidden; }
@@ -225,12 +294,13 @@ main { flex: 1; min-width: 0; padding: 18px 22px 40px; max-width: 1280px; margin
 .inline-fld > label.lbl.xs { min-width: 65px; }
 .stack-fld label.lbl { display: block; font-size: 12px; font-weight: 600; color: #222e3c; margin-bottom: 3px; }
 
-input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], input[type="color"], select, textarea {
   width: 100%; padding: 6px 9px; border: 1px solid #aeb9c4; border-radius: 3px;
   background: var(--input-bg); color: var(--text-main); font: 13px/1.35 inherit;
 }
+input[type="color"] { height: 34px; padding: 2px; cursor: pointer; }
 input[readonly], select:disabled { background: var(--input-readonly); color: #2c3a4a; font-weight: 600; }
-input:focus, select:focus, textarea:focus { outline: 2px solid #285294; border-color: #285294; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--nav-blue-light); border-color: var(--nav-blue-light); }
 .radio-grp { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .radio-grp label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: #1b2430; cursor: pointer; margin: 0; }
 .hint-txt { font-size: 11.5px; color: var(--text-muted); line-height: 1.25; }
@@ -246,6 +316,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #285294; border-c
 .btn.sec:hover { background: #eef2f7; }
 .btn.ok-btn { background: #1e6f3d; border-color: #1e6f3d; color: #fff; }
 .btn.ok-btn:hover { background: #16552e; }
+.btn.warn-btn { background: #b4690e; border-color: #b4690e; color: #fff; }
+.btn.warn-btn:hover { background: #925309; }
 .btn.del-btn { background: #b92b27; border-color: #b92b27; color: #ffffff; }
 .btn.del-btn:hover { background: #961f1c; }
 
@@ -292,13 +364,13 @@ table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; f
 .rot-caja-tbl th, .rot-caja-tbl td { border: 1px solid #1b2430; padding: 6px 8px; text-align: left; }
 .rot-caja-tbl th { background: #e6ecf2; width: 32%; font-weight: 700; }
 
-/* MODALS (STICKER & PDF VIEWER) */
+/* MODALS (STICKER, RESPUESTA & PDF VIEWER) */
 .modal-bg { position: fixed; inset: 0; background: rgba(17, 40, 76, 0.65); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
-.modal-card { background: #fff; border-radius: 5px; max-width: 460px; width: 100%; border: 1px solid var(--border-col); box-shadow: 0 10px 28px rgba(0,0,0,0.28); overflow: hidden; }
-.modal-card.wide { max-width: 960px; width: 96%; height: 90vh; display: flex; flex-direction: column; }
+.modal-card { background: #fff; border-radius: 5px; max-width: 560px; width: 100%; border: 1px solid var(--border-col); box-shadow: 0 10px 28px rgba(0,0,0,0.28); overflow: hidden; max-height: 92vh; display: flex; flex-direction: column; }
+.modal-card.wide { max-width: 960px; width: 96%; height: 90vh; }
 .sticker-box { border: 2px solid #111; padding: 10px 12px; margin: 14px; font-family: ui-monospace, monospace; font-size: 12px; background: #fff; }
 
-.lg-wrap { max-width: 430px; margin: 34px auto; }
+.lg-wrap { max-width: 440px; margin: 34px auto; }
 .tl { margin: 6px 0 0; padding-left: 14px; border-left: 2px solid #9bb0c9; font-size: 12px; }
 .tl li { list-style: none; margin-bottom: 5px; }
 
@@ -318,10 +390,10 @@ table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; f
 </head>
 <body>
 
-<header class="gov-header">
+<header class="gov-header" id="app-header">
   <div class="gov-left">
-    <div class="gov-shield" title="Escudo Resguardo Ancestral de Rioblanco Sotará">
-      <img src="logo.png" alt="Logo Resguardo Ancestral de Rioblanco Sotará" onerror="this.style.display='none';document.getElementById('logo-svg-fallback').style.display='block';">
+    <div class="gov-shield" id="hdr-logo-box" title="Escudo Institucional">
+      <img id="hdr-logo-img" src="logo.png" alt="Logo Institucional" onerror="this.style.display='none';document.getElementById('logo-svg-fallback').style.display='block';">
       <svg id="logo-svg-fallback" style="display:none" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
         <circle cx="100" cy="100" r="96" fill="#ffffff"/>
         <path d="M 55 18 A 92 92 0 1 0 145 18 L 136 33 A 75 75 0 1 1 64 33 Z" fill="#009a86"/>
@@ -329,17 +401,12 @@ table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; f
         <polygon points="84,126 116,126 126,192 74,192" fill="#ffffff"/>
         <circle cx="100" cy="48" r="42" fill="#ffffff" stroke="#1e242b" stroke-width="1.8"/>
         <path d="M 62 66 L 82 54 L 92 60 L 108 38 L 124 44 L 139 66 A 42 42 0 0 1 62 66 Z" fill="#1e242b"/>
-        <g stroke="#ffe600" stroke-width="3" stroke-linecap="round">
-          <line x1="94" y1="24" x2="94" y2="38"/><line x1="87" y1="31" x2="101" y2="31"/>
-          <line x1="89" y1="26" x2="99" y2="36"/><line x1="99" y1="26" x2="89" y2="36"/>
-        </g>
         <circle cx="100" cy="106" r="44" fill="#ffffff" stroke="#1e242b" stroke-width="1.8"/>
         <line x1="100" y1="62" x2="100" y2="150" stroke="#1e242b" stroke-width="1.6"/>
         <line x1="56" y1="106" x2="144" y2="106" stroke="#1e242b" stroke-width="1.6"/>
-        <path d="M 85 103 L 85 70 M 85 95 C 74 90 68 95 65 101 M 85 88 C 72 80 66 86 64 92 M 85 82 C 94 76 96 81 98 86 M 85 76 C 93 70 95 74 97 78" stroke="#138a36" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M 85 103 L 85 70 M 85 95 C 74 90 68 95 65 101 M 85 88 C 72 80 66 86 64 92 M 85 82 C 94 76 96 81 98 86" stroke="#138a36" stroke-width="2.6" fill="none" stroke-linecap="round"/>
         <rect x="108" y="68" width="5" height="34" fill="#009a86"/>
         <path d="M 113 70 C 126 72 126 92 136 96" stroke="#e62429" stroke-width="2" fill="none"/>
-        <path d="M 113 73 C 122 76 122 94 132 99" stroke="#009a86" stroke-width="2" fill="none"/>
         <line x1="68" y1="115" x2="94" y2="141" stroke="#6b3e18" stroke-width="5.5" stroke-linecap="round"/>
         <path d="M 100 106 L 144 106 A 44 44 0 0 1 100 150 Z" fill="#1e242b"/>
         <path d="M 100 132 Q 122 128 143 133 A 44 44 0 0 1 100 150 Z" fill="#009a86"/>
@@ -347,14 +414,14 @@ table.fuid-tbl th { background: #e8edf2; font-weight: 700; text-align: center; f
       </svg>
     </div>
     <div>
-      <h1>Resguardo Ancestral de Rioblanco Sotará</h1>
-      <div class="cabildo-tag">Cabildo Indígena</div>
-      <div class="sub">Ventanilla Única de Correspondencia y Gestión Documental</div>
+      <h1 id="hdr-entidad">Resguardo Ancestral de Rioblanco Sotará</h1>
+      <div class="cabildo-tag" id="hdr-subtitulo">Cabildo Indígena</div>
+      <div class="sub" id="hdr-sistema">Ventanilla Única de Correspondencia y Gestión Documental</div>
     </div>
   </div>
   <div class="gov-right">
     <div class="title-sys">Software de Gestión Documental y Ventanilla Única</div>
-    <div class="norma">Ley 594 de 2000 · Acuerdo AGN 060 de 2001 · Formato Único de Inventario Documental (AGN)</div>
+    <div class="norma" id="hdr-norma">Ley 594 de 2000 · Acuerdo AGN 060 de 2001 · Formato Único de Inventario Documental (AGN)</div>
     <div class="db-badge" id="db-status"><span class="db-dot"></span><span>Conectando a Supabase PostgreSQL...</span></div>
   </div>
 </header>
@@ -376,7 +443,7 @@ const STORAGE_BUCKET = 'documentos-sgd';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const EST = ['Radicado', 'En trámite', 'Respondido', 'Archivado'];
-const ENTIDAD_DEFAULT = 'Resguardo Ancestral de Rioblanco Sotará (Cabildo Indígena)';
+const ENTIDAD_DEFAULT = 'Resguardo Ancestral de Rioblanco Sotará';
 
 const td = () => new Date().toISOString().slice(0, 10);
 const nowStr = () => { const d = new Date(); return d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 8); };
@@ -386,7 +453,21 @@ const diff = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let S = {
-  cfg: { ent: '', entRemitente: '', entProductora: '', unidadAdmin: '' },
+  cfg: {
+    ent: ENTIDAD_DEFAULT,
+    subtitulo: 'Cabildo Indígena',
+    nit: '',
+    ciudad: 'Sotará, Cauca',
+    direccion: '',
+    telefono: '',
+    email: '',
+    logoUrl: '',
+    colorPrimario: '#1a3b6e',
+    colorSecundario: '#d4af37',
+    entRemitente: '',
+    entProductora: '',
+    unidadAdmin: ''
+  },
   dep: [],
   ofc: {},
   usr: [],
@@ -394,14 +475,84 @@ let S = {
   sub: [],
   tip: [],
   rad: [],
-  inv: []
+  inv: [],
+  aud: [],
+  pre: []
 };
 const DEP = S.dep;
+
+function adjustColorHex(hex, amt) {
+  let col = String(hex || '#1a3b6e').replace('#', '');
+  if (col.length === 3) col = col.split('').map(c => c + c).join('');
+  const num = parseInt(col, 16);
+  if (isNaN(num)) return '#11284c';
+  let r = Math.min(255, Math.max(0, (num >> 16) + amt));
+  let g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+  let b = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+  return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function hexToRgbTuple(hex) {
+  let col = String(hex || '#1a3b6e').replace('#', '');
+  if (col.length === 3) col = col.split('').map(c => c + c).join('');
+  const num = parseInt(col, 16);
+  if (isNaN(num)) return [26, 59, 110];
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function applyBrandingUI() {
+  const pri = S.cfg.colorPrimario || '#1a3b6e';
+  const sec = S.cfg.colorSecundario || '#d4af37';
+  const dark = adjustColorHex(pri, -25);
+  const light = adjustColorHex(pri, 25);
+
+  document.documentElement.style.setProperty('--nav-blue', pri);
+  document.documentElement.style.setProperty('--nav-blue-dark', dark);
+  document.documentElement.style.setProperty('--nav-blue-light', light);
+  document.documentElement.style.setProperty('--btn-pri', pri);
+  document.documentElement.style.setProperty('--btn-pri-hover', dark);
+  document.documentElement.style.setProperty('--sidebar-active', pri);
+  document.documentElement.style.setProperty('--accent-gold', sec);
+
+  const entName = S.cfg.ent || ENTIDAD_DEFAULT;
+  document.title = `Ventanilla Única y Gestión Documental – ${entName}`;
+  const elEnt = document.getElementById('hdr-entidad');
+  const elSub = document.getElementById('hdr-subtitulo');
+  const elImg = document.getElementById('hdr-logo-img');
+  const elSvg = document.getElementById('logo-svg-fallback');
+  if (elEnt) elEnt.textContent = entName;
+  if (elSub) elSub.textContent = S.cfg.subtitulo || (S.cfg.nit ? 'NIT: ' + S.cfg.nit : 'Sistema de Gestión Documental');
+  if (elImg) {
+    if (S.cfg.logoUrl) {
+      elImg.src = S.cfg.logoUrl;
+      elImg.style.display = 'block';
+      if (elSvg) elSvg.style.display = 'none';
+    } else {
+      elImg.src = 'logo.png';
+    }
+  }
+}
 
 function setDbStatus(ok, msg) {
   const el = document.getElementById('db-status');
   if (!el) return;
   el.innerHTML = `<span class="db-dot ${ok ? '' : 'err'}"></span><span>${esc(msg)}</span>`;
+}
+
+async function logAudit(modulo, accion, detalle = '') {
+  try {
+    await sb.from('auditoria_sgd').insert([{
+      usuario: U ? U.u : 'sistema',
+      nombre_usuario: U ? U.nom : 'Sistema',
+      rol: U ? ROL[U.rol].n : 'Sistema',
+      dependencia: U ? (U.dep || 'General') : 'General',
+      modulo,
+      accion,
+      detalle
+    }]);
+  } catch (e) {
+    console.warn('Auditoría no registrada (verifique tabla auditoria_sgd):', e.message);
+  }
 }
 
 async function uploadFileToStorage(fileOrBlob, folder, originalName) {
@@ -418,6 +569,7 @@ async function uploadFileToStorage(fileOrBlob, folder, originalName) {
 
 function openDocViewerModal(title, url, fileName) {
   if (!url) { alert('Este registro no tiene un archivo digital adjunto.'); return; }
+  logAudit('Visor Digital', 'Consulta de documento', `${title} (${fileName || 'Documento'})`);
   const isPdf = /\.pdf(\?|$)/i.test(url) || /\.pdf$/i.test(fileName || '');
   document.getElementById('modal-root').innerHTML = `
   <div class="modal-bg" onclick="if(event.target===this)closeModal()">
@@ -443,7 +595,7 @@ function openDocViewerModal(title, url, fileName) {
 
 async function syncFromSupabase() {
   try {
-    const [rCfg, rDep, rUsr, rSer, rSub, rTip, rRad, rMov, rInv] = await Promise.all([
+    const [rCfg, rDep, rUsr, rSer, rSub, rTip, rRad, rMov, rInv, rAud, rPre] = await Promise.all([
       sb.from('configuracion').select('*').eq('id', 1).maybeSingle(),
       sb.from('dependencias').select('*').order('id'),
       sb.from('usuarios').select('*').order('creado_en'),
@@ -452,7 +604,9 @@ async function syncFromSupabase() {
       sb.from('trd_tipos_doc').select('*').order('id'),
       sb.from('radicados').select('*').order('creado_en'),
       sb.from('radicados_movimientos').select('*').order('id'),
-      sb.from('inventario_fuid').select('*').order('numero_orden')
+      sb.from('inventario_fuid').select('*').order('numero_orden'),
+      sb.from('auditoria_sgd').select('*').order('id', { ascending: false }).limit(250),
+      sb.from('prestamos_archivo').select('*').order('id', { ascending: false })
     ]);
 
     if (rCfg.error) throw rCfg.error;
@@ -461,11 +615,21 @@ async function syncFromSupabase() {
     if (rCfg.data) {
       const cleanDef = v => (!v || v === 'Alcaldía Municipal' || v === 'Secretaría General y Administrativa') ? '' : v;
       S.cfg = {
-        ent: cleanDef(rCfg.data.entidad),
+        ent: cleanDef(rCfg.data.entidad) || ENTIDAD_DEFAULT,
+        subtitulo: rCfg.data.subtitulo || 'Cabildo Indígena',
+        nit: rCfg.data.nit || '',
+        ciudad: rCfg.data.ciudad || 'Sotará, Cauca',
+        direccion: rCfg.data.direccion || '',
+        telefono: rCfg.data.telefono || '',
+        email: rCfg.data.email || '',
+        logoUrl: rCfg.data.logo_url || '',
+        colorPrimario: rCfg.data.color_primario || '#1a3b6e',
+        colorSecundario: rCfg.data.color_secundario || '#d4af37',
         entRemitente: cleanDef(rCfg.data.entidad_remitente),
         entProductora: cleanDef(rCfg.data.entidad_productora),
         unidadAdmin: cleanDef(rCfg.data.unidad_administrativa)
       };
+      applyBrandingUI();
     }
 
     S.dep.length = 0;
@@ -516,6 +680,9 @@ async function syncFromSupabase() {
       ub: [x.deposito && 'Dep. ' + x.deposito, x.modulo && 'Mód. ' + x.modulo, x.estante && 'Est. ' + x.estante, x.entrepano && 'Entr. ' + x.entrepano].filter(Boolean).join(' · ')
     }));
 
+    S.aud = (rAud && rAud.data) ? rAud.data : [];
+    S.pre = (rPre && rPre.data) ? rPre.data : [];
+
     setDbStatus(true, 'Conectado · Base de Datos SQL en la Nube');
   } catch (err) {
     console.error('Error Supabase:', err);
@@ -524,14 +691,14 @@ async function syncFromSupabase() {
 }
 
 /* =========================================================
-   ROLES Y PERMISOS (AISLAMIENTO Y SOLO LECTURA CCD EN OFICINAS)
+   ROLES Y PERMISOS
    ========================================================= */
 const ROL = {
   admin: {
     n: 'Administrador',
-    d: 'Crea usuarios, administra la TRD, oficinas, elimina registros erróneos y visualiza toda la información.',
-    t: ['dash', 'ven', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf', 'usr', 'ofi'],
-    p: ['rad.all', 'rad.add', 'rad.mov', 'rad.del', 'ser.edit', 'ser.all', 'inv.edit', 'inv.all', 'inv.del', 'reset', 'usr']
+    d: 'Configura marca blanca, crea usuarios, administra TRD, oficinas, préstamos, auditoría y visualiza toda la información.',
+    t: ['dash', 'ven', 'dist', 'cons', 'ser', 'inv', 'pre', 'fui', 'rca', 'rcj', 'ale', 'inf', 'aud', 'usr', 'ofi', 'cfg'],
+    p: ['rad.all', 'rad.add', 'rad.mov', 'rad.del', 'ser.edit', 'ser.all', 'inv.edit', 'inv.all', 'inv.del', 'reset', 'usr', 'cfg']
   },
   radi: {
     n: 'Radicador de ventanilla única',
@@ -541,14 +708,14 @@ const ROL = {
   },
   jefe: {
     n: 'Responsable de oficina',
-    d: 'Consulta el Cuadro de Clasificación de su dependencia (solo lectura) y gestiona radicados e inventario de su oficina.',
-    t: ['dash', 'dist', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf'],
+    d: 'Consulta el Cuadro de Clasificación de su dependencia (solo lectura) y gestiona radicados, respuestas e inventario de su oficina.',
+    t: ['dash', 'dist', 'cons', 'ser', 'inv', 'pre', 'fui', 'rca', 'rcj', 'ale', 'inf'],
     p: ['rad.mov', 'inv.edit']
   },
   arch: {
     n: 'Responsable de archivo central',
-    d: 'Administra el inventario FUID, la TRD, rótulos y alertas de retención documental de todas las dependencias.',
-    t: ['dash', 'cons', 'ser', 'inv', 'fui', 'rca', 'rcj', 'ale', 'inf'],
+    d: 'Administra el inventario FUID, préstamos de expedientes físicos, la TRD, rótulos y alertas de retención documental.',
+    t: ['dash', 'cons', 'ser', 'inv', 'pre', 'fui', 'rca', 'rcj', 'ale', 'inf'],
     p: ['ser.edit', 'ser.all', 'inv.edit', 'inv.all']
   }
 };
@@ -606,7 +773,9 @@ function startInactivityWatchdog() {
   window.addEventListener(evt, resetActivityTimer, { passive: true });
 });
 
-/* AUTH & CRYPTO */
+/* =========================================================
+   AUTH, CRYPTO Y VERIFICACIÓN HUMANA ANTI-BOT ("NO SOY UN ROBOT")
+   ========================================================= */
 const hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const salt = () => hx(crypto.getRandomValues(new Uint8Array(16)));
 async function hp(p, s) {
@@ -615,20 +784,92 @@ async function hp(p, s) {
   return hx(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: en.encode(s), iterations: 150000, hash: 'SHA-256' }, k, 256));
 }
 
+let botCheck = {
+  open: false,
+  verified: false,
+  a: 0,
+  b: 0,
+  token: ''
+};
+
+function initBotChallenge() {
+  botCheck.a = Math.floor(Math.random() * 8) + 2; // 2..9
+  botCheck.b = Math.floor(Math.random() * 8) + 1; // 1..8
+  botCheck.verified = false;
+  botCheck.token = '';
+}
+
+function toggleBotCheck() {
+  if (botCheck.verified) return;
+  if (!botCheck.open) {
+    initBotChallenge();
+    botCheck.open = true;
+    render();
+    setTimeout(() => {
+      const inp = document.getElementById('bot-ans');
+      if (inp) inp.focus();
+    }, 30);
+  }
+}
+
+function refreshBotChallenge() {
+  initBotChallenge();
+  botCheck.open = true;
+  render();
+}
+
+function verifyBotAnswer() {
+  const inp = document.getElementById('bot-ans');
+  if (!inp) return;
+  const val = parseInt(inp.value.trim(), 10);
+  if (val === botCheck.a + botCheck.b) {
+    botCheck.verified = true;
+    botCheck.open = false;
+    botCheck.token = hx(crypto.getRandomValues(new Uint8Array(8)));
+    lm = '';
+    render();
+  } else {
+    lm = 'Respuesta de verificación incorrecta. Intente nuevamente.';
+    initBotChallenge();
+    botCheck.open = true;
+    render();
+  }
+}
+
 async function login(e) {
   e.preventDefault();
   const f = new FormData(e.target);
+
+  // 1. Campo trampa (Honeypot) invisible para humanos; si un bot lo llena, se bloquea
+  if (f.get('website_hp')) {
+    lm = 'Acceso bloqueado por actividad automatizada detectada.';
+    return render();
+  }
+
+  // 2. Exigir verificación humana "No soy un robot"
+  if (!botCheck.verified || !botCheck.token) {
+    lm = 'Por favor marque y complete la verificación "No soy un robot" antes de ingresar.';
+    if (!botCheck.open) {
+      initBotChallenge();
+      botCheck.open = true;
+    }
+    return render();
+  }
+
   const uname = f.get('u').trim().toLowerCase();
   if (Date.now() < lock) { lm = 'Demasiados intentos. Espera 30 segundos.'; return render(); }
   await syncFromSupabase();
   const u = S.usr.find(x => x.u === uname);
   if (!u || !u.a || await hp(f.get('p'), u.s) !== u.h) {
     if (++bad >= 5) { lock = Date.now() + 3e4; bad = 0; }
+    botCheck = { open: false, verified: false, a: 0, b: 0, token: '' };
     lm = 'Usuario o contraseña incorrectos, o usuario inactivo.';
     return render();
   }
   bad = 0; lm = ''; U = u;
+  botCheck = { open: false, verified: false, a: 0, b: 0, token: '' };
   try { sessionStorage.setItem('gd_ses', u.u); } catch (e) {}
+  await logAudit('Autenticación', 'Inicio de sesión', `Ingreso exitoso con verificación humana (${ROL[u.rol].n})`);
   tab = hasTab('dash') ? 'dash' : TABS()[0];
   startInactivityWatchdog();
   render();
@@ -658,8 +899,10 @@ async function setup(e) {
   render();
 }
 
-function logout(reasonMsg = '') {
+async function logout(reasonMsg = '') {
+  if (U) await logAudit('Autenticación', 'Cierre de sesión', reasonMsg || 'Cierre manual de sesión');
   U = null;
+  botCheck = { open: false, verified: false, a: 0, b: 0, token: '' };
   if (inactivityInterval) clearInterval(inactivityInterval);
   try { sessionStorage.removeItem('gd_ses'); } catch (e) {}
   lm = reasonMsg;
@@ -669,8 +912,13 @@ function logout(reasonMsg = '') {
 const vLogin = () => S.usr.length ? `
   <div class="lg-wrap form-sheet">
     <div class="form-sheet-title">Control de Acceso · Ventanilla Única</div>
-    <div class="sec-bar">Autenticación de Usuario · Cabildo Indígena de Rioblanco Sotará</div>
+    <div class="sec-bar">Autenticación de Usuario · ${esc(S.cfg.ent || ENTIDAD_DEFAULT)}</div>
     <form class="sec-body" onsubmit="login(event)">
+      <div style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
+        <label>Sitio web</label>
+        <input type="text" name="website_hp" tabindex="-1" autocomplete="off">
+      </div>
+
       <div class="stack-fld" style="margin-bottom:10px">
         <label class="lbl">Usuario</label>
         <input type="text" name="u" required autocomplete="username" placeholder="Ingrese su usuario">
@@ -679,6 +927,32 @@ const vLogin = () => S.usr.length ? `
         <label class="lbl">Contraseña</label>
         <input type="password" name="p" required autocomplete="current-password" placeholder="••••••••">
       </div>
+
+      <!-- CAJA DE VERIFICACIÓN HUMANA -->
+      <div class="captcha-box">
+        <div class="captcha-top">
+          <div class="captcha-check-lbl" onclick="toggleBotCheck()">
+            <span class="captcha-chk ${botCheck.verified ? 'verified' : ''}">
+              ${botCheck.verified ? '✓' : ''}
+            </span>
+            <span>${botCheck.verified ? 'Identidad humana verificada' : 'No soy un robot'}</span>
+          </div>
+          <div class="captcha-brand">
+            <b>SGD Shield</b><br>Protección Anti-Bot
+          </div>
+        </div>
+
+        ${botCheck.open && !botCheck.verified ? `
+          <div class="captcha-challenge">
+            <span style="font-size:12px;color:#334155;font-weight:600">Resuelva:</span>
+            <span class="captcha-code-pill">${botCheck.a} + ${botCheck.b} = ?</span>
+            <input type="number" id="bot-ans" placeholder="Resultado" style="width:92px;padding:5px 8px" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyBotAnswer();}">
+            <button type="button" class="btn ok-btn" style="padding:5px 10px;font-size:12px" onclick="verifyBotAnswer()">Validar</button>
+            <button type="button" class="btn sec" style="padding:5px 8px;font-size:12px" title="Nuevo reto" onclick="refreshBotChallenge()">↻</button>
+          </div>
+        ` : ''}
+      </div>
+
       ${lm ? `<p class="${/guardado/.test(lm) ? 'ok' : 'bad'}" style="margin:6px 0">${esc(lm)}</p>` : ''}
       <p class="hint-txt">Nota de seguridad: La sesión se cerrará automáticamente tras 2 minutos de inactividad.</p>
       <div style="margin-top:12px"><button class="btn" style="width:100%;justify-content:center">Ingresar al Sistema</button></div>
@@ -744,7 +1018,7 @@ function refreshSubSelectByDep(depVal, selectId) {
 }
 
 function alerts() {
-  const r = [], i = [];
+  const r = [], i = [], p = [];
   S.rad.filter(x => !['Respondido', 'Archivado'].includes(x.estado)).forEach(x => {
     const d = diff(x.venc, td());
     if (d <= 3) r.push({ x, d });
@@ -755,7 +1029,11 @@ function alerts() {
     const f = addY(x.ff, s.g + s.ce), d = diff(f, td());
     if (d <= 365) i.push({ x, s, f, d });
   });
-  return { r, i };
+  S.pre.filter(x => x.estado === 'Prestado').forEach(x => {
+    const d = diff(x.fecha_devolucion_prevista, td());
+    if (d <= 2) p.push({ x, d });
+  });
+  return { r, i, p };
 }
 
 function render() {
@@ -769,7 +1047,7 @@ function draw() {
   if (U && !U.a) U = null;
   if (!U) { nav.innerHTML = ''; m.innerHTML = vLogin(); return; }
   if (!hasTab(tab)) tab = TABS()[0];
-  const A = alerts(), nAl = A.r.length + A.i.length;
+  const A = alerts(), nAl = A.r.length + A.i.length + A.p.length;
 
   let menuHtml = '';
   if (hasTab('dash')) menuHtml += `<button class="nav-item ${tab === 'dash' ? 'on' : ''}" onclick="goTab('dash')"><span>📈 Tablero de Control (CMI)</span></button>`;
@@ -777,7 +1055,7 @@ function draw() {
   if (hasTab('dist')) {
     menuHtml += `
       <button class="nav-grp-hdr" onclick="toggleGrp('dist')"><span>🔀 Distribución y Trámite</span><span>${openGroups.dist ? '▴' : '▾'}</span></button>
-      ${openGroups.dist ? `<div class="nav-sub"><button class="${tab === 'dist' ? 'on' : ''}" onclick="goTab('dist')"><span>Bandeja y Trazabilidad</span></button></div>` : ''}`;
+      ${openGroups.dist ? `<div class="nav-sub"><button class="${tab === 'dist' ? 'on' : ''}" onclick="goTab('dist')"><span>Bandeja y Respuesta PDF</span></button></div>` : ''}`;
   }
   const grpConsItems = [
     hasTab('cons') ? ['cons', 'Consulta de Radicados', 0] : null,
@@ -791,6 +1069,7 @@ function draw() {
   const grpTrdItems = [
     hasTab('ser') ? ['ser', can('ser.edit') ? 'Cuadro Clasificación / TRD' : 'Cuadro de Clasificación'] : null,
     hasTab('inv') ? ['inv', 'Inventario Documental (AGN)'] : null,
+    hasTab('pre') ? ['pre', 'Préstamo de Expedientes'] : null,
     hasTab('fui') ? ['fui', 'Generar Formato FUID (AGN)'] : null,
     hasTab('rca') ? ['rca', 'Rótulos de Carpeta (PDF)'] : null,
     hasTab('rcj') ? ['rcj', 'Rótulos de Caja (PDF)'] : null
@@ -802,10 +1081,14 @@ function draw() {
   }
   if (hasTab('inf')) {
     menuHtml += `
-      <button class="nav-grp-hdr" onclick="toggleGrp('inf')"><span>📊 Informes</span><span>${openGroups.inf ? '▴' : '▾'}</span></button>
-      ${openGroups.inf ? `<div class="nav-sub"><button class="${tab === 'inf' ? 'on' : ''}" onclick="goTab('inf')"><span>Indicadores y Exportación</span></button></div>` : ''}`;
+      <button class="nav-grp-hdr" onclick="toggleGrp('inf')"><span>📊 Informes y Auditoría</span><span>${openGroups.inf ? '▴' : '▾'}</span></button>
+      ${openGroups.inf ? `<div class="nav-sub">
+        <button class="${tab === 'inf' ? 'on' : ''}" onclick="goTab('inf')"><span>Indicadores y Exportación</span></button>
+        ${hasTab('aud') ? `<button class="${tab === 'aud' ? 'on' : ''}" onclick="goTab('aud')"><span>Bitácora de Auditoría</span></button>` : ''}
+      </div>` : ''}`;
   }
   const grpAdmItems = [
+    hasTab('cfg') ? ['cfg', 'Identidad / Marca Blanca'] : null,
     hasTab('usr') ? ['usr', 'Usuarios y Roles'] : null,
     hasTab('ofi') ? ['ofi', 'Oficinas y Dependencias'] : null
   ].filter(Boolean);
@@ -826,7 +1109,11 @@ function draw() {
     </div>`;
 
   nav.innerHTML = menuHtml;
-  const views = { dash: vDash, ven: vVen, dist: vDist, cons: vCons, ser: vSer, inv: vInv, fui: vFui, rca: vRca, rcj: vRcj, ale: () => vAle(A), inf: vInf, usr: vUsr, ofi: vOfi };
+  const views = {
+    dash: vDash, ven: vVen, dist: vDist, cons: vCons, ser: vSer, inv: vInv,
+    pre: vPre, fui: vFui, rca: vRca, rcj: vRcj, ale: () => vAle(A),
+    inf: vInf, aud: vAud, usr: vUsr, ofi: vOfi, cfg: vCfg
+  };
   m.innerHTML = views[tab]();
 }
 
@@ -866,6 +1153,7 @@ function vDash() {
   const invGestion = invAll.filter(x => (x.et || 'Central') === 'Gestión').length;
   const invCentral = invAll.filter(x => (x.et || 'Central') === 'Central').length;
   const totCajas = new Set(invAll.map(x => `${x.of}|${x.caja}`).filter(Boolean)).size;
+  const prestamosActivos = S.pre.filter(x => x.estado === 'Prestado').length;
 
   const retAlertas = [];
   invAll.forEach(x => {
@@ -919,20 +1207,20 @@ function vDash() {
 
   <div class="dash-filter-bar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="font-weight:700;font-size:12.5px;color:#1a3b6e">🔎 DEPENDENCIA ACTIVA:</span>
+      <span style="font-weight:700;font-size:12.5px;color:var(--nav-blue)">🔎 DEPENDENCIA ACTIVA:</span>
       ${can('rad.all') ? `
         <select style="width:auto;min-width:230px" onchange="dashDepFilter=this.value;render()">
-          <option value="">Todas las Dependencias / Consolidado Cabildo</option>
+          <option value="">Todas las Dependencias / Consolidado Entidad</option>
           ${DEP.map(d => `<option value="${esc(d)}" ${dashDepFilter === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
         </select>
       ` : `<span class="tag">${esc(U.dep)}</span>`}
-      ${can('rad.all') && dashDepFilter ? `<button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="dashDepFilter='';render()">Ver Todo el Resguardo</button>` : ''}
+      ${can('rad.all') && dashDepFilter ? `<button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="dashDepFilter='';render()">Ver Todo</button>` : ''}
     </div>
     <div class="mut">Fecha de corte: <b>${td()}</b> · Usuario activo: <b>${esc(U.nom)}</b> (${esc(ROL[U.rol].n)})</div>
   </div>
 
   <div class="dash-kpi-grid">
-    <div class="dash-kpi" style="--kpi-accent:#1f4e8c">
+    <div class="dash-kpi" style="--kpi-accent:var(--nav-blue)">
       <div class="dash-kpi-top"><span>Comunicaciones Totales</span><span>📨</span></div>
       <div class="dash-kpi-val">${totRad}</div>
       <div class="dash-kpi-sub"><span>Rec: <b>${cntRecibida}</b> · Env: <b>${cntEnviada}</b> · Int: <b>${cntInterna}</b></span></div>
@@ -955,7 +1243,7 @@ function vDash() {
     <div class="dash-kpi" style="--kpi-accent:#b4690e">
       <div class="dash-kpi-top"><span>Acervo Documental FUID</span><span>🗄️</span></div>
       <div class="dash-kpi-val">${totFolios.toLocaleString('es-CO')}</div>
-      <div class="dash-kpi-sub"><span>Folios en <b>${totAsientos}</b> unid. (<b>${totCajas}</b> cajas)</span></div>
+      <div class="dash-kpi-sub"><span>Folios en <b>${totAsientos}</b> unid. (<b>${totCajas}</b> cajas · <b>${prestamosActivos}</b> préstamos)</span></div>
     </div>
   </div>
 
@@ -1037,7 +1325,7 @@ function vDash() {
               <span style="max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(st.nombre)}">${esc(st.nombre)}</span>
               <span><b>${st.count}</b> (${pct}%)</span>
             </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:#1f4e8c"></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--nav-blue)"></div></div>
           </div>`;
         }).join('') : '<p class="mut">Sin comunicaciones clasificadas aún.</p>'}
       </div>
@@ -1067,10 +1355,10 @@ function vDash() {
       <div class="dash-panel-body">
         <div class="quick-actions">
           ${hasTab('ven') ? `<button class="qa-btn" onclick="goTab('ven')">📨 <span>Radicar Comunicación Oficial</span></button>` : ''}
+          ${hasTab('pre') ? `<button class="qa-btn" onclick="goTab('pre')">📂 <span>Préstamo Expedientes Físicos</span></button>` : ''}
           ${hasTab('fui') ? `<button class="qa-btn" onclick="goTab('fui')">📋 <span>Generar FUID Oficial AGN</span></button>` : ''}
           ${hasTab('rca') ? `<button class="qa-btn" onclick="goTab('rca')">🗂️ <span>Rótulos de Carpeta (2×4)</span></button>` : ''}
-          ${hasTab('rcj') ? `<button class="qa-btn" onclick="goTab('rcj')">📦 <span>Rótulos de Caja de Archivo</span></button>` : ''}
-          ${hasTab('ser') ? `<button class="qa-btn" onclick="goTab('ser')">📑 <span>${can('ser.edit') ? 'Consultar TRD / CCD' : 'Cuadro de Clasificación'}</span></button>` : ''}
+          ${hasTab('cfg') ? `<button class="qa-btn" onclick="goTab('cfg')">🎨 <span>Configurar Marca Blanca</span></button>` : ''}
         </div>
       </div>
     </div>
@@ -1082,6 +1370,7 @@ function exportDashboardPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
   const ent = ((S.cfg && S.cfg.entProductora) || (S.cfg && S.cfg.ent) || ENTIDAD_DEFAULT).toUpperCase();
+  const [rP, gP, bP] = hexToRgbTuple(S.cfg.colorPrimario);
   const effectiveDep = can('rad.all') ? dashDepFilter : U.dep;
   const radAll = effectiveDep ? S.rad.filter(x => x.dep === effectiveDep) : S.rad;
   const invAll = effectiveDep ? S.inv.filter(x => x.of === effectiveDep) : S.inv;
@@ -1093,7 +1382,7 @@ function exportDashboardPDF() {
   const pctCierre = totRad ? Math.round((radCerrados / totRad) * 100) : 0;
   const totFolios = invAll.reduce((a, x) => a + (x.fol || 0), 0);
 
-  doc.setFillColor(26, 59, 110); doc.rect(14, 14, 187.9, 22, 'F');
+  doc.setFillColor(rP, gP, bP); doc.rect(14, 14, 187.9, 22, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
   doc.text('INFORME EJECUTIVO · CUADRO DE MANDO INTEGRAL (CMI)', 107.95, 21.5, { align: 'center' });
   doc.setFontSize(8.8); doc.text(`${ent}`, 107.95, 27.5, { align: 'center' });
@@ -1116,7 +1405,7 @@ function exportDashboardPDF() {
   const depsReport = can('rad.all') ? DEP : [U.dep];
   doc.autoTable({
     startY: doc.lastAutoTable.finalY + 6, margin: { left: 14, right: 14 }, theme: 'grid',
-    headStyles: { fillColor: [26, 59, 110], textColor: [255, 255, 255], fontStyle: 'bold' },
+    headStyles: { fillColor: [rP, gP, bP], textColor: [255, 255, 255], fontStyle: 'bold' },
     styles: { fontSize: 8.5, cellPadding: 2.5 },
     head: [['DEPENDENCIA', 'TOTAL RADICADOS', 'CERRADOS', 'ACTIVOS', 'VENCIDOS']],
     body: depsReport.map(d => {
@@ -1127,7 +1416,8 @@ function exportDashboardPDF() {
       return [d, String(items.length), String(cerr), String(pend), String(venc)];
     })
   });
-  doc.save(`Cuadro_Mando_Rioblanco_Sotara_${td()}.pdf`);
+  logAudit('Informes', 'Exportación PDF CMI', `Informe ejecutivo generado (${effectiveDep || 'General'})`);
+  doc.save(`Cuadro_Mando_SGD_${td()}.pdf`);
 }
 
 /* 1. VENTANILLA ÚNICA */
@@ -1208,14 +1498,14 @@ function vVen() {
     <div class="sec-body">
       <div class="sub-group-lbl">Para comunicaciones externas:</div>
       <div class="f-row">
-        <div class="c-6 inline-fld"><label class="lbl">Nombre o Razón Social</label><input type="text" name="remNombre" ${isExt ? 'required' : ''} placeholder="Comunero, ciudadano, empresa o entidad externa"></div>
+        <div class="c-6 inline-fld"><label class="lbl">Nombre o Razón Social</label><input type="text" name="remNombre" ${isExt ? 'required' : ''} placeholder="Ciudadano, usuario, empresa o entidad externa"></div>
         <div class="c-6 inline-fld"><label class="lbl">Tipo y No. Identificación</label><input type="text" name="remId" placeholder="CC / NIT"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 inline-fld"><label class="lbl">Dirección / Vereda</label><input type="text" name="remDir" placeholder="Dirección o vereda del resguardo"></div>
-        <div class="c-2 inline-fld"><label class="lbl xs">Municipio</label><input type="text" name="remCiudad" value="Sotará"></div>
+        <div class="c-4 inline-fld"><label class="lbl">Dirección / Ubicación</label><input type="text" name="remDir" placeholder="Dirección o vereda"></div>
+        <div class="c-2 inline-fld"><label class="lbl xs">Municipio</label><input type="text" name="remCiudad" value="${esc(S.cfg.ciudad || 'Popayán')}"></div>
         <div class="c-3 inline-fld"><label class="lbl xs">Correo</label><input type="email" name="remEmail" placeholder="correo@dominio.com"></div>
-        <div class="c-3 inline-fld"><label class="lbl xs">Teléfono</label><input type="text" name="remTel" placeholder="Teléfono"></div>
+        <div class="c-3 inline-fld"><label class="lbl xs">Teléfono</label><input type="text" name="remTel" placeholder="Teléfono / WhatsApp"></div>
       </div>
 
       <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">Para comunicaciones internas:</div>
@@ -1230,10 +1520,10 @@ function vVen() {
       <div class="f-row">
         <div class="c-5 inline-fld"><label class="lbl">Dependencia Destino</label><select name="dep" required onchange="refreshSubSelectByDep(this.value,'ven-sub-sel')">${opts(DEP, defaultDep)}</select></div>
         <div class="c-4 inline-fld"><label class="lbl xs">Cargo</label><input type="text" name="destCargo" placeholder="Cargo destinatario"></div>
-        <div class="c-3 inline-fld"><label class="lbl xs">Municipio</label><input type="text" name="destCiudad" value="Sotará"></div>
+        <div class="c-3 inline-fld"><label class="lbl xs">Municipio</label><input type="text" name="destCiudad" value="${esc(S.cfg.ciudad || 'Popayán')}"></div>
       </div>
       <div class="f-row">
-        <div class="c-6 inline-fld"><label class="lbl">Nombre del Destinatario</label><input type="text" name="destNombre" placeholder="Nombre de la autoridad o destinatario"></div>
+        <div class="c-6 inline-fld"><label class="lbl">Nombre del Destinatario</label><input type="text" name="destNombre" placeholder="Nombre del funcionario o destinatario"></div>
         <div class="c-6 inline-fld"><label class="lbl">Dirección / Correo entrega</label><input type="text" name="destDir" placeholder="Oficina interna o dirección de envío"></div>
       </div>
     </div>
@@ -1342,6 +1632,8 @@ async function addRad(e) {
       estado: 'Radicado', nota: `Radicación ${tramite}/${tipo} (${f.get('medio')})${archivoNombre ? ' · Adjunto: ' + archivoNombre : ''}`, usuario: U.u
     }]);
 
+    await logAudit('Ventanilla Única', 'Radicación creada', `${id} · Asunto: ${f.get('asu')} · Destino: ${f.get('dep')}`);
+
     lastSticker = id;
     formArchivo = '';
     formFileObj = null;
@@ -1358,11 +1650,15 @@ function openStickerModal(id) {
   const r = S.rad.find(x => x.id === id);
   if (!r) return;
   const ent = (S.cfg && S.cfg.ent) || ENTIDAD_DEFAULT;
+  const waText = encodeURIComponent(`Cordial saludo ${r.remitente}.\n\nSu comunicación ha sido radicada exitosamente en *${ent}*:\n• *Radicado:* ${r.id}\n• *Fecha/Hora:* ${r.fecha} ${r.hora || ''}\n• *Dependencia:* ${r.dep}\n• *Asunto:* ${r.asunto}\n• *Fecha estimada de respuesta:* ${r.venc}`);
+  const mailSub = encodeURIComponent(`Comprobante de Radicación ${r.id} – ${ent}`);
+  const mailBody = encodeURIComponent(`Cordial saludo ${r.remitente},\n\nConfirmamos la recepción y radicación de su comunicación oficial:\n\nNúmero de Radicado: ${r.id}\nFecha y Hora: ${r.fecha} ${r.hora || ''}\nDependencia Destino: ${r.dep}\nAsunto: ${r.asunto}\nFolios: ${r.folios || 1} | Anexos: ${r.anexos || 0}\nFecha límite de trámite: ${r.venc}\n\nAtentamente,\nVentanilla Única · ${ent}`);
+
   document.getElementById('modal-root').innerHTML = `
   <div class="modal-bg" onclick="if(event.target===this)closeModal()">
     <div class="modal-card">
       <div class="sec-bar" style="display:flex;justify-content:space-between;align-items:center">
-        <span>RÓTULO / STICKER DE RADICACIÓN (ACUERDO 060)</span>
+        <span>RÓTULO / STICKER Y NOTIFICACIÓN (ACUERDO 060)</span>
         <button onclick="closeModal()" style="border:0;background:none;font-weight:700;cursor:pointer">✕</button>
       </div>
       <div class="sticker-box">
@@ -1376,8 +1672,10 @@ function openStickerModal(id) {
         <div><b>SERIE TRD:</b> ${esc(r.serie)}</div>
         <div style="margin-top:6px;text-align:center;letter-spacing:3px;font-weight:700;border-top:1px dashed #000;padding-top:4px">|||| ||| || |||| ||| ||||</div>
       </div>
-      <div class="form-actions">
-        <button class="btn" onclick="downloadStickerPDF('${esc(r.id)}')">📄 Descargar Sticker PDF</button>
+      <div class="form-actions" style="gap:6px">
+        <button class="btn" onclick="downloadStickerPDF('${esc(r.id)}')">📄 Sticker PDF</button>
+        <a class="btn ok-btn" href="https://wa.me/${String(r.telRem || '').replace(/\D/g, '')}?text=${waText}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn sec" href="mailto:${esc(r.emailRem || '')}?subject=${mailSub}&body=${mailBody}">✉️ Correo</a>
         <button class="btn sec" onclick="closeModal()">Cerrar</button>
       </div>
     </div>
@@ -1406,11 +1704,167 @@ function downloadStickerPDF(id) {
   doc.save(`Sticker_${r.id}.pdf`);
 }
 
+/* =========================================================
+   GENERADOR DE OFICIO DE RESPUESTA OFICIAL EN PDF + RADICADO DE SALIDA
+   ========================================================= */
+function openReplyModal(radId) {
+  const r = S.rad.find(x => x.id === radId);
+  if (!r) return;
+  const nextSal = nextRadPreview();
+  document.getElementById('modal-root').innerHTML = `
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <div class="sec-bar" style="display:flex;justify-content:space-between;align-items:center">
+        <span>✍️ GENERAR OFICIO DE RESPUESTA OFICIAL · ${esc(r.id)}</span>
+        <button onclick="closeModal()" style="border:0;background:none;font-weight:700;cursor:pointer">✕</button>
+      </div>
+      <form class="sec-body" style="overflow-y:auto" onsubmit="emitReplyPDF(event, '${esc(r.id)}')">
+        <p class="mut" style="margin-top:0">Genera el documento PDF membretado con el consecutivo de salida <b>${esc(nextSal)}</b>, lo almacena en la nube y marca el radicado original como <b>Respondido</b>.</p>
+        <div class="f-row">
+          <div class="c-6 stack-fld"><label class="lbl">Destinatario</label><input type="text" name="dest" value="${esc(r.remitente)}" required></div>
+          <div class="c-6 stack-fld"><label class="lbl">Ciudad / Ubicación</label><input type="text" name="ciu" value="${esc(r.ciudadRem || S.cfg.ciudad || 'Popayán')}"></div>
+        </div>
+        <div class="f-row">
+          <div class="c-12 stack-fld"><label class="lbl">Referencia / Asunto de Respuesta</label><input type="text" name="asu" value="Respuesta a solicitud radicado ${esc(r.id)} – ${esc(r.asunto)}" required></div>
+        </div>
+        <div class="f-row">
+          <div class="c-12 stack-fld">
+            <label class="lbl">Contenido del Oficio de Respuesta</label>
+            <textarea name="cuerpo" style="height:140px" required placeholder="Redacte aquí la respuesta oficial clara y detallada para el peticionario..."></textarea>
+          </div>
+        </div>
+        <div class="f-row">
+          <div class="c-6 stack-fld"><label class="lbl">Firma Responsable</label><input type="text" name="firmaNom" value="${esc(U.nom)}" required></div>
+          <div class="c-6 stack-fld"><label class="lbl">Cargo / Dependencia</label><input type="text" name="firmaCargo" value="${esc(r.dep || ROL[U.rol].n)}" required></div>
+        </div>
+        <div class="form-actions" style="margin:12px -16px -12px">
+          <button type="submit" id="btn-emit-reply" class="btn ok-btn">📄 Emitir Respuesta PDF y Cerrar Trámite</button>
+          <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+}
+
+async function emitReplyPDF(e, radId) {
+  e.preventDefault();
+  const r = S.rad.find(x => x.id === radId);
+  if (!r || !window.jspdf) return;
+  const btn = document.getElementById('btn-emit-reply');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando PDF y radicando salida...'; }
+
+  try {
+    const f = new FormData(e.target);
+    const { count } = await sb.from('radicados').select('*', { count: 'exact', head: true });
+    const y = new Date().getFullYear();
+    const outId = `RAD-${y}-${String((count || 0) + 1).padStart(6, '0')}`;
+    const ent = (S.cfg.ent || ENTIDAD_DEFAULT).toUpperCase();
+    const [rP, gP, bP] = hexToRgbTuple(S.cfg.colorPrimario);
+
+    const dest = f.get('dest').trim();
+    const ciu = f.get('ciu').trim();
+    const asu = f.get('asu').trim();
+    const cuerpo = f.get('cuerpo').trim();
+    const firmaNom = f.get('firmaNom').trim();
+    const firmaCargo = f.get('firmaCargo').trim();
+
+    // Construir PDF Membretado
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+    doc.setFillColor(rP, gP, bP);
+    doc.rect(0, 0, 215.9, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text(ent, 107.95, 11, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    const subLine = [S.cfg.subtitulo, S.cfg.nit ? 'NIT: ' + S.cfg.nit : '', S.cfg.ciudad].filter(Boolean).join(' · ');
+    doc.text(subLine || 'COMUNICACIÓN OFICIAL DE SALIDA', 107.95, 17, { align: 'center' });
+    doc.text('Ventanilla Única y Gestión Documental · Acuerdo AGN 060', 107.95, 22, { align: 'center' });
+
+    // Cuadro de radicado de salida
+    doc.setTextColor(20, 25, 35);
+    doc.setDrawColor(120);
+    doc.rect(132, 32, 66, 20);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text(`RADICADO SALIDA: ${outId}`, 135, 38);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text(`Fecha: ${td()}`, 135, 43);
+    doc.text(`Ref. Entrada: ${r.id}`, 135, 48);
+
+    doc.setFontSize(10);
+    doc.text(`${ciu}, ${td()}`, 20, 42);
+    doc.text('Señor(a):', 20, 60);
+    doc.setFont('helvetica', 'bold');
+    doc.text(dest, 20, 66);
+    doc.setFont('helvetica', 'normal');
+    doc.text(ciu, 20, 72);
+
+    doc.setFont('helvetica', 'bold');
+    const asuLines = doc.splitTextToSize(`ASUNTO: ${asu}`, 175);
+    doc.text(asuLines, 20, 84);
+
+    doc.setFont('helvetica', 'normal');
+    const bodyY = 84 + asuLines.length * 5 + 8;
+    const bodyLines = doc.splitTextToSize(cuerpo, 175);
+    doc.text(bodyLines, 20, bodyY);
+
+    const signY = Math.min(235, bodyY + bodyLines.length * 5 + 22);
+    doc.text('Atentamente,', 20, signY);
+    doc.line(20, signY + 16, 95, signY + 16);
+    doc.setFont('helvetica', 'bold');
+    doc.text(firmaNom, 20, signY + 21);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text(firmaCargo, 20, signY + 26);
+
+    doc.setFontSize(7.5);
+    doc.setTextColor(100);
+    const footTxt = [S.cfg.direccion, S.cfg.telefono ? 'Tel: ' + S.cfg.telefono : '', S.cfg.email].filter(Boolean).join(' | ');
+    if (footTxt) doc.text(footTxt, 107.95, 268, { align: 'center' });
+
+    const pdfBlob = doc.output('blob');
+    const pdfName = `Respuesta_${outId}_Ref_${r.id}.pdf`;
+    const up = await uploadFileToStorage(pdfBlob, 'respuestas', pdfName);
+
+    // 1. Insertar radicado de salida Enviada
+    await sb.from('radicados').insert([{
+      id: outId, tramite: 'Externa', tipo: 'Enviada', fecha: td(), hora: new Date().toTimeString().slice(0, 8),
+      remitente: `${r.dep} (${firmaNom})`, dep_origen: r.dep, func_origen: firmaNom,
+      dep_destino: r.dep, dest_nombre: dest, dest_ciudad: ciu,
+      asunto: asu, anexos: 0, folios: 1, medio: 'Correo Electrónico', serie_codigo: r.serie,
+      expediente: r.expediente || '', archivo_nombre: up.name, archivo_url: up.url,
+      vencimiento: td(), estado: 'Archivado'
+    }]);
+
+    // 2. Actualizar radicado original a Respondido
+    await sb.from('radicados').update({ estado: 'Respondido' }).eq('id', r.id);
+    await sb.from('radicados_movimientos').insert([{
+      radicado_id: r.id, fecha: td(), dependencia_destino: r.dep,
+      estado: 'Respondido', nota: `Respuesta oficial emitida mediante ${outId} (PDF generado en sistema)`, usuario: U.u
+    }]);
+
+    await logAudit('Distribución y Trámite', 'Respuesta oficial emitida', `Radicado ${r.id} respondido con oficio ${outId}`);
+
+    doc.save(pdfName);
+    closeModal();
+    await syncFromSupabase();
+    render();
+  } catch (err) {
+    alert('Error generando respuesta oficial: ' + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = '📄 Emitir Respuesta PDF y Cerrar Trámite'; }
+  }
+}
+
 /* 2. DISTRIBUCIÓN Y CONSULTA */
 function vDist() {
   const activos = S.rad.filter(x => !['Respondido', 'Archivado'].includes(x.estado));
   return `<h2 class="sec-h">Distribución y Trámite de Comunicaciones Activas (${activos.length}) ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
-    <p class="mut">Visualice los documentos PDF adjuntos desde Ventanilla Única, reasigne entre dependencias y registre el avance de respuesta.</p>
+    <p class="mut">Visualice los documentos PDF adjuntos desde Ventanilla Única, emita oficios de respuesta en PDF con consecutivo automático o reasigne entre dependencias.</p>
     ${renderRadTable(activos.slice().reverse())}`;
 }
 
@@ -1436,7 +1890,7 @@ function renderRadTable(lista) {
       const docCell = x.archivoUrl
         ? `<button class="btn ok-btn" style="padding:4px 9px;font-size:11.5px;white-space:nowrap" onclick="openDocViewerModal('${esc(x.id)}','${esc(x.archivoUrl)}','${esc(x.archivoNombre || 'Documento.pdf')}')">📎 Ver PDF / Anexo</button><div class="mut" style="font-size:11px;margin-top:3px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.archivoNombre)}">${esc(x.archivoNombre || 'Adjunto')}</div>`
         : (x.archivoNombre
-            ? `<span class="warn" style="font-size:11.5px" title="Archivo registrado antes de activar almacenamiento en nube">⚠️ ${esc(x.archivoNombre)} (Sin URL)</span>`
+            ? `<span class="warn" style="font-size:11.5px">⚠️ ${esc(x.archivoNombre)} (Sin URL)</span>`
             : `<span class="mut">Sin adjunto</span>`);
       return `<tr>
         <td>
@@ -1444,6 +1898,7 @@ function renderRadTable(lista) {
           <span class="mut">${esc(x.tramite || 'Externa')} · ${esc(x.tipo)}</span><br>
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
             <button class="btn sec" style="padding:2px 6px;font-size:11px" onclick="openStickerModal('${esc(x.id)}')">Sticker</button>
+            ${open && can('rad.mov') ? `<button class="btn ok-btn" style="padding:2px 6px;font-size:11px" onclick="openReplyModal('${esc(x.id)}')">✍️ Responder PDF</button>` : ''}
             ${can('rad.del') ? `<button class="btn del-btn" style="padding:2px 6px;font-size:11px" onclick="delRad('${esc(x.id)}')">🗑️ Eliminar</button>` : ''}
           </div>
         </td>
@@ -1455,7 +1910,7 @@ function renderRadTable(lista) {
         <td><span class="tag">${esc(x.estado)}</span></td>
         <td style="min-width:210px">
           <details>
-            <summary style="cursor:pointer;font-weight:600;color:#1a3b6e">Historial (${x.mov.length})</summary>
+            <summary style="cursor:pointer;font-weight:600;color:var(--nav-blue)">Historial (${x.mov.length})</summary>
             <ul class="tl">${x.mov.map(v => `<li><b>${v.f}</b> · ${esc(v.e)} → ${esc(v.a)}<br><span class="mut">${esc(v.n)}${v.p ? ' · ' + esc(v.p) : ''}</span></li>`).join('')}</ul>
             ${can('rad.mov') ? `
               <form onsubmit="mov(event,'${esc(x.id)}')" style="margin-top:8px;border-top:1px solid #d5dde5;padding-top:6px">
@@ -1485,6 +1940,7 @@ async function mov(e, id) {
   await sb.from('radicados_movimientos').insert([{
     radicado_id: id, fecha: td(), dependencia_destino: nuevaDep, estado: nuevoEst, nota, usuario: U.u
   }]);
+  await logAudit('Distribución y Trámite', 'Actualización de estado', `${id} → ${nuevoEst} (${nuevaDep}) · ${nota}`);
 
   await syncFromSupabase();
   render();
@@ -1495,8 +1951,114 @@ async function delRad(id) {
   if (!confirm(`¿Está seguro de eliminar definitivamente el radicado ${id} y todo su historial?\n\nEsta acción es exclusiva de Administrador y no se puede deshacer.`)) return;
   const { error } = await sb.from('radicados').delete().eq('id', id);
   if (error) { alert('Error eliminando radicado en SQL: ' + error.message); return; }
+  await logAudit('Ventanilla Única', 'Eliminación de radicado', `Radicado eliminado: ${id}`);
   await syncFromSupabase();
   render();
+}
+
+/* =========================================================
+   CONTROL DE PRÉSTAMO DE EXPEDIENTES FÍSICOS (ARCHIVO CENTRAL)
+   ========================================================= */
+function vPre() {
+  const canManage = can('inv.all') || can('inv.edit');
+  const invList = RI();
+  const prestados = S.pre.filter(x => x.estado === 'Prestado');
+  const devueltos = S.pre.filter(x => x.estado === 'Devuelto');
+
+  return `
+  ${canManage ? `
+  <div class="form-sheet">
+    <div class="form-sheet-title">CONTROL DE PRÉSTAMO Y CONSULTA DE EXPEDIENTES FÍSICOS</div>
+    <div class="sec-bar">REGISTRAR SALIDA DE CARPETA / CAJA DEL ARCHIVO</div>
+    <form class="sec-body" onsubmit="addPrestamo(event)">
+      <div class="f-row">
+        <div class="c-6 stack-fld">
+          <label class="lbl">Unidad Documental / Carpeta del Inventario FUID</label>
+          <select name="orden" required>
+            <option value="">-- Seleccione expediente o carpeta física --</option>
+            ${invList.map(x => `<option value="${x.o}">Orden #${x.o} · [${esc(x.s)}] ${esc(x.u)} (Caja ${esc(x.caja || 'S/N')}, Carp. ${esc(x.carp || 'S/N')} · ${esc(x.of)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="c-3 stack-fld"><label class="lbl">Funcionario Solicitante</label><input type="text" name="sol" required placeholder="Nombre completo"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Dependencia Solicitante</label><select name="dep">${opts(DEP, U.dep || DEP[0])}</select></div>
+      </div>
+      <div class="f-row">
+        <div class="c-3 stack-fld"><label class="lbl">Fecha de Préstamo</label><input type="date" name="fp" value="${td()}" required></div>
+        <div class="c-3 stack-fld"><label class="lbl">Fecha Límite Devolución</label><input type="date" name="fd" value="${addD(td(), 5)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">Motivo / Observación de Entrega</label><input type="text" name="obs" placeholder="Ej. Consulta auditoría interna, estado físico completo (85 folios)"></div>
+      </div>
+      ${lm ? `<p class="${/registrad|devuelt/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}
+      <div style="margin-top:8px"><button class="btn">Registrar Préstamo de Expediente</button></div>
+    </form>
+  </div>` : ''}
+
+  <h2 class="sec-h">Expedientes en Préstamo Activo (${prestados.length})</h2>
+  <div class="card tw"><table class="tbl">
+    <tr><th>ID</th><th>Unidad Documental / Ubicación</th><th>Solicitante</th><th>Dependencia</th><th>Fecha Préstamo</th><th>Devolución Prevista</th><th>Estado / Término</th><th>Acción</th></tr>
+    ${prestados.length ? prestados.map(p => {
+      const d = diff(p.fecha_devolucion_prevista, td());
+      const cls = d < 0 ? 'bad' : d <= 2 ? 'warn' : 'ok';
+      return `<tr>
+        <td><b>PR-${p.id}</b></td>
+        <td><b>${esc(p.unidad_documental)}</b><br><span class="mut">Orden FUID #${p.inventario_orden || '—'} · ${esc(p.ubicacion_ref || '')}</span></td>
+        <td>${esc(p.solicitante)}</td>
+        <td>${esc(p.dependencia_solicitante)}</td>
+        <td>${esc(p.fecha_prestamo)}</td>
+        <td>${esc(p.fecha_devolucion_prevista)}</td>
+        <td class="${cls}">${d < 0 ? 'Mora (' + (-d) + ' días)' : d === 0 ? 'Vence HOY' : d + ' días restantes'}</td>
+        <td>${can('inv.all') || can('inv.edit') ? `<button class="btn ok-btn" style="padding:4px 9px;font-size:11.5px" onclick="devolverPrestamo(${p.id})">✅ Registrar Devolución</button>` : '—'}</td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="8" style="text-align:center;padding:12px" class="mut">No hay expedientes físicos prestados actualmente.</td></tr>`}
+  </table></div>
+
+  <h2 class="sec-h">Historial de Préstamos Devueltos (${devueltos.length})</h2>
+  <div class="card tw"><table class="tbl">
+    <tr><th>ID</th><th>Unidad Documental</th><th>Solicitante</th><th>Préstamo</th><th>Devolución Real</th><th>Observaciones</th></tr>
+    ${devueltos.length ? devueltos.slice(0, 15).map(p => `<tr>
+      <td>PR-${p.id}</td>
+      <td>${esc(p.unidad_documental)}</td>
+      <td>${esc(p.solicitante)} (${esc(p.dependencia_solicitante)})</td>
+      <td>${esc(p.fecha_prestamo)}</td>
+      <td class="ok">${esc(p.fecha_devolucion_real || '—')}</td>
+      <td class="mut">${esc(p.observaciones || '')}</td>
+    </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:12px" class="mut">Sin devoluciones registradas aún.</td></tr>`}
+  </table></div>`;
+}
+
+async function addPrestamo(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const ord = +f.get('orden');
+  const item = S.inv.find(x => x.o === ord);
+  if (!item) return;
+  const ubRef = `Caja ${item.caja || 'S/N'} · Carp. ${item.carp || 'S/N'} (${item.of})`;
+  const { error } = await sb.from('prestamos_archivo').insert([{
+    inventario_orden: ord,
+    unidad_documental: `[${item.s}] ${item.u}`,
+    ubicacion_ref: ubRef,
+    solicitante: f.get('sol').trim(),
+    dependencia_solicitante: f.get('dep'),
+    fecha_prestamo: f.get('fp'),
+    fecha_devolucion_prevista: f.get('fd'),
+    estado: 'Prestado',
+    observaciones: f.get('obs').trim()
+  }]);
+  if (error) { lm = 'Error SQL: ' + error.message; return render(); }
+  await logAudit('Préstamos Archivo', 'Préstamo registrado', `Orden #${ord} (${item.u}) prestado a ${f.get('sol')}`);
+  lm = 'Préstamo de expediente físico registrado correctamente.';
+  await syncFromSupabase(); render();
+}
+
+async function devolverPrestamo(id) {
+  if (!confirm('¿Confirmar la recepción física y devolución íntegra del expediente al archivo?')) return;
+  const { error } = await sb.from('prestamos_archivo').update({
+    estado: 'Devuelto',
+    fecha_devolucion_real: td()
+  }).eq('id', id);
+  if (error) { alert('Error SQL: ' + error.message); return; }
+  await logAudit('Préstamos Archivo', 'Devolución registrada', `Préstamo PR-${id} devuelto al archivo`);
+  lm = `Préstamo PR-${id} marcado como devuelto.`;
+  await syncFromSupabase(); render();
 }
 
 /* 3. RÓTULOS DE CARPETA Y CAJA */
@@ -1560,13 +2122,13 @@ function vRca() {
     <div class="sec-bar">ENCABEZADO INSTITUCIONAL Y JERARQUÍA DEL RÓTULO DE CARPETA</div>
     <div class="sec-body">
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Entidad / Encabezado Línea 1</label><input type="text" value="${esc(rotCfg.entidad)}" placeholder="Ingrese nombre de la entidad o resguardo" oninput="rotCfg.entidad=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">Dependencia / Autoridad Línea 2</label><input type="text" value="${esc(rotCfg.centro)}" placeholder="Ingrese cabildo o dependencia" oninput="rotCfg.centro=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">Programa / Unidad Línea 3</label><input type="text" value="${esc(rotCfg.programa)}" placeholder="Ingrese programa o área" oninput="rotCfg.programa=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Entidad / Encabezado Línea 1</label><input type="text" value="${esc(rotCfg.entidad || S.cfg.ent)}" placeholder="Nombre de la entidad" oninput="rotCfg.entidad=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Dependencia / Autoridad Línea 2</label><input type="text" value="${esc(rotCfg.centro || S.cfg.subtitulo)}" placeholder="Subtítulo o dependencia" oninput="rotCfg.centro=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Programa / Unidad Línea 3</label><input type="text" value="${esc(rotCfg.programa)}" placeholder="Programa o área" oninput="rotCfg.programa=this.value" onblur="render()"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">FONDO</label><input type="text" value="${esc(rotCfg.fondo)}" placeholder="Ingrese nombre del fondo documental" oninput="rotCfg.fondo=this.value" onblur="render()"></div>
-        <div class="c-4 stack-fld"><label class="lbl">SECCIÓN</label><input type="text" value="${esc(rotCfg.seccion)}" placeholder="Ingrese sección documental" oninput="rotCfg.seccion=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">FONDO</label><input type="text" value="${esc(rotCfg.fondo || S.cfg.ent)}" placeholder="Fondo documental" oninput="rotCfg.fondo=this.value" onblur="render()"></div>
+        <div class="c-4 stack-fld"><label class="lbl">SECCIÓN</label><input type="text" value="${esc(rotCfg.seccion)}" placeholder="Sección documental" oninput="rotCfg.seccion=this.value" onblur="render()"></div>
         <div class="c-4 stack-fld"><label class="lbl">SUBSECCIÓN (Vacío = Oficina del inventario)</label><input type="text" value="${esc(rotCfg.subseccion)}" placeholder="Dejar vacío para usar la oficina del inventario" oninput="rotCfg.subseccion=this.value" onblur="render()"></div>
       </div>
     </div>
@@ -1596,8 +2158,8 @@ function getCarpetaData(x) {
   const nc = S.inv.filter(y => y.of === of && y.caja === x.caja).length;
   const tj = new Set(S.inv.filter(y => y.of === of).map(y => y.caja)).size;
   return {
-    entidad: (rotCfg.entidad || '').toUpperCase(),
-    centro: rotCfg.centro || '',
+    entidad: (rotCfg.entidad || S.cfg.ent || '').toUpperCase(),
+    centro: rotCfg.centro || S.cfg.subtitulo || '',
     programa: rotCfg.programa || '',
     fondo: (rotCfg.fondo || entDefault).toUpperCase(),
     seccion: (rotCfg.seccion || '').toUpperCase(),
@@ -1632,8 +2194,9 @@ function resguardoLogoMiniSVG() {
 
 function rotCarpetaHTML(x) {
   const d = getCarpetaData(x);
-  return `<div class="rot-carp-card"><div class="rot-carp-top-green"></div><table>
-    <tr><td class="rot-logo-cell"><img src="logo.png" alt="Logo" style="width:44px;height:44px;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'"><span style="display:none">${resguardoLogoMiniSVG()}</span></td><td class="rot-hdr-cell"><div>${esc(d.entidad)}</div><div>${esc(d.centro)}</div><div>${esc(d.programa)}</div></td></tr>
+  const logoSrc = S.cfg.logoUrl || 'logo.png';
+  return `<div class="rot-carp-card"><div class="rot-carp-top-green" style="background:${esc(S.cfg.colorPrimario || '#179b4d')}"></div><table>
+    <tr><td class="rot-logo-cell"><img src="${esc(logoSrc)}" alt="Logo" style="width:44px;height:44px;object-fit:contain" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'"><span style="display:none">${resguardoLogoMiniSVG()}</span></td><td class="rot-hdr-cell"><div>${esc(d.entidad)}</div><div>${esc(d.centro)}</div><div>${esc(d.programa)}</div></td></tr>
     <tr><th>FONDO:</th><td>${esc(d.fondo)}</td></tr><tr><th>SECCION:</th><td>${esc(d.seccion)}</td></tr>
     <tr><th>SUBSECCION:</th><td>${esc(d.subseccion)}</td></tr><tr><th>SERIE</th><td>${esc(d.serie)}</td></tr>
     <tr><th>SUBSERIE:</th><td>${esc(d.subserie)}</td></tr><tr><th>N° FOLIOS</th><td>${esc(d.folios)}</td></tr>
@@ -1647,6 +2210,7 @@ function exportCarpetasPDF() {
   if (!L.length || !window.jspdf) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const [rP, gP, bP] = hexToRgbTuple(S.cfg.colorPrimario);
   const pageW = 215.9, pageH = 279.4, marginX = 9, marginY = 9, gapX = 6, gapY = 5.5, cols = 2, rows = 4;
   const cardW = (pageW - marginX * 2 - gapX * (cols - 1)) / cols;
   const cardH = (pageH - marginY * 2 - gapY * (rows - 1)) / rows;
@@ -1660,12 +2224,12 @@ function exportCarpetasPDF() {
     const fieldRows = [['FONDO:', d.fondo], ['SECCION:', d.seccion], ['SUBSECCION:', d.subseccion], ['SERIE', d.serie], ['SUBSERIE:', d.subserie], ['N° FOLIOS', d.folios], ['N° CARPETAS', d.carpeta], ['N° CAJA', d.caja]];
     const rowH = bodyH / fieldRows.length;
 
-    doc.setFillColor(0, 154, 134); doc.setDrawColor(15, 15, 15); doc.setLineWidth(0.35);
+    doc.setFillColor(rP, gP, bP); doc.setDrawColor(15, 15, 15); doc.setLineWidth(0.35);
     doc.rect(x0, y0, cardW, greenH, 'FD');
     const yHdr = y0 + greenH;
     doc.setFillColor(255, 255, 255); doc.rect(x0, yHdr, lblW, headerH, 'FD'); doc.rect(x0 + lblW, yHdr, valW, headerH, 'FD');
     const cx = x0 + lblW / 2, cy = yHdr + headerH / 2;
-    doc.setDrawColor(0, 154, 134); doc.setLineWidth(1.2); doc.circle(cx, cy, 6.2, 'S');
+    doc.setDrawColor(rP, gP, bP); doc.setLineWidth(1.2); doc.circle(cx, cy, 6.2, 'S');
     doc.setDrawColor(230, 36, 41); doc.setLineWidth(1.1); doc.circle(cx, cy, 4.3, 'S');
     doc.setDrawColor(30, 36, 43); doc.setLineWidth(0.4); doc.circle(cx, cy, 2.7, 'S');
 
@@ -1686,6 +2250,7 @@ function exportCarpetasPDF() {
     });
     doc.setLineWidth(0.45); doc.rect(x0, y0, cardW, cardH);
   });
+  logAudit('Archivística', 'Exportación Rótulos Carpeta', `${L.length} rótulos generados en PDF`);
   doc.save(`Rotulos_Carpetas_Carta_2x4_${td()}.pdf`);
 }
 
@@ -1723,7 +2288,7 @@ function getCajaData(g) {
 function rotCajaHTML(g) {
   const d = getCajaData(g);
   return `<table class="rot-caja-tbl">
-    <tr><td colspan="2" style="text-align:center;background:#1a3b6e;color:#fff;font-size:14px"><b>RÓTULO DE CAJA DE ARCHIVO</b><br><span style="font-size:12px">${esc(d.ent)}</span></td></tr>
+    <tr><td colspan="2" style="text-align:center;background:var(--nav-blue);color:#fff;font-size:14px"><b>RÓTULO DE CAJA DE ARCHIVO</b><br><span style="font-size:12px">${esc(d.ent)}</span></td></tr>
     <tr><th>FONDO</th><td>${esc(d.fondo)}</td></tr><tr><th>SECCIÓN / OFICINA</th><td>${esc(d.seccion)}</td></tr>
     <tr><th>SERIE DOCUMENTAL</th><td>${esc(d.series)}</td></tr><tr><th>SUBSERIE DOCUMENTAL</th><td>${esc(d.subseries)}</td></tr>
     <tr><th>N.º DE CAJA</th><td><b>${esc(d.caja)}</b></td></tr><tr><th>N.º DE CARPETAS</th><td>${esc(d.numCarpetas)}</td></tr>
@@ -1746,10 +2311,11 @@ function exportCajasPDF() {
   if (!K.length || !window.jspdf) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const [rP, gP, bP] = hexToRgbTuple(S.cfg.colorPrimario);
   K.forEach((g, idx) => {
     if (idx > 0) doc.addPage('letter', 'portrait');
     const d = getCajaData(g);
-    doc.setFillColor(26, 59, 110); doc.rect(18, 16, 179.9, 18, 'F');
+    doc.setFillColor(rP, gP, bP); doc.rect(18, 16, 179.9, 18, 'F');
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
     doc.text('RÓTULO DE CAJA DE ARCHIVO', 107.95, 23.5, { align: 'center' });
     doc.setFontSize(9.5); doc.text(d.ent.toUpperCase(), 107.95, 30, { align: 'center' });
@@ -1757,6 +2323,7 @@ function exportCajasPDF() {
     doc.autoTable({ startY: doc.lastAutoTable.finalY + 3, margin: { left: 18, right: 18 }, theme: 'grid', headStyles: { fillColor: [213, 220, 228], textColor: [20, 30, 45], fontStyle: 'bold' }, styles: { fontSize: 8.8, cellPadding: 2.3 }, head: [['CARP.', 'CÓDIGO TRD', 'UNIDAD DOCUMENTAL / ASUNTO', 'FOLIOS']], body: d.carpetas.map(c => [c.carp, c.cod, c.asunto, String(c.fol)]) });
     doc.autoTable({ startY: doc.lastAutoTable.finalY + 3, margin: { left: 18, right: 18 }, theme: 'grid', styles: { fontSize: 9.5, cellPadding: 2.6 }, columnStyles: { 0: { fontStyle: 'bold', fillColor: [230, 236, 242], cellWidth: 55 } }, body: [['FECHA INICIAL', d.fi], ['FECHA FINAL', d.ff], [{ content: 'UBICACIÓN TOPOGRÁFICA EN ARCHIVO', colSpan: 2, styles: { halign: 'center', fillColor: [213, 220, 228], fontStyle: 'bold' } }], ['DEPÓSITO', d.deposito], ['MÓDULO', d.modulo], ['ESTANTE', d.estante], ['ENTREPAÑO', d.entrepano]] });
   });
+  logAudit('Archivística', 'Exportación Rótulos Caja', `${K.length} rótulos de caja generados en PDF`);
   doc.save(`Rotulos_Cajas_Carta_${td()}.pdf`);
 }
 
@@ -1776,7 +2343,6 @@ function vSer() {
     ? (trdDepFilter ? S.ser.filter(s => s.of === trdDepFilter) : S.ser)
     : RSER();
 
-  /* VISTA EXCLUSIVA DE CUADRO DE CLASIFICACIÓN DOCUMENTAL (CCD) SOLO LECTURA PARA RESPONSABLE DE OFICINA */
   if (!canEditSer && !allSer) {
     const depInfo = S.ofc[U.dep] || {};
     const depLabel = (depInfo.cod ? depInfo.cod + ' – ' : '') + U.dep;
@@ -1818,7 +2384,6 @@ function vSer() {
     </table></div>`;
   }
 
-  /* VISTA COMPLETA PARA ADMINISTRADOR, ARCHIVO CENTRAL Y RADICADOR */
   return `${canEditSer ? `
   <h2 class="sec-h">Alimentar el Cuadro de Clasificación Documental (CCD / TRD)</h2>
   <div class="grid-auto" style="align-items:start">
@@ -1855,7 +2420,7 @@ function vSer() {
   ${allSer ? `
   <div class="card"><b>Importar TRD desde Excel o CSV</b>
     <p class="mut">Pegue las filas separadas por punto y coma o tabulación (oficina, código serie, nombre serie, código subserie, nombre subserie, tipologías separadas por |, soporte, años gestión, años central, CT, E, M, S, observaciones).</p>
-    <textarea id="imp" style="height:75px" placeholder="Secretaría General Cabildo;01.4-05;ACTAS;01.4-05-01;Actas de Asamblea Comunitaria;Convocatoria|Listado de asistencia|Acta de Asamblea;P/E;2;8;X;;X;;Archivo histórico del Resguardo"></textarea>
+    <textarea id="imp" style="height:75px" placeholder="Secretaría General;01.4-05;ACTAS;01.4-05-01;Actas de Comité;Convocatoria|Listado de asistencia|Acta;P/E;2;8;X;;X;;Archivo institucional"></textarea>
     <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" onclick="impTRD()">Importar a SQL</button>
       <button class="btn sec" onclick="cargaCI()">Cargar TRD Control Interno (prueba)</button>
@@ -1867,7 +2432,7 @@ function vSer() {
   <h2 class="sec-h">Cuadro de Clasificación y Tabla de Retención Documental</h2>
   <div class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="font-weight:700;font-size:12.5px;color:#1a3b6e">🏢 DEPENDENCIA PRODUCTORA:</span>
+      <span style="font-weight:700;font-size:12.5px;color:var(--nav-blue)">🏢 DEPENDENCIA PRODUCTORA:</span>
       <select style="width:auto;min-width:250px" onchange="trdDepFilter=this.value;render()">
         <option value="">Todas las Dependencias (${S.ser.length} series)</option>
         ${DEP.map(d => `<option value="${esc(d)}" ${trdDepFilter === d ? 'selected' : ''}>${esc(d)} (${S.ser.filter(s => s.of === d).length})</option>`).join('')}
@@ -1891,6 +2456,7 @@ async function addS1(e) {
   const ofi = can('ser.all') ? f.get('o') : U.dep;
   const { error } = await sb.from('trd_series').insert([{ codigo: c, nombre: f.get('n').trim().toUpperCase(), oficina: ofi }]);
   lm = error ? 'Error: ' + error.message : 'Serie agregada en SQL: ' + c;
+  await logAudit('TRD / Clasificación', 'Serie creada', `${c} – ${f.get('n')}`);
   await syncFromSupabase(); render();
 }
 async function addS2(e) {
@@ -1916,6 +2482,7 @@ async function addS2(e) {
     ({ error } = await sb.from('trd_subseries').insert([payload]));
     lm = error ? 'Error: ' + error.message : 'Subserie agregada en SQL: ' + c;
   }
+  await logAudit('TRD / Clasificación', 'Subserie guardada', `${c} – ${f.get('n')}`);
   await syncFromSupabase(); render();
 }
 async function addS3(e) {
@@ -1944,6 +2511,7 @@ async function delSub(c) {
   await sb.from('trd_tipos_doc').delete().eq('subserie_codigo', c);
   const { error } = await sb.from('trd_subseries').delete().eq('codigo', c);
   lm = error ? 'Error SQL: ' + error.message : 'Subserie eliminada: ' + c;
+  await logAudit('TRD / Clasificación', 'Subserie eliminada', `Código: ${c}`);
   await syncFromSupabase();
   render();
 }
@@ -1967,6 +2535,7 @@ async function delSer(c) {
   }
   const { error } = await sb.from('trd_series').delete().eq('codigo', c);
   lm = error ? 'Error SQL: ' + error.message : 'Serie eliminada: ' + c;
+  await logAudit('TRD / Clasificación', 'Serie eliminada', `Código: ${c}`);
   await syncFromSupabase();
   render();
 }
@@ -2018,6 +2587,7 @@ async function impTRD(RR) {
     }
   }
   lm = `Importación SQL completada: ${ns} series, ${nb} subseries y ${nt} tipos documentales.`;
+  await logAudit('TRD / Clasificación', 'Importación masiva TRD', lm);
   await syncFromSupabase(); render();
 }
 
@@ -2241,6 +2811,8 @@ async function addInv(e) {
     }]);
     if (error) throw new Error(error.message);
 
+    await logAudit('Inventario FUID', 'Unidad documental registrada', `[${f.get('s')}] ${f.get('u')}`);
+
     invPdfFileObj = null;
     invScanFiles = [];
     await syncFromSupabase(); render();
@@ -2255,6 +2827,7 @@ async function delInv(orden) {
   if (!confirm(`¿Está seguro de eliminar el asiento N.º ${orden} del Inventario Documental?\n\nEsta acción es exclusiva de Administrador y no se puede deshacer.`)) return;
   const { error } = await sb.from('inventario_fuid').delete().eq('numero_orden', orden);
   if (error) { alert('Error eliminando registro de inventario en SQL: ' + error.message); return; }
+  await logAudit('Inventario FUID', 'Asiento eliminado', `Orden FUID #${orden}`);
   await syncFromSupabase();
   render();
 }
@@ -2302,10 +2875,11 @@ async function genF(e) {
     recNombre: f.get('recNombre').trim(), recCargo: f.get('recCargo').trim(), recLugar: f.get('recLugar').trim(), recFecha: f.get('recFecha')
   });
 
-  await sb.from('configuracion').upsert([{
-    id: 1, entidad: fuidMeta.entProductora, entidad_remitente: fuidMeta.entRemitente,
-    entidad_productora: fuidMeta.entProductora, unidad_administrativa: fuidMeta.unidadAdmin
-  }]);
+  await sb.from('configuracion').update({
+    entidad_remitente: fuidMeta.entRemitente,
+    entidad_productora: fuidMeta.entProductora,
+    unidad_administrativa: fuidMeta.unidadAdmin
+  }).eq('id', 1);
   await syncFromSupabase();
   tc = false; fq = { ...fuidMeta }; render();
 }
@@ -2317,12 +2891,19 @@ async function trF() {
   await sb.from('inventario_fuid').update({ etapa: 'Central', fecha_transferencia: td() }).in('numero_orden', ids);
   fq.keep = ids; tc = false;
   lm = `Se marcaron ${r.length} unidades como transferidas al Archivo Central en SQL (N° T: ${fq.regNT}).`;
+  await logAudit('Inventario FUID', 'Transferencia primaria ejecutada', lm);
   await syncFromSupabase(); render();
 }
 
 function vFui() {
   const all = can('inv.all');
-  const q = fq || { ...fuidMeta, entRemitente: S.cfg.entRemitente, entProductora: S.cfg.entProductora, unidadAdmin: S.cfg.unidadAdmin, oficinaProd: all ? fuidMeta.oficinaProd : U.dep };
+  const q = fq || {
+    ...fuidMeta,
+    entRemitente: S.cfg.entRemitente || S.cfg.ent,
+    entProductora: S.cfg.entProductora || S.cfg.ent,
+    unidadAdmin: S.cfg.unidadAdmin,
+    oficinaProd: all ? fuidMeta.oficinaProd : U.dep
+  };
 
   return `
   <div class="form-sheet">
@@ -2330,11 +2911,11 @@ function vFui() {
     <div class="sec-bar">1. ENCABEZADO INSTITUCIONAL Y OBJETO</div>
     <form class="sec-body" onsubmit="genF(event)">
       <div class="f-row">
-        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD REMITENTE</label><input type="text" name="entRemitente" value="${esc(q.entRemitente)}" placeholder="Ingrese nombre de la entidad o resguardo que remite" required></div>
-        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD PRODUCTORA</label><input type="text" name="entProductora" value="${esc(q.entProductora)}" placeholder="Ingrese nombre de la entidad o resguardo productor" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD REMITENTE</label><input type="text" name="entRemitente" value="${esc(q.entRemitente)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">ENTIDAD PRODUCTORA</label><input type="text" name="entProductora" value="${esc(q.entProductora)}" required></div>
       </div>
       <div class="f-row">
-        <div class="c-6 stack-fld"><label class="lbl">UNIDAD ADMINISTRATIVA</label><input type="text" name="unidadAdmin" value="${esc(q.unidadAdmin)}" placeholder="Ingrese nombre de la autoridad o unidad administrativa" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">UNIDAD ADMINISTRATIVA</label><input type="text" name="unidadAdmin" value="${esc(q.unidadAdmin)}" required></div>
         <div class="c-6 stack-fld"><label class="lbl">OFICINA PRODUCTORA</label>
           <select name="oficinaProd" ${all ? '' : 'disabled'}>
             ${all ? `<option value="">Seleccione oficina productora (o todas)</option>` : ''}
@@ -2356,21 +2937,21 @@ function vFui() {
       </div>
       <div class="sub-group-lbl" style="margin-top:10px;border-top:1px dashed #cfd8e3;padding-top:8px">3. FIRMAS DE RESPONSABLES</div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Elaborado por</label><input type="text" name="elabNombre" value="${esc(q.elabNombre)}" placeholder="Nombre y apellido de quien elabora"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="elabCargo" value="${esc(q.elabCargo)}" placeholder="Cargo de quien elabora"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="elabLugar" value="${esc(q.elabLugar)}" placeholder="Vereda / municipio"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Elaborado por</label><input type="text" name="elabNombre" value="${esc(q.elabNombre)}" placeholder="Nombre y apellido"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="elabCargo" value="${esc(q.elabCargo)}" placeholder="Cargo"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="elabLugar" value="${esc(q.elabLugar)}" placeholder="Ciudad / municipio"></div>
         <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="elabFecha" value="${esc(q.elabFecha)}"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Entregado por</label><input type="text" name="entrNombre" value="${esc(q.entrNombre)}" placeholder="Nombre y apellido de quien entrega"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="entrCargo" value="${esc(q.entrCargo)}" placeholder="Cargo de quien entrega"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="entrLugar" value="${esc(q.entrLugar)}" placeholder="Vereda / municipio"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Entregado por</label><input type="text" name="entrNombre" value="${esc(q.entrNombre)}" placeholder="Nombre y apellido"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="entrCargo" value="${esc(q.entrCargo)}" placeholder="Cargo"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="entrLugar" value="${esc(q.entrLugar)}" placeholder="Ciudad / municipio"></div>
         <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="entrFecha" value="${esc(q.entrFecha)}"></div>
       </div>
       <div class="f-row">
-        <div class="c-4 stack-fld"><label class="lbl">Recibido por</label><input type="text" name="recNombre" value="${esc(q.recNombre)}" placeholder="Nombre y apellido de quien recibe"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="recCargo" value="${esc(q.recCargo)}" placeholder="Cargo de quien recibe"></div>
-        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="recLugar" value="${esc(q.recLugar)}" placeholder="Vereda / municipio"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Recibido por</label><input type="text" name="recNombre" value="${esc(q.recNombre)}" placeholder="Nombre y apellido"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Cargo</label><input type="text" name="recCargo" value="${esc(q.recCargo)}" placeholder="Cargo"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Lugar</label><input type="text" name="recLugar" value="${esc(q.recLugar)}" placeholder="Ciudad / municipio"></div>
         <div class="c-2 stack-fld"><label class="lbl">Fecha</label><input type="date" name="recFecha" value="${esc(q.recFecha)}"></div>
       </div>
       <div style="margin-top:10px"><button class="btn">Generar Formato Único de Inventario Documental (FUID)</button></div>
@@ -2451,15 +3032,20 @@ function exportFUIDOfficialPDF() {
     doc.autoTable({ startY: doc.lastAutoTable.finalY + 1.5, margin: { left: 12, right: 12 }, theme: 'grid', headStyles: { fillColor: [230, 236, 242], textColor: [15, 15, 15], fontStyle: 'bold', halign: 'center', fontSize: 6.6 }, styles: { fontSize: 6.8, cellPadding: 1.4 }, head: [[{ content: 'NÚMERO\nDE ORDEN', rowSpan: 2 }, { content: 'CÓDIGO', rowSpan: 2 }, { content: 'NOMBRE DE LA SERIE,\nSUBSERIE O ASUNTOS', rowSpan: 2 }, { content: 'FECHAS EXTREMAS', colSpan: 2 }, { content: 'UNIDAD DE CONSERVACIÓN', colSpan: 4 }, { content: 'NÚMERO\nDE FOLIOS', rowSpan: 2 }, { content: 'SOPORTE', rowSpan: 2 }, { content: 'FRECUENCIA', rowSpan: 2 }, { content: 'NOTAS', rowSpan: 2 }], ['Inicial', 'Final', 'Caja', 'Carpeta', 'Tomo', 'Otro']], body: bodyRows });
     doc.autoTable({ startY: doc.lastAutoTable.finalY + 1.5, margin: { left: 12, right: 12 }, theme: 'grid', styles: { fontSize: 6.9, cellPadding: 2 }, body: [[`Elaborado por: ${q.elabNombre}\nCargo: ${q.elabCargo}\nFirma: _____________________\nLugar: ${q.elabLugar}  Fecha: ${q.elabFecha}`, `Entregado por: ${q.entrNombre}\nCargo: ${q.entrCargo}\nFirma: _____________________\nLugar: ${q.entrLugar}  Fecha: ${q.entrFecha}`, `Recibido por: ${q.recNombre}\nCargo: ${q.recCargo}\nFirma: _____________________\nLugar: ${q.recLugar}  Fecha: ${q.recFecha}`]] });
   });
+  logAudit('Inventario FUID', 'Exportación FUID PDF', `FUID generado (${r.length} asientos)`);
   doc.save(`FUID_Oficial_AGN_${td()}.pdf`);
 }
 
-/* ALERTAS E INFORMES */
+/* ALERTAS, INFORMES Y BITÁCORA DE AUDITORÍA */
 function vAle(A) {
-  const R = A.r.sort((a, b) => a.d - b.d), I = A.i.sort((a, b) => a.d - b.d);
+  const R = A.r.sort((a, b) => a.d - b.d), I = A.i.sort((a, b) => a.d - b.d), P = A.p.sort((a, b) => a.d - b.d);
   return `
   <h2 class="sec-h">Radicados con Términos por Vencer o Vencidos (${R.length}) ${!can('rad.all') ? '· ' + esc(U.dep) : ''}</h2>
   <div class="card tw">${R.length ? `<table class="tbl"><tr><th>Radicado</th><th>Asunto</th><th>Dependencia</th><th>Estado del término</th></tr>${R.map(({ x, d }) => `<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.asunto)}</td><td>${esc(x.dep)}</td><td class="${d < 0 ? 'bad' : 'warn'}">${d < 0 ? 'Vencido hace ' + (-d) + ' días' : 'Vence en ' + d + ' días'}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay términos próximos a vencer.</p>'}</div>
+
+  <h2 class="sec-h">Préstamos de Expedientes Físicos Próximos a Vencer o en Mora (${P.length})</h2>
+  <div class="card tw">${P.length ? `<table class="tbl"><tr><th>Préstamo</th><th>Expediente</th><th>Solicitante</th><th>Devolución Prevista</th><th>Estado</th></tr>${P.map(({ x, d }) => `<tr><td><b>PR-${x.id}</b></td><td>${esc(x.unidad_documental)}</td><td>${esc(x.solicitante)} (${esc(x.dependencia_solicitante)})</td><td>${esc(x.fecha_devolucion_prevista)}</td><td class="${d < 0 ? 'bad' : 'warn'}">${d < 0 ? 'En mora (' + (-d) + ' días)' : 'Vence en ' + d + ' días'}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay préstamos físicos vencidos ni próximos a vencer.</p>'}</div>
+
   ${hasTab('inv') ? `<h2 class="sec-h">Retención Documental Cumplida o Próxima (${I.length}) ${!can('inv.all') ? '· ' + esc(U.dep) : ''}</h2>
   <div class="card tw">${I.length ? `<table class="tbl"><tr><th>Unidad documental</th><th>Serie</th><th>Retención hasta</th><th>Disposición Final TRD</th></tr>${I.map(({ x, s, f, d }) => `<tr><td>${esc(x.u)}</td><td>${esc(x.s)}</td><td class="${d <= 0 ? 'bad' : 'warn'}">${f} (${d <= 0 ? 'Cumplida' : 'Vence en ' + d + ' días'})</td><td>${esc(s.d)}</td></tr>`).join('')}</table>` : '<p class="mut" style="margin:0">No hay unidades con retención próxima.</p>'}</div>` : ''}`;
 }
@@ -2491,157 +3077,277 @@ function csv(t) {
     ? [['N.º Orden', 'Código', 'Nombre Serie/Subserie/Asunto', 'Fecha Inicial', 'Fecha Final', 'Caja', 'Carpeta', 'Tomo', 'Otro', 'N.º Folios', 'Soporte', 'Frecuencia Consulta', 'Notas', 'Oficina Productora', 'Etapa', 'Archivo Digital'], ...RI().map(x => [x.o, x.s, x.u, x.fi, x.ff, x.caja, x.carp, x.tomo || '', (x.otroLbl ? x.otroLbl + ': ' : '') + (x.otroVal || ''), x.fol, x.sop, x.fc, x.nt || '', x.of, x.et, x.archivoUrl || ''])]
     : [['Radicado', 'Trámite', 'Tipo', 'Fecha', 'Remitente', 'Asunto', 'Dependencia', 'Vence', 'Estado', 'Archivo Digital'], ...RD().map(x => [x.id, x.tramite, x.tipo, x.fecha, x.remitente, x.asunto, x.dep, x.venc, x.estado, x.archivoUrl || ''])];
   const o = document.getElementById('o'); o.value = L.map(r => r.map(q).join(',')).join('\n'); o.select();
+  logAudit('Informes', 'Exportación CSV', `Exportación de tabla ${t.toUpperCase()}`);
 }
 
-/* USUARIOS Y OFICINAS */
-function vUsr() {
+let qAud = '';
+function vAud() {
+  const list = S.aud.filter(x => !qAud || JSON.stringify(x).toLowerCase().includes(qAud.toLowerCase()));
   return `
-  <div class="form-sheet">
-    <div class="form-sheet-title">ADMINISTRACIÓN DE USUARIOS Y PERFILES</div>
-    <div class="sec-bar">CREAR NUEVO USUARIO EN SUPABASE</div>
-    <form class="sec-body" onsubmit="addUsr(event)">
-      <div class="f-row">
-        <div class="c-2 stack-fld"><label class="lbl">Usuario</label><input type="text" name="u" required></div>
-        <div class="c-3 stack-fld"><label class="lbl">Nombre completo</label><input type="text" name="n" required></div>
-        <div class="c-3 stack-fld"><label class="lbl">Rol</label><select name="r">${Object.entries(ROL).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></div>
-        <div class="c-2 stack-fld"><label class="lbl">Dependencia</label><select name="d">${opts(DEP)}</select></div>
-        <div class="c-2 stack-fld"><label class="lbl">Contraseña (mín. 8)</label><input type="password" name="p" minlength="8" required></div>
-      </div>
-      ${lm ? `<p class="${/creado|cambiada/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}
-      <div style="margin-top:8px"><button class="btn">Crear Usuario</button></div>
-    </form>
+  <h2 class="sec-h">Bitácora de Auditoría e Integridad de la Información (${list.length} eventos)</h2>
+  <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <input type="text" value="${esc(qAud)}" oninput="qAud=this.value;render()" placeholder="Filtrar auditoría por usuario, módulo, acción o detalle..." style="max-width:440px">
+    <span class="mut">Trazabilidad inmutable de seguridad · Cumplimiento Ley 594 y seguridad AGN</span>
   </div>
-  <h2 class="sec-h">Usuarios Registrados (${S.usr.length})</h2>
-  <div class="card tw"><table class="tbl"><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Dependencia</th><th>Estado</th><th>Acciones</th></tr>
-    ${S.usr.map((x, i) => `<tr><td><b>${esc(x.u)}</b></td><td>${esc(x.nom)}</td><td>${ROL[x.rol].n}</td><td>${esc(x.dep) || '—'}</td><td class="${x.a ? 'ok' : 'bad'}">${x.a ? 'Activo' : 'Inactivo'}</td><td><button class="btn sec" style="padding:3px 8px;font-size:12px" onclick="togU(${i})">${x.a ? 'Desactivar' : 'Activar'}</button> <input id="np${i}" type="password" placeholder="Nueva clave" style="width:120px;padding:3px 6px"> <button class="btn sec" style="padding:3px 8px;font-size:12px" onclick="rstU(${i})">Cambiar</button></td></tr>`).join('')}
+  <div class="card tw"><table class="tbl">
+    <tr><th>Fecha / Hora</th><th>Usuario</th><th>Rol / Dependencia</th><th>Módulo</th><th>Acción</th><th>Detalle del Evento</th></tr>
+    ${list.length ? list.map(a => `<tr>
+      <td style="white-space:nowrap">${esc(String(a.fecha_hora || '').replace('T', ' ').slice(0, 19))}</td>
+      <td><b>${esc(a.usuario)}</b><br><span class="mut">${esc(a.nombre_usuario)}</span></td>
+      <td>${esc(a.rol)}<br><span class="mut">${esc(a.dependencia)}</span></td>
+      <td><span class="tag">${esc(a.modulo)}</span></td>
+      <td><b>${esc(a.accion)}</b></td>
+      <td class="mut">${esc(a.detalle)}</td>
+    </tr>`).join('') : `<tr><td colspan="6" style="text-align:center;padding:14px" class="mut">No hay eventos de auditoría registrados (verifique la creación de la tabla auditoria_sgd en SQL).</td></tr>`}
   </table></div>`;
 }
-async function addUsr(e) {
+
+/* =========================================================
+   CONFIGURACIÓN DE MARCA BLANCA / IDENTIDAD INSTITUCIONAL DINÁMICA
+   ========================================================= */
+let logoBrandFile = null;
+function onBrandLogoPick(inp) {
+  const f = inp.files && inp.files[0];
+  logoBrandFile = f || null;
+  const lbl = document.getElementById('brand-logo-lbl');
+  if (lbl) lbl.textContent = f ? `✅ Nuevo logotipo seleccionado: ${f.name}` : '📎 Subir logotipo o escudo de la empresa (PNG/JPG/SVG)';
+}
+
+function vCfg() {
+  return `
+  <div class="form-sheet">
+    <div class="form-sheet-title">IDENTIDAD INSTITUCIONAL DINÁMICA (MARCA BLANCA MULTI-CLIENTE)</div>
+    <div class="sec-bar">PERSONALIZACIÓN DE ENCABEZADO, COLORES CORPORATIVOS Y REPORTES PDF</div>
+    <form class="sec-body" onsubmit="saveBranding(event)">
+      <p class="mut" style="margin-top:0">Adapte todo el sistema, los colores de interfaz, el sticker de ventanilla, los oficios de respuesta y los formatos FUID a cualquier empresa o entidad sin modificar el código.</p>
+      <div class="f-row">
+        <div class="c-6 stack-fld"><label class="lbl">Nombre de la Entidad o Empresa</label><input type="text" name="ent" value="${esc(S.cfg.ent)}" required></div>
+        <div class="c-6 stack-fld"><label class="lbl">Subtítulo / Naturaleza Jurídica / Eslogan</label><input type="text" name="subtitulo" value="${esc(S.cfg.subtitulo)}" placeholder="Ej. Cabildo Indígena / S.A.S. / E.S.E."></div>
+      </div>
+      <div class="f-row">
+        <div class="c-3 stack-fld"><label class="lbl">NIT / Identificación Tributaria</label><input type="text" name="nit" value="${esc(S.cfg.nit)}" placeholder="Ej. 891.500.123-4"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Ciudad / Municipio</label><input type="text" name="ciudad" value="${esc(S.cfg.ciudad)}" placeholder="Ej. Popayán, Cauca"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Color Corporativo Principal</label><input type="color" name="colorPrimario" value="${esc(S.cfg.colorPrimario || '#1a3b6e')}"></div>
+        <div class="c-3 stack-fld"><label class="lbl">Color de Acento / Borde</label><input type="color" name="colorSecundario" value="${esc(S.cfg.colorSecundario || '#d4af37')}"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-4 stack-fld"><label class="lbl">Dirección Física</label><input type="text" name="direccion" value="${esc(S.cfg.direccion)}" placeholder="Dirección sede principal"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Teléfono / Línea de Atención</label><input type="text" name="telefono" value="${esc(S.cfg.telefono)}" placeholder="Teléfonos de contacto"></div>
+        <div class="c-4 stack-fld"><label class="lbl">Correo Institucional</label><input type="email" name="email" value="${esc(S.cfg.email)}" placeholder="ventanilla@entidad.com"></div>
+      </div>
+      <div class="f-row">
+        <div class="c-12 stack-fld">
+          <label class="lbl">Logotipo / Escudo Institucional (Aparece en encabezado y rótulos)</label>
+          <label class="drop-zone" style="display:block">
+            <input type="file" style="display:none" accept=".png,.jpg,.jpeg,.svg,.webp" onchange="onBrandLogoPick(this)">
+            <span id="brand-logo-lbl">${S.cfg.logoUrl ? '✅ Logotipo activo en nube (Haga clic para reemplazarlo)' : '📎 Subir logotipo o escudo institucional (PNG, JPG o SVG)'}</span>
+          </label>
+        </div>
+      </div>
+      ${lm ? `<p class="${/guardad/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}
+      <div style="margin-top:10px"><button type="submit" id="btn-save-brand" class="btn">Guardar Identidad Institucional en SQL</button></div>
+    </form>
+  </div>`;
+}
+
+async function saveBranding(e) {
+  e.preventDefault();
+  if (!can('cfg')) return;
+  const btn = document.getElementById('btn-save-brand');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando configuración...'; }
+
+  try {
+    const f = new FormData(e.target);
+    let logoUrl = S.cfg.logoUrl || '';
+    if (logoBrandFile) {
+      const up = await uploadFileToStorage(logoBrandFile, 'branding', logoBrandFile.name);
+      logoUrl = up.url;
+    }
+
+    const payload = {
+      id: 1,
+      entidad: f.get('ent').trim(),
+      subtitulo: f.get('subtitulo').trim(),
+      nit: f.get('nit').trim(),
+      ciudad: f.get('ciudad').trim(),
+      direccion: f.get('direccion').trim(),
+      telefono: f.get('telefono').trim(),
+      email: f.get('email').trim(),
+      color_primario: f.get('colorPrimario'),
+      color_secundario: f.get('colorSecundario'),
+      logo_url: logoUrl
+    };
+
+    const { error } = await sb.from('configuracion').upsert([payload]);
+    if (error) throw new Error(error.message);
+
+    logoBrandFile = null;
+    await logAudit('Configuración', 'Marca blanca actualizada', `Entidad: ${payload.entidad}`);
+    await syncFromSupabase();
+    lm = 'Identidad institucional y colores corporativos guardados correctamente.';
+    render();
+  } catch (err) {
+    alert('Error guardando configuración: ' + err.message);
+    if (btn) { btn.disabled = false; btn.textContent = 'Guardar Identidad Institucional en SQL'; }
+  }
+}
+
+/* ADMINISTRACIÓN DE USUARIOS Y OFICINAS */
+const rDesc = () => { const s = document.querySelector('[name=rol]'); const d = document.getElementById('rd'); if (s && d) d.textContent = ROL[s.value].d; };
+function vUsr() {
+  return `
+  <div class="grid-auto" style="align-items:start">
+    <form class="card" onsubmit="addU(event)"><b>Crear usuario en SQL</b>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Nombre completo</label><input type="text" name="n" required></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Usuario</label><input type="text" name="u" required></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Contraseña (mín. 8 caracteres)</label><input type="password" name="p" minlength="8" required></div>
+      <div class="stack-fld" style="margin-top:6px"><label class="lbl">Rol</label><select name="rol" onchange="rDesc()">${Object.entries(ROL).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></div>
+      <p id="rd" class="mut" style="margin:6px 0">${ROL.admin.d}</p>
+      <div class="stack-fld"><label class="lbl">Dependencia (para Responsable de oficina)</label><select name="dep"><option value="">No aplica / General</option>${opts(DEP)}</select></div>
+      <button class="btn" style="margin-top:8px">Crear usuario en SQL</button>
+    </form>
+    <div class="card"><b>Permisos por rol</b>
+      <ul style="padding-left:18px;margin:8px 0 0">${Object.values(ROL).map(r => `<li style="margin-bottom:6px"><b>${r.n}:</b> <span class="mut">${r.d}</span></li>`).join('')}</ul>
+    </div>
+  </div>
+  ${lm ? `<p class="${/cread|actualiz|activ/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}
+  <h2 class="sec-h">Usuarios Registrados en SQL (${S.usr.length})</h2>
+  <div class="card tw"><table class="tbl">
+    <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Dependencia</th><th>Estado</th><th>Acciones</th></tr>
+    ${S.usr.map(x => `<tr><td><b>${esc(x.u)}</b></td><td>${esc(x.nom)}</td><td>${esc(ROL[x.rol].n)}</td><td>${esc(x.dep || '—')}</td><td class="${x.a ? 'ok' : 'bad'}">${x.a ? 'Activo' : 'Inactivo'}</td><td>
+      ${x.u !== U.u ? `<button class="btn sec" style="padding:3px 8px;font-size:12px" onclick="togU('${esc(x.u)}')">${x.a ? 'Desactivar' : 'Activar'}</button>` : '<span class="mut">Sesión actual</span>'}
+      <form onsubmit="rstP(event,'${esc(x.u)}')" style="display:inline-flex;gap:4px;margin-left:6px"><input type="password" name="p" placeholder="Nueva clave" minlength="8" required style="width:120px;padding:3px 6px"><button class="btn sec" style="padding:3px 8px;font-size:12px">Clave</button></form>
+    </td></tr>`).join('')}
+  </table></div>`;
+}
+async function addU(e) {
   e.preventDefault(); if (!can('usr')) return;
-  const f = new FormData(e.target), u = f.get('u').trim().toLowerCase(), s = salt(), r = f.get('r');
-  const { error } = await sb.from('usuarios').insert([{
-    username: u, nombre: f.get('n').trim(), rol: r, dependencia: r === 'jefe' ? f.get('d') : '',
-    password_salt: s, password_hash: await hp(f.get('p'), s), activo: true
-  }]);
+  const f = new FormData(e.target), u = f.get('u').trim().toLowerCase(), rol = f.get('rol'), dep = f.get('dep');
+  if (rol === 'jefe' && !dep) { lm = 'El Responsable de oficina debe tener una dependencia asignada.'; return render(); }
+  const s = salt(), h = await hp(f.get('p'), s);
+  const { error } = await sb.from('usuarios').insert([{ username: u, nombre: f.get('n').trim(), rol, dependencia: dep, password_salt: s, password_hash: h, activo: true }]);
   lm = error ? 'Error: ' + error.message : 'Usuario creado en SQL: ' + u;
+  await logAudit('Usuarios', 'Usuario creado', `${u} (${ROL[rol].n})`);
   await syncFromSupabase(); render();
 }
-async function togU(i) {
-  if (!can('usr')) return;
-  const x = S.usr[i];
-  if (x.a && x.rol === 'admin' && S.usr.filter(y => y.a && y.rol === 'admin').length < 2) { lm = 'Debe quedar al menos un administrador activo.'; return render(); }
-  await sb.from('usuarios').update({ activo: !x.a }).eq('id', x.id);
-  lm = ''; await syncFromSupabase(); render();
+async function togU(u) {
+  if (!can('usr') || u === U.u) return;
+  const x = S.usr.find(y => y.u === u);
+  await sb.from('usuarios').update({ activo: !x.a }).eq('username', u);
+  lm = 'Estado de usuario actualizado en SQL.';
+  await logAudit('Usuarios', 'Cambio de estado usuario', `${u} → ${!x.a ? 'Activo' : 'Inactivo'}`);
+  await syncFromSupabase(); render();
 }
-async function rstU(i) {
-  if (!can('usr')) return;
-  const p = document.getElementById('np' + i).value;
-  if (p.length < 8) { lm = 'Mínimo 8 caracteres.'; return render(); }
-  const x = S.usr[i], s = salt();
-  await sb.from('usuarios').update({ password_salt: s, password_hash: await hp(p, s) }).eq('id', x.id);
-  lm = 'Contraseña cambiada para ' + x.u; await syncFromSupabase(); render();
+async function rstP(e, u) {
+  e.preventDefault(); if (!can('usr')) return;
+  const p = new FormData(e.target).get('p'), s = salt(), h = await hp(p, s);
+  await sb.from('usuarios').update({ password_salt: s, password_hash: h }).eq('username', u);
+  lm = 'Contraseña actualizada en SQL para ' + u;
+  await logAudit('Usuarios', 'Cambio de contraseña', `Usuario: ${u}`);
+  await syncFromSupabase(); render();
 }
 
 function vOfi() {
+  const n = d => ({ r: S.rad.filter(x => x.dep === d).length, i: S.inv.filter(x => x.of === d).length, u: S.usr.filter(x => x.dep === d).length });
   return `
-  <h2 class="sec-h">Oficinas y Dependencias Productoras (${DEP.length})</h2>
-  <form class="card" onsubmit="addOfi(event)" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <input type="text" name="n" required placeholder="Nombre de la nueva oficina o dependencia" style="max-width:340px">
-    <button class="btn">Crear Oficina</button>
-    ${lm ? `<span class="${/creada|actualizada|eliminada/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</span>` : ''}
-  </form>
-  <div class="card tw"><table class="tbl"><tr><th>Oficina</th><th>Usuarios</th><th>Radicados</th><th>Código TRD</th><th>Versión</th><th>Vigencia</th><th>Acciones</th></tr>
-    ${DEP.length ? DEP.map((d, i) => {
-      const nu = S.usr.filter(x => x.dep === d).length;
-      const nr = S.rad.filter(x => x.dep === d).length;
-      return `<tr><td><b>${esc(d)}</b></td><td>${nu}</td><td>${nr}</td><td><input id="oc${i}" value="${esc((S.ofc[d] || {}).cod || '')}" style="width:75px"></td><td><input id="ov${i}" value="${esc((S.ofc[d] || {}).ver || '')}" style="width:55px"></td><td><input id="od${i}" type="date" value="${esc((S.ofc[d] || {}).vig || '')}" style="width:130px"></td><td style="white-space:nowrap"><input id="of${i}" value="${esc(d)}" style="width:160px"> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="datOfi(${i})">Guardar TRD</button> <button class="btn sec" style="padding:3px 7px;font-size:12px" onclick="renOfi(${i})">Renombrar</button> ${nu + nr ? '' : `<button class="btn del-btn" style="padding:3px 7px;font-size:12px" onclick="delOfi(${i})">Eliminar</button>`}</td></tr>`;
-    }).join('') : `<tr><td colspan="7" style="text-align:center;padding:14px" class="mut">No hay oficinas o dependencias registradas.</td></tr>`}
+  <div class="form-sheet">
+    <div class="form-sheet-title">OFICINAS Y DEPENDENCIAS PRODUCTORAS</div>
+    <div class="sec-bar">REGISTRAR NUEVA DEPENDENCIA EN BASE DE DATOS SQL</div>
+    <form class="sec-body" onsubmit="addD(event)">
+      <div class="f-row">
+        <div class="c-2 stack-fld"><label class="lbl">Código TRD</label><input type="text" name="c" placeholder="Ej. 01.1"></div>
+        <div class="c-6 stack-fld"><label class="lbl">Nombre de la oficina o dependencia</label><input type="text" name="n" required placeholder="Ej. Secretaría General / Gerencia"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Versión TRD</label><input type="text" name="v" placeholder="Ej. 1.0"></div>
+        <div class="c-2 stack-fld"><label class="lbl">Vigencia</label><input type="date" name="g"></div>
+      </div>
+      <div style="margin-top:8px"><button class="btn">Agregar Oficina en SQL</button></div>
+    </form>
+  </div>
+  ${lm ? `<p class="${/agreg|actualiz|elimin/.test(lm) ? 'ok' : 'bad'}">${esc(lm)}</p>` : ''}
+  <div class="card tw"><table class="tbl">
+    <tr><th>Código</th><th>Oficina / Dependencia</th><th>Versión TRD</th><th>Vigencia</th><th>Radicados</th><th>Inventario</th><th>Usuarios</th><th>Acción</th></tr>
+    ${DEP.map(d => {
+      const k = n(d), c = S.ofc[d] || {};
+      return `<tr>
+        <td><input form="f${d.replace(/\W/g, '')}" name="c" value="${esc(c.cod || '')}" style="width:70px"></td>
+        <td><b>${esc(d)}</b></td>
+        <td><input form="f${d.replace(/\W/g, '')}" name="v" value="${esc(c.ver || '')}" style="width:70px"></td>
+        <td><input form="f${d.replace(/\W/g, '')}" type="date" name="g" value="${esc(c.vig || '')}"></td>
+        <td>${k.r}</td><td>${k.i}</td><td>${k.u}</td>
+        <td><form id="f${d.replace(/\W/g, '')}" onsubmit="edOf(event,'${esc(d)}')" style="display:inline"><button class="btn sec" style="padding:3px 8px;font-size:12px">Guardar</button></form>
+        ${!k.r && !k.i && !k.u ? `<button class="btn del-btn" style="padding:3px 8px;font-size:12px;margin-left:4px" onclick="delD('${esc(d)}')">Eliminar</button>` : ''}</td>
+      </tr>`;
+    }).join('')}
   </table></div>`;
 }
-async function datOfi(i) {
-  if (!can('usr')) return;
-  const o = DEP[i], g = k => document.getElementById(k + i).value.trim();
-  const { error } = await sb.from('dependencias').update({ codigo_trd: g('oc'), version_trd: g('ov'), vigencia_trd: g('od') || null }).eq('nombre', o);
-  lm = error ? 'Error SQL: ' + error.message : 'Oficina actualizada en SQL: ' + o;
-  await syncFromSupabase(); render();
-}
-async function addOfi(e) {
+async function addD(e) {
   e.preventDefault(); if (!can('usr')) return;
-  const n = new FormData(e.target).get('n').trim();
-  const { error } = await sb.from('dependencias').insert([{ nombre: n }]);
-  lm = error ? 'Error: ' + error.message : 'Oficina creada en SQL: ' + n;
+  const f = new FormData(e.target), d = f.get('n').trim();
+  const { error } = await sb.from('dependencias').insert([{ nombre: d, codigo_trd: f.get('c').trim(), version_trd: f.get('v').trim(), vigencia_trd: f.get('g') }]);
+  lm = error ? 'Error: ' + error.message : 'Dependencia agregada en SQL: ' + d;
+  await logAudit('Dependencias', 'Oficina creada', d);
   await syncFromSupabase(); render();
 }
-async function renOfi(i) {
-  if (!can('usr')) return;
-  const o = DEP[i], n = document.getElementById('of' + i).value.trim();
-  if (!n || n === o) return;
-  const { error } = await sb.from('dependencias').update({ nombre: n }).eq('nombre', o);
-  if (error) { lm = 'Error SQL: ' + error.message; return render(); }
-  await sb.from('radicados').update({ dep_destino: n }).eq('dep_destino', o);
-  await sb.from('usuarios').update({ dependencia: n }).eq('dependencia', o);
-  await sb.from('trd_series').update({ oficina: n }).eq('oficina', o);
-  await sb.from('inventario_fuid').update({ oficina: n }).eq('oficina', o);
-  lm = 'Oficina renombrada en SQL: ' + n; await syncFromSupabase(); render();
+async function edOf(e, d) {
+  e.preventDefault(); if (!can('usr')) return;
+  const f = new FormData(e.target);
+  await sb.from('dependencias').update({ codigo_trd: f.get('c').trim(), version_trd: f.get('v').trim(), vigencia_trd: f.get('g') }).eq('nombre', d);
+  lm = 'Datos TRD actualizados en SQL para ' + d;
+  await syncFromSupabase(); render();
 }
-async function delOfi(i) {
+async function delD(d) {
   if (!can('usr')) return;
-  const o = DEP[i];
-  const info = S.ofc[o] || {};
-  if (!confirm(`¿Está seguro de eliminar la oficina "${o}"?`)) return;
-  const q = info.id
-    ? sb.from('dependencias').delete().eq('id', info.id)
-    : sb.from('dependencias').delete().eq('nombre', o);
-  const { error } = await q;
-  lm = error ? 'Error SQL al eliminar oficina: ' + error.message : 'Oficina eliminada: ' + o;
-  await syncFromSupabase();
-  render();
+  await sb.from('dependencias').delete().eq('nombre', d);
+  lm = 'Dependencia eliminada de SQL: ' + d;
+  await logAudit('Dependencias', 'Oficina eliminada', d);
+  await syncFromSupabase(); render();
 }
 
-/* CARGA DE DATOS DE PRUEBA OPCIONAL (MANUAL) */
-const TRD_CI = [
-  ['01.4-05', 'ACTAS', '01.4-05-01', 'Actas de Comité Institucional de Coordinación de Control Interno', 'Invitación|Listado de asistencia|Acta de Comité|Presentaciones realizadas', 'P/E', 2, 8, 'CM', 'Regida por Decreto 648 de 2017'],
-  ['01.4-05', 'ACTAS', '01.4-05-02', 'Actas de Comité de Auditoría Interna', 'Invitación|Listado de asistencia|Acta de Comité', 'P/E', 2, 8, 'CM', 'Regida por Decreto 648 de 2017'],
-  ['01.4-39', 'INFORMES', '01.4-39-1', 'Informes de Auditorías de Cumplimiento', 'Circular|Requerimientos|Informe|Papeles de trabajo', 'P', 2, 10, 'CM', 'Decreto 1499 de 2017'],
-  ['01.4-61', 'PROGRAMAS', '01.4-61.1', 'Programa Anual de Auditoría', 'Programa Anual|Evaluación del programa|Informe', 'P/E', 1, 5, 'S', 'Decreto 1080 de 2015']
-];
+/* DATOS DE PRUEBA */
 async function cargaCI() {
   if (!can('ser.edit')) return;
-  const o = 'Oficina de Control Interno';
-  await sb.from('dependencias').upsert([{ nombre: o, codigo_trd: '01.4', version_trd: '02', vigencia_trd: '2022-04-26' }], { onConflict: 'nombre' });
-  await impTRD(TRD_CI.map(([sc, sn, bc, bn, tp, so, g, ce, fl, ob]) => [o, sc, sn, bc, bn, tp, so, g, ce, fl.includes('C') ? 'X' : '', fl.includes('E') ? 'X' : '', fl.includes('M') ? 'X' : '', fl.includes('S') ? 'X' : '', ob].map(String)));
+  const targetOfi = can('ser.all') ? 'Control Interno' : U.dep;
+  await impTRD([
+    [targetOfi, '01.4-05', 'ACTAS', '01.4-05-01', 'Actas de Comité de Coordinación de Control Interno', 'Convocatoria|Listado de asistencia|Acta de Comité', 'P/E', '2', '8', 'X', '', 'X', '', 'Las actas firmadas se conservarán permanentemente.'],
+    [targetOfi, '01.4-05', 'ACTAS', '01.4-05-02', 'Actas de Eliminación de Archivo', 'Inventario documental de eliminación|Acta de Eliminación de Archivo', 'P/E', '2', '8', 'X', '', '', '', 'Conservación total según Ley 594 de 2000.'],
+    [targetOfi, '01.4-24', 'INFORMES', '01.4-24-03', 'Informes de Auditoría Interna', 'Plan de Auditoría|Papeles de trabajo|Informe Final de Auditoría', 'P/E', '2', '8', '', '', 'X', 'X', 'Se selecciona muestra representativa.']
+  ]);
 }
 async function cargaUP() {
-  if (!can('inv.all')) return;
-  const of = 'Oficina de Control Interno';
+  if (!can('ser.edit')) return;
+  await cargaCI();
+  const ofi = DEP[0] || U.dep || 'Secretaría General';
+  const y = new Date().getFullYear();
   const rows = [
-    ['01.4-05-01', 'Actas Comité Institucional 2022 – Carpeta 1', '2022-01-15', '2022-03-20', '1', '1', '', '', '', 86, 'Papel', 'Medio', 'Sin faltantes en numeración; estado físico óptimo'],
-    ['01.4-05-01', 'Actas Comité Institucional 2022 – Carpeta 2', '2022-04-01', '2022-06-20', '1', '2', '', '', '', 92, 'Papel', 'Medio', 'Sin faltantes; incluye listado de asistencia anexo'],
-    ['01.4-05-02', 'Actas Comité Auditoría Interna 2022 – Carpeta 3', '2022-02-10', '2022-05-15', '1', '3', '', '', '', 54, 'Papel', 'Bajo', 'Consecutivo completo sin saltos'],
-    ['01.4-39-1', 'Informe Auditoría Contratación 2022 – Carpeta 4', '2022-03-01', '2022-06-30', '1', '4', '1', 'CD', '1', 145, 'Soporte electrónico (CD)', 'Alto', 'Anexo 1 CD con papeles de trabajo en PDF/XLSX'],
-    ['01.4-39-1', 'Informe Auditoría Talento Humano 2022 – Carpeta 5', '2022-07-01', '2022-09-30', '1', '5', '', '', '', 118, 'Papel', 'Medio', 'Sin deterioro físico, químico ni biológico'],
-    ['01.4-61.1', 'Programa Anual de Auditoría 2022 – Carpeta 6', '2022-01-05', '2022-12-30', '1', '6', '', '', '', 40, 'Papel', 'Alto', 'Documento aprobado por Comité Institucional'],
-    ['01.4-05-01', 'Soportes Seguimiento Control Interno – Carpeta 7', '2022-08-01', '2022-11-15', '1', '7', '', '', '', 73, 'Papel', 'Bajo', 'Foliación verificada'],
-    ['01.4-05-02', 'Actas Cierre Vigencia 2022 – Carpeta 8', '2022-11-16', '2022-12-28', '1', '8', '', '', '', 65, 'Papel', 'Bajo', 'Sin novedades']
-  ].map(r => ({
-    subserie_codigo: r[0], unidad_documental: r[1], fecha_inicial: r[2], fecha_final: r[3],
-    caja: r[4], carpeta: r[5], tomo: r[6], otro_lbl: r[7], otro_val: r[8], folios: r[9],
-    soporte: r[10], frecuencia_consulta: r[11], notas: r[12], oficina: of, unidad_admin: 'Cabildo Mayor',
-    etapa: 'Gestión', deposito: '1', modulo: 'A', estante: '3', entrepano: '2'
-  }));
-  await sb.from('inventario_fuid').insert(rows);
-  lm = 'Se cargaron 8 unidades de prueba en Supabase.';
+    ['01.4-05-02', 'Actas de Eliminación de Archivo 2026 (Carpeta 1)', `${y}-01-10`, `${y}-02-28`, '1', '1', '', '', '', 45, 'Mixto (Papel / Electrónico)', 'Alto', 'Carpeta completa verificada.', '1', 'A', '3', '2', 'Administración General', ofi, 'Gestión'],
+    ['01.4-05-01', 'Actas Comité Control Interno Q1', `${y}-01-15`, `${y}-03-30`, '1', '2', '', '', '', 62, 'Papel', 'Medio', 'Originales firmados.', '1', 'A', '3', '2', 'Administración General', ofi, 'Gestión']
+  ];
+  for (const r of rows) {
+    await sb.from('inventario_fuid').insert([{
+      subserie_codigo: r[0], unidad_documental: r[1], fecha_inicial: r[2], fecha_final: r[3],
+      caja: r[4], carpeta: r[5], tomo: r[6], otro_lbl: r[7], otro_val: r[8], folios: r[9],
+      soporte: r[10], frecuencia_consulta: r[11], notas: r[12], deposito: r[13], modulo: r[14],
+      estante: r[15], entrepano: r[16], unidad_admin: r[17], oficina: r[18], etapa: r[19]
+    }]);
+  }
+  lm = 'Unidades de prueba insertadas en SQL.';
   await syncFromSupabase(); render();
 }
 
-/* ARRANQUE INICIAL */
-(async function init() {
+/* ARRANQUE INICIAL DE LA APLICACIÓN */
+(async function initApp() {
   await syncFromSupabase();
   try {
-    const s = sessionStorage.getItem('gd_ses');
-    U = S.usr.find(x => x.u === s && x.a) || null;
+    const savedU = sessionStorage.getItem('gd_ses');
+    if (savedU) {
+      const found = S.usr.find(x => x.u === savedU && x.a);
+      if (found) {
+        U = found;
+        tab = hasTab('dash') ? 'dash' : TABS()[0];
+        startInactivityWatchdog();
+      }
+    }
   } catch (e) {}
-  if (U) startInactivityWatchdog();
   render();
 })();
 </script>
