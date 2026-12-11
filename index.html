@@ -106,14 +106,13 @@
                         <i class="fas fa-chart-pie w-5 text-center"></i>
                         <span>Panel de Control</span>
                     </button>
-                    <!-- SOLO ADMIN Y VENTANILLA ÚNICA -->
                     <button id="nav-ventanilla" onclick="switchTab('ventanilla')" data-tab="ventanilla" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                         <i class="fas fa-inbox w-5 text-center"></i>
                         <span>Ventanilla Única</span>
                     </button>
                     <button onclick="switchTab('bandeja')" data-tab="bandeja" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-                        <i class="fas fa-envelope-open-text w-5 text-center"></i>
-                        <span>Bandeja y Respuestas</span>
+                        <i class="fas fa-route w-5 text-center"></i>
+                        <span>Bandeja y Trazabilidad</span>
                         <span id="badge-pendientes" class="ml-auto bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
                     </button>
                     <button onclick="switchTab('archivo')" data-tab="archivo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
@@ -177,7 +176,6 @@
                         <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span id="header-nit-badge">Nube Conectada</span>
                     </div>
-                    <!-- SOLO VISIBLE PARA VENTANILLA ÚNICA Y ADMIN -->
                     <button id="header-btn-nuevo-rad" onclick="switchTab('ventanilla')" class="px-4 py-2 rounded-xl text-xs font-bold brand-btn shadow-sm flex items-center gap-2">
                         <i class="fas fa-plus"></i> Nuevo Radicado
                     </button>
@@ -199,19 +197,19 @@
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Pendientes / Trámite</span>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Pendientes / En Trámite</span>
                                 <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-clock"></i></div>
                             </div>
                             <p id="kpi-pendientes" class="text-3xl font-extrabold text-amber-600 mt-3">0</p>
-                            <p class="text-xs text-slate-500 mt-1">Requieren gestión o respuesta</p>
+                            <p class="text-xs text-slate-500 mt-1">En gestión de dependencias</p>
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Respondidos</span>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Cerrados / Destino Final</span>
                                 <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-check-double"></i></div>
                             </div>
                             <p id="kpi-respondidos" class="text-3xl font-extrabold text-emerald-600 mt-3">0</p>
-                            <p class="text-xs text-slate-500 mt-1">Trazabilidad cerrada</p>
+                            <p class="text-xs text-slate-500 mt-1">Respondidos o archivados en FUID</p>
                         </div>
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between">
@@ -226,8 +224,8 @@
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados</h3>
-                                <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-blue-600 hover:underline">Ver bandeja →</button>
+                                <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados y Destino Actual</h3>
+                                <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-blue-600 hover:underline">Ver trazabilidad completa →</button>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
@@ -235,8 +233,8 @@
                                         <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-400">
                                             <th class="py-2.5 px-3">Radicado</th>
                                             <th class="py-2.5 px-3">Asunto</th>
-                                            <th class="py-2.5 px-3">Dependencia</th>
-                                            <th class="py-2.5 px-3">Estado</th>
+                                            <th class="py-2.5 px-3">Oficina Actual</th>
+                                            <th class="py-2.5 px-3">Estado / Destino Final</th>
                                         </tr>
                                     </thead>
                                     <tbody id="dash-recent-table" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -246,7 +244,7 @@
 
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
                             <div>
-                                <h3 class="font-bold text-slate-800 text-sm mb-4">Distribución por Dependencia</h3>
+                                <h3 class="font-bold text-slate-800 text-sm mb-4">Carga Documental por Dependencia</h3>
                                 <div id="dash-dept-bars" class="space-y-3"></div>
                             </div>
                             <div class="mt-6 pt-4 border-t border-slate-100">
@@ -264,7 +262,7 @@
                         <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
                             <div>
                                 <h2 class="text-base font-bold text-slate-800">Ventanilla Única de Radicación (Acuerdo 060)</h2>
-                                <p class="text-xs text-slate-500">Genera consecutivo único oficial y sticker adhesivo (75 × 42 mm)</p>
+                                <p class="text-xs text-slate-500">Inicia la trazabilidad oficial del documento y genera sticker adhesivo (75 × 42 mm)</p>
                             </div>
                             <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono text-xs font-bold" id="preview-consecutivo">RAD-2026-0001</span>
                         </div>
@@ -279,7 +277,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia Destino / Productora *</label>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia Destino Inicial *</label>
                                 <select id="rad-dependencia" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
                             </div>
                             <div>
@@ -315,14 +313,14 @@
                             <div class="md:col-span-2 flex justify-end gap-3 pt-4 border-t border-slate-100">
                                 <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">Limpiar</button>
                                 <button type="submit" id="btn-submit-radicado" class="px-6 py-2.5 rounded-xl brand-btn text-xs font-bold shadow-md flex items-center gap-2">
-                                    <i class="fas fa-stamp"></i> Radicar y Generar Sticker
+                                    <i class="fas fa-stamp"></i> Radicar, Iniciar Traza y Sticker
                                 </button>
                             </div>
                         </form>
                     </div>
                 </section>
 
-                <!-- 3. BANDEJA DE RADICADOS -->
+                <!-- 3. BANDEJA DE RADICADOS Y TRAZABILIDAD -->
                 <section id="view-bandeja" class="view-section hidden space-y-4">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
                         <div class="relative flex-1 min-w-[220px]">
@@ -334,9 +332,10 @@
                         </select>
                         <select id="filter-estado" onchange="renderBandeja()" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none">
                             <option value="">Todos los estados</option>
-                            <option value="Pendiente">Pendiente</option>
+                            <option value="Pendiente">Pendiente Recibir</option>
                             <option value="En Trámite">En Trámite</option>
                             <option value="Respondido">Respondido</option>
+                            <option value="Archivado / Destino Final">Archivado / Destino Final</option>
                         </select>
                         <button onclick="exportRadicadosExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
                             <i class="fas fa-file-excel"></i> Exportar Excel
@@ -350,11 +349,10 @@
                                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
                                         <th class="py-3 px-4">N° Radicado</th>
                                         <th class="py-3 px-4">Fecha</th>
-                                        <th class="py-3 px-4">Tipo</th>
                                         <th class="py-3 px-4">Remitente / Asunto</th>
-                                        <th class="py-3 px-4">Dependencia</th>
-                                        <th class="py-3 px-4">Estado</th>
-                                        <th class="py-3 px-4 text-right">Acciones</th>
+                                        <th class="py-3 px-4">Dependencia Actual</th>
+                                        <th class="py-3 px-4">Estado / Destino Final</th>
+                                        <th class="py-3 px-4 text-right">Hoja de Ruta y Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="bandeja-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -369,7 +367,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div>
                                 <h3 class="font-bold text-slate-800 text-sm">Formato Único de Inventario Documental (FUID)</h3>
-                                <p class="text-xs text-slate-500">Registro de unidades de conservación y generación de rótulos normativos</p>
+                                <p class="text-xs text-slate-500">Destino final de expedientes, unidades de conservación y rótulos normativos</p>
                             </div>
                             <button onclick="exportFuidExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
                                 <i class="fas fa-file-excel"></i> Exportar FUID (.xlsx)
@@ -424,7 +422,6 @@
                             </div>
                         </div>
 
-                        <!-- FORMULARIO DE SOLICITUD (OFICINA) + CAMPOS EXCLUSIVOS ARCHIVO -->
                         <form id="form-prestamo" class="space-y-4">
                             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                                 <p class="text-xs font-bold text-slate-700 uppercase"><i class="fas fa-file-signature text-blue-600 mr-1.5"></i>1. Datos de Solicitud del Expediente / Documento</p>
@@ -474,7 +471,6 @@
                                 </div>
                             </div>
 
-                            <!-- BLOQUE EXCLUSIVO GESTIÓN DOCUMENTAL / ARCHIVO -->
                             <div id="prestamo-archivo-fields" class="p-4 rounded-xl bg-slate-200/70 border border-slate-300 space-y-3">
                                 <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-lock text-slate-600 mr-1.5"></i>2. Uso Exclusivo Gestión Administrativa y Documental (Entrega y Ubicación Topográfica)</p>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -530,7 +526,6 @@
                             </div>
                         </form>
 
-                        <!-- TABLA COMPLETA DEL FORMATO DE PRÉSTAMOS -->
                         <div class="overflow-x-auto border border-slate-200 rounded-xl">
                             <table class="w-full text-left border-collapse text-[11px]">
                                 <thead>
@@ -565,7 +560,6 @@
                             </span>
                         </div>
 
-                        <!-- FORMULARIO CREACIÓN TRD: SOLO ADMIN Y ARCHIVISTA -->
                         <form id="form-trd" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <select id="trd-dep" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
                             <input type="text" id="trd-codigo" required placeholder="Código (Ej: 100.01)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
@@ -733,6 +727,75 @@
         </main>
     </div>
 
+    <!-- MODAL HOJA DE RUTA / TRAZABILIDAD COMPLETA DEL DOCUMENTO -->
+    <div id="modal-trazabilidad" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden my-auto">
+            <div class="px-6 py-4 brand-sidebar text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-route text-blue-400"></i> Hoja de Ruta y Trazabilidad Documental</h3>
+                    <p id="traza-modal-sub" class="text-[11px] text-slate-300">Radicado #</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="descargarCertificadoTrazabilidadPDF()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i class="fas fa-file-pdf"></i> PDF Hoja de Ruta
+                    </button>
+                    <button onclick="closeModalTrazabilidad()" class="text-slate-300 hover:text-white ml-2"><i class="fas fa-xmark text-lg"></i></button>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
+                <!-- FICHA RESUMEN DEL RADICADO -->
+                <div id="traza-resumen-card" class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
+                <!-- TIMELINE HISTÓRICO -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-500 mb-3">Historial Cronológico de Movimientos</h4>
+                    <div id="traza-timeline" class="relative pl-6 border-l-2 border-blue-200 space-y-4"></div>
+                </div>
+
+                <!-- ACCIÓN DE TRAZABILIDAD (RECIBIR, TRASLADAR O DESTINO FINAL) -->
+                <form id="form-traza-evento" class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+                    <input type="hidden" id="traza-rad-id">
+                    <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-plus-circle text-blue-600 mr-1.5"></i>Registrar Nuevo Movimiento en la Traza</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Tipo de Movimiento *</label>
+                            <select id="traza-accion" onchange="toggleTrazaFields()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                <option value="Acuse de Recibo en Oficina">1. Acuse de Recibo en Dependencia (En Trámite)</option>
+                                <option value="Traslado / Reasignación a Dependencia">2. Traslado / Reasignación a otra Dependencia</option>
+                                <option value="Concepto Técnico / Gestión Interna">3. Avance / Concepto Técnico en Oficina</option>
+                                <option value="Transferencia a Archivo / Destino Final">4. Cierre y Destino Final (Archivo Central / FUID)</option>
+                            </select>
+                        </div>
+                        <div id="traza-destino-wrap" class="hidden">
+                            <label class="block font-bold text-slate-700 mb-1">Nueva Dependencia Destino *</label>
+                            <select id="traza-nueva-dep" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"></select>
+                        </div>
+                        <div id="traza-final-wrap" class="hidden">
+                            <label class="block font-bold text-slate-700 mb-1">Disposición / Destino Final (Ley 594) *</label>
+                            <select id="traza-destino-final" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                <option value="Archivo de Gestión (Carpeta Serie)">Archivo de Gestión (Carpeta Serie)</option>
+                                <option value="Transferencia a Archivo Central (CT)">Transferencia a Archivo Central (Conservación Total)</option>
+                                <option value="Digitalización y Microfilmación (M/D)">Digitalización Certificada (M/D)</option>
+                                <option value="Selección Documental (S)">Selección Documental (S)</option>
+                                <option value="Eliminación Autorizada por Comité (E)">Eliminación Autorizada por Comité (E)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold text-slate-700 mb-1">Observación / Nota de Trazabilidad *</label>
+                            <input type="text" id="traza-nota" required placeholder="Ej: Recibido físicamente con 3 folios completos / Se traslada por competencia a..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2 rounded-xl brand-btn text-xs font-bold shadow-sm flex items-center gap-2">
+                            <i class="fas fa-check"></i> Registrar en Hoja de Ruta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL RESPUESTA OFICIAL -->
     <div id="modal-respuesta" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden">
@@ -766,7 +829,7 @@
                 <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
                     <button type="button" onclick="closeModalRespuesta()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Cancelar</button>
                     <button type="submit" class="px-5 py-2 rounded-xl brand-btn text-xs font-bold flex items-center gap-2">
-                        <i class="fas fa-file-pdf"></i> Generar Oficio PDF y Cerrar Trámite
+                        <i class="fas fa-file-pdf"></i> Generar Oficio PDF y Registrar Respuesta
                     </button>
                 </div>
             </form>
@@ -878,6 +941,7 @@
         let state = {
             currentUser: null,
             cloudOnline: false,
+            activeTrazaRadId: null,
             config: {
                 id: 1,
                 nombre_entidad: 'SISTEMA DE GESTIÓN DOCUMENTAL',
@@ -908,7 +972,6 @@
             auditoria: []
         };
 
-        // Helpers de permisos por rol
         const isAdmin = () => state.currentUser?.rol === 'admin';
         const isRadi = () => state.currentUser?.rol === 'radi';
         const isArch = () => state.currentUser?.rol === 'arch';
@@ -990,22 +1053,14 @@
             document.getElementById('cfg-color2').value = c.color_secundario || '#2563eb';
         }
 
-        // =========================================================================
-        // SEGREGACIÓN ESTRICTA DE PERMISOS POR ROL (ACUERDO 060 / LEY 594)
-        // =========================================================================
         function applyRolePermissions() {
             const u = state.currentUser;
             if (!u) return;
 
-            // 1. Menú Administración: solo Admin
             document.getElementById('admin-menu-group').classList.toggle('hidden', !isAdmin());
-
-            // 2. Ventanilla Única (Radicación): SOLO Admin y Ventanilla Única (radi).
-            // Oficinas (jefe) y Archivo (arch) NO pueden radicar ni generar consecutivos.
             document.getElementById('nav-ventanilla').classList.toggle('hidden', !canRadicar());
             document.getElementById('header-btn-nuevo-rad').classList.toggle('hidden', !canRadicar());
 
-            // 3. Tablas TRD: Oficinas (jefe) y Ventanilla (radi) SOLO VEN su cuadro de clasificación (sin crear/editar series).
             const formTrd = document.getElementById('form-trd');
             const badgeReadonly = document.getElementById('trd-readonly-badge');
             if (canManageArchivo()) {
@@ -1022,7 +1077,6 @@
                 document.getElementById('trd-view-subtitle').textContent = 'Consulta normativa de series documentales autorizadas para su dependencia';
             }
 
-            // 4. Préstamos: Oficinas solicitan; Archivo/Admin diligencian campos exclusivos (entrega, ubicación topográfica y devolución)
             const archivoFields = document.getElementById('prestamo-archivo-fields');
             const btnSubmitPrest = document.getElementById('btn-submit-prestamo');
             if (canManageArchivo()) {
@@ -1037,6 +1091,18 @@
         // =========================================================================
         // SINCRONIZACIÓN CON SUPABASE
         // =========================================================================
+        function ensureTraza(r) {
+            if (Array.isArray(r.trazabilidad) && r.trazabilidad.length > 0) return r.trazabilidad;
+            return [{
+                fecha: `${r.fecha || ''} ${r.hora || ''}`.trim(),
+                origen: 'Ventanilla Única',
+                destino: r.dependencia || 'Oficina Asignada',
+                accion: 'Radicación Inicial',
+                usuario: 'Ventanilla Única',
+                observacion: `Ingreso oficial (${r.tipo || 'Entrada'}) con ${r.folios || 1} folio(s).`
+            }];
+        }
+
         async function syncFromSupabase(manual = false) {
             try {
                 const usrTest = await sb.from('usuarios').select('*');
@@ -1061,7 +1127,9 @@
                 if (cfgRes.data) state.config = { ...state.config, ...cfgRes.data };
                 if (depRes.data && depRes.data.length) state.dependencias = depRes.data.map(d => d.nombre);
                 if (trdRes.data && trdRes.data.length) state.trd = trdRes.data;
-                if (radRes.data) state.radicados = radRes.data;
+                if (radRes.data) {
+                    state.radicados = radRes.data.map(r => ({ ...r, trazabilidad: ensureTraza(r) }));
+                }
                 if (fuidRes.data) state.fuid = fuidRes.data;
                 if (prestRes.data) state.prestamos = prestRes.data;
                 if (audRes.data) state.auditoria = audRes.data;
@@ -1185,7 +1253,7 @@
             const titles = {
                 dashboard: ['Panel de Control Documental', 'Indicadores en tiempo real y cumplimiento Ley 594'],
                 ventanilla: ['Ventanilla Única de Radicación', 'Registro oficial de comunicaciones recibidas, enviadas e internas'],
-                bandeja: ['Bandeja de Radicados y Respuestas', 'Gestión de trámites, proyección de oficios y trazabilidad'],
+                bandeja: ['Bandeja y Trazabilidad Documental', 'Hoja de ruta desde la recepción hasta el destino final en archivo'],
                 archivo: ['Archivo FUID y Rótulos', 'Inventario documental y rotulación normativa de carpetas y cajas'],
                 prestamos: ['Consulta, Préstamo y Devolución de Documentos', 'Formato oficial de control en Archivo de Gestión y Archivo Central'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Cuadro de clasificación, tiempos de retención y disposición final'],
@@ -1198,12 +1266,17 @@
         }
 
         // =========================================================================
-        // RENDERIZADO DE SELECTORES Y VISTAS (FILTRADAS POR DEPENDENCIA SI ES OFICINA)
+        // RENDERIZADO DE SELECTORES Y VISTAS
         // =========================================================================
         function getVisibleRadicados() {
             if (!state.currentUser) return [];
             if (isOficina()) {
-                return state.radicados.filter(r => r.dependencia === state.currentUser.dependencia);
+                const dep = state.currentUser.dependencia;
+                return state.radicados.filter(r => {
+                    const traza = ensureTraza(r);
+                    const estuvoEnOficina = traza.some(t => t.origen === dep || t.destino === dep);
+                    return r.dependencia === dep || estuvoEnOficina;
+                });
             }
             return state.radicados;
         }
@@ -1246,12 +1319,11 @@
 
         function populateSelects() {
             const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
-            ['rad-dependencia', 'usr-dep'].forEach(id => {
+            ['rad-dependencia', 'usr-dep', 'traza-nueva-dep'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = depOptions;
             });
 
-            // Si es usuario de oficina, bloquear selector de dependencia a su propia oficina
             ['fuid-dependencia', 'prest-dep'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -1282,7 +1354,6 @@
                 if (el) el.innerHTML = serieOptions;
             });
 
-            // Prefijar datos de solicitud en Préstamos
             const ordenEl = document.getElementById('prest-orden');
             if (ordenEl) ordenEl.value = String(state.prestamos.length + 1).padStart(3, '0');
             const solEl = document.getElementById('prest-solicitante');
@@ -1300,13 +1371,13 @@
         function renderDashboard() {
             const rads = getVisibleRadicados();
             const total = rads.length;
-            const respondidos = rads.filter(r => r.estado === 'Respondido').length;
-            const pendientes = total - respondidos;
+            const cerrados = rads.filter(r => r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final').length;
+            const pendientes = total - cerrados;
 
             document.getElementById('kpi-total').textContent = total;
             document.getElementById('kpi-total-sub').textContent = isOficina() ? `Oficina: ${state.currentUser.dependencia}` : 'Entradas, salidas e internos';
             document.getElementById('kpi-pendientes').textContent = pendientes;
-            document.getElementById('kpi-respondidos').textContent = respondidos;
+            document.getElementById('kpi-respondidos').textContent = cerrados;
             document.getElementById('kpi-fuid').textContent = getVisibleFuid().length;
             document.getElementById('badge-pendientes').textContent = pendientes;
 
@@ -1315,7 +1386,7 @@
                 <tr class="hover:bg-slate-50">
                     <td class="py-2.5 px-3 font-mono font-bold text-blue-700">${r.numero}</td>
                     <td class="py-2.5 px-3 font-medium text-slate-700 truncate max-w-[200px]">${r.asunto}</td>
-                    <td class="py-2.5 px-3 text-slate-500">${r.dependencia}</td>
+                    <td class="py-2.5 px-3 text-slate-600 font-medium">${r.dependencia}</td>
                     <td class="py-2.5 px-3">${badgeEstado(r.estado)}</td>
                 </tr>
             `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Aún no hay radicados asignados</td></tr>`;
@@ -1340,9 +1411,10 @@
         }
 
         function badgeEstado(est) {
+            if (est === 'Archivado / Destino Final') return `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">Destino Final / Archivo</span>`;
             if (est === 'Respondido') return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Respondido</span>`;
-            if (est === 'En Trámite') return `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">En Trámite</span>`;
-            return `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Pendiente</span>`;
+            if (est === 'En Trámite') return `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">Recibido / En Trámite</span>`;
+            return `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Pendiente Recibir</span>`;
         }
 
         // =========================================================================
@@ -1357,25 +1429,42 @@
             btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Guardando...`;
 
             const numero = document.getElementById('preview-consecutivo').textContent;
+            const fechaActual = new Date().toISOString().split('T')[0];
+            const horaActual = new Date().toTimeString().slice(0, 5);
+            const depDestino = document.getElementById('rad-dependencia').value;
+            const tipoCom = document.getElementById('rad-tipo').value;
+            const foliosVal = parseInt(document.getElementById('rad-folios').value) || 1;
+
             const fileInput = document.getElementById('rad-archivo');
             let archivoUrl = '';
             if (fileInput.files[0]) {
                 archivoUrl = await uploadFileToStorage(fileInput.files[0], 'radicados') || '';
             }
 
+            const trazaInicial = [{
+                fecha: `${fechaActual} ${horaActual}`,
+                origen: 'Ventanilla Única',
+                destino: depDestino,
+                accion: 'Radicación Inicial',
+                usuario: state.currentUser?.nombre || 'Ventanilla Única',
+                observacion: `Radicado ${tipoCom} con ${foliosVal} folio(s) remitido a ${depDestino}.`
+            }];
+
             const nuevo = {
                 numero,
-                fecha: new Date().toISOString().split('T')[0],
-                hora: new Date().toTimeString().slice(0, 5),
-                tipo: document.getElementById('rad-tipo').value,
-                dependencia: document.getElementById('rad-dependencia').value,
+                fecha: fechaActual,
+                hora: horaActual,
+                tipo: tipoCom,
+                dependencia: depDestino,
                 remitente: document.getElementById('rad-remitente').value.trim(),
                 contacto: document.getElementById('rad-contacto').value.trim(),
                 asunto: document.getElementById('rad-asunto').value.trim(),
                 serie: document.getElementById('rad-serie').value,
-                folios: parseInt(document.getElementById('rad-folios').value) || 1,
+                folios: foliosVal,
                 plazo: parseInt(document.getElementById('rad-plazo').value) || 15,
                 estado: 'Pendiente',
+                destino_final: `En trámite — ${depDestino}`,
+                trazabilidad: trazaInicial,
                 archivo_url: archivoUrl,
                 respuesta_texto: '',
                 respuesta_url: ''
@@ -1387,7 +1476,7 @@
                 if (error) {
                     notify(`Error al guardar en Supabase: ${error.message}`, 'error');
                     btn.disabled = false;
-                    btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Sticker`;
+                    btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar, Iniciar Traza y Sticker`;
                     return;
                 }
                 if (data) saved = data;
@@ -1396,17 +1485,16 @@
             state.radicados.unshift(saved);
             await logAudit('RADICACIÓN', `Radicado ${numero} (${nuevo.tipo}) asignado a ${nuevo.dependencia}`);
             generarStickerPDF(saved);
-            notify(`Radicado ${numero} registrado y sticker descargado`);
+            notify(`Radicado ${numero} registrado con trazabilidad iniciada`);
             e.target.reset();
             refreshAllViews();
 
             btn.disabled = false;
-            btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Sticker`;
+            btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar, Iniciar Traza y Sticker`;
         });
 
         function generarStickerPDF(rad) {
             const { jsPDF } = window.jspdf;
-            // Sticker horizontal proporcional 75mm ancho x 42mm alto para margen superior derecho
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [75, 42] });
             const c = state.config;
 
@@ -1414,7 +1502,6 @@
             doc.setLineWidth(0.35);
             doc.rect(1.5, 1.5, 72, 39);
 
-            // Encabezado entidad
             doc.setFillColor(15, 23, 42);
             doc.rect(1.5, 1.5, 72, 7.5, 'F');
             doc.setTextColor(255, 255, 255);
@@ -1425,7 +1512,6 @@
             doc.setFontSize(5);
             doc.text(`VENTANILLA ÚNICA • ${c.nit || 'LEY 594'}`, 37.5, 7.8, { align: 'center' });
 
-            // Número de radicado destacado
             doc.setTextColor(15, 23, 42);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(9.5);
@@ -1436,7 +1522,6 @@
             doc.setLineWidth(0.2);
             doc.line(3, 15, 72, 15);
 
-            // Datos compactos sin desbordar
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(6);
             doc.text(`Fecha: ${rad.fecha} ${rad.hora || ''}`, 3.5, 18.8);
@@ -1459,7 +1544,7 @@
         }
 
         // =========================================================================
-        // BANDEJA Y RESPUESTAS
+        // BANDEJA, HOJA DE RUTA / TRAZABILIDAD Y DESTINO FINAL
         // =========================================================================
         function renderBandeja() {
             const q = (document.getElementById('filter-search').value || '').toLowerCase();
@@ -1473,26 +1558,189 @@
                 return matchQ && matchDep && matchEst;
             });
 
-            document.getElementById('bandeja-tbody').innerHTML = filtered.length ? filtered.map(r => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-3 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">${r.numero}</td>
-                    <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${r.fecha}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium text-[11px]">${r.tipo}</span></td>
-                    <td class="py-3 px-4">
-                        <p class="font-bold text-slate-800">${r.remitente}</p>
-                        <p class="text-slate-500 truncate max-w-xs">${r.asunto}</p>
-                    </td>
-                    <td class="py-3 px-4 text-slate-600">${r.dependencia}</td>
-                    <td class="py-3 px-4">${badgeEstado(r.estado)}</td>
-                    <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                        <button onclick='generarStickerPDF(${JSON.stringify(r).replace(/'/g, "&#39;")})' title="Descargar Sticker 75x42mm" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fas fa-tag"></i></button>
-                        ${r.archivo_url ? `<a href="${r.archivo_url}" target="_blank" title="Ver Anexo" class="inline-block p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700"><i class="fas fa-paperclip"></i></a>` : ''}
-                        <button onclick="openModalRespuesta(${r.id})" title="Responder / Generar Oficio PDF" class="px-2.5 py-1.5 rounded-lg brand-btn text-[11px] font-bold">
-                            <i class="fas fa-reply"></i> Responder
-                        </button>
-                    </td>
-                </tr>
-            `).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay radicados para mostrar en esta bandeja</td></tr>`;
+            document.getElementById('bandeja-tbody').innerHTML = filtered.length ? filtered.map(r => {
+                const traza = ensureTraza(r);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">${r.numero}</td>
+                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${r.fecha}<br><span class="text-[10px]">${r.tipo} • ${r.folios} fol.</span></td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-800">${r.remitente}</p>
+                            <p class="text-slate-500 truncate max-w-xs">${r.asunto}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="font-semibold text-slate-700">${r.dependencia}</span>
+                            <p class="text-[10px] text-slate-400">${traza.length} paso(s) en traza</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            ${badgeEstado(r.estado)}
+                            ${r.destino_final ? `<p class="text-[10px] text-slate-500 mt-1 truncate max-w-[170px]">${r.destino_final}</p>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="openModalTrazabilidad(${r.id})" title="Ver / Registrar Hoja de Ruta y Destino Final" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">
+                                <i class="fas fa-route"></i> Traza (${traza.length})
+                            </button>
+                            <button onclick='generarStickerPDF(${JSON.stringify(r).replace(/'/g, "&#39;")})' title="Descargar Sticker 75x42mm" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"><i class="fas fa-tag"></i></button>
+                            ${r.archivo_url ? `<a href="${r.archivo_url}" target="_blank" title="Ver Anexo" class="inline-block p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700"><i class="fas fa-paperclip"></i></a>` : ''}
+                            <button onclick="openModalRespuesta(${r.id})" title="Responder / Generar Oficio PDF" class="px-2.5 py-1.5 rounded-lg brand-btn text-[11px] font-bold">
+                                <i class="fas fa-reply"></i> Responder
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay radicados para mostrar en esta bandeja</td></tr>`;
+        }
+
+        function toggleTrazaFields() {
+            const acc = document.getElementById('traza-accion').value;
+            document.getElementById('traza-destino-wrap').classList.toggle('hidden', !acc.includes('Traslado'));
+            document.getElementById('traza-final-wrap').classList.toggle('hidden', !acc.includes('Destino Final'));
+        }
+
+        function openModalTrazabilidad(id) {
+            const rad = state.radicados.find(r => r.id === id);
+            if (!rad) return;
+            state.activeTrazaRadId = id;
+            rad.trazabilidad = ensureTraza(rad);
+
+            document.getElementById('traza-rad-id').value = id;
+            document.getElementById('traza-modal-sub').textContent = `${rad.numero} • Serie TRD: ${rad.serie || 'No asignada'}`;
+
+            document.getElementById('traza-resumen-card').innerHTML = `
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Remitente / Asunto</span>
+                    <p class="font-bold text-slate-800">${rad.remitente}</p>
+                    <p class="text-slate-600">${rad.asunto}</p>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Ubicación / Oficina Actual</span>
+                    <p class="font-bold text-blue-700">${rad.dependencia}</p>
+                    <p class="text-slate-500">Folios: ${rad.folios} • Plazo: ${rad.plazo} días</p>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Estado y Destino Final</span>
+                    <div class="mt-0.5">${badgeEstado(rad.estado)}</div>
+                    <p class="text-slate-600 mt-1 font-medium">${rad.destino_final || 'En gestión de oficina'}</p>
+                </div>
+            `;
+
+            document.getElementById('traza-timeline').innerHTML = rad.trazabilidad.map((t, idx) => `
+                <div class="relative">
+                    <span class="w-3.5 h-3.5 rounded-full ${idx === rad.trazabilidad.length - 1 ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-400'} absolute -left-[31px] top-1"></span>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-slate-800">${idx + 1}. ${t.accion}</span>
+                            <span class="font-mono text-[11px] text-slate-500">${t.fecha}</span>
+                        </div>
+                        <p class="text-slate-600"><span class="font-semibold">Origen:</span> ${t.origen} → <span class="font-semibold text-blue-700">Destino:</span> ${t.destino}</p>
+                        <p class="text-slate-700 mt-1">${t.observacion}</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Registrado por: ${t.usuario}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            toggleTrazaFields();
+            const m = document.getElementById('modal-trazabilidad');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModalTrazabilidad() {
+            const m = document.getElementById('modal-trazabilidad');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        document.getElementById('form-traza-evento').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('traza-rad-id').value);
+            const rad = state.radicados.find(r => r.id === id);
+            if (!rad) return;
+
+            const accion = document.getElementById('traza-accion').value;
+            const nota = document.getElementById('traza-nota').value.trim();
+            const fechaHora = `${new Date().toISOString().split('T')[0]} ${new Date().toTimeString().slice(0, 5)}`;
+            const origenActual = rad.dependencia;
+
+            let nuevaDep = origenActual;
+            let nuevoEstado = rad.estado;
+            let nuevoDestinoFinal = rad.destino_final || `En gestión — ${origenActual}`;
+
+            if (accion.includes('Acuse de Recibo')) {
+                nuevoEstado = 'En Trámite';
+                nuevoDestinoFinal = `Recibido en ${origenActual}`;
+            } else if (accion.includes('Traslado')) {
+                nuevaDep = document.getElementById('traza-nueva-dep').value;
+                nuevoEstado = 'Pendiente';
+                nuevoDestinoFinal = `Trasladado a ${nuevaDep}`;
+            } else if (accion.includes('Concepto')) {
+                nuevoEstado = 'En Trámite';
+            } else if (accion.includes('Destino Final')) {
+                const disp = document.getElementById('traza-destino-final').value;
+                nuevoEstado = 'Archivado / Destino Final';
+                nuevoDestinoFinal = disp;
+            }
+
+            const evento = {
+                fecha: fechaHora,
+                origen: origenActual,
+                destino: accion.includes('Destino Final') ? nuevoDestinoFinal : nuevaDep,
+                accion,
+                usuario: state.currentUser?.nombre || 'Usuario',
+                observacion: nota
+            };
+
+            const nuevaTraza = [...ensureTraza(rad), evento];
+            const updates = {
+                dependencia: nuevaDep,
+                estado: nuevoEstado,
+                destino_final: nuevoDestinoFinal,
+                trazabilidad: nuevaTraza
+            };
+
+            if (state.cloudOnline) {
+                const { error } = await sb.from('radicados').update(updates).eq('id', id);
+                if (error) { notify(`Error al actualizar trazabilidad: ${error.message}`, 'error'); return; }
+            }
+
+            Object.assign(rad, updates);
+            await logAudit('TRAZABILIDAD', `${rad.numero}: ${accion} (${origenActual} -> ${evento.destino})`);
+            document.getElementById('traza-nota').value = '';
+            openModalTrazabilidad(id);
+            refreshAllViews();
+            notify('Movimiento registrado en la hoja de ruta del documento');
+        });
+
+        function descargarCertificadoTrazabilidadPDF() {
+            const rad = state.radicados.find(r => r.id === state.activeTrazaRadId);
+            if (!rad) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+            const c = state.config;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 108, 16, { align: 'center' });
+            doc.setFontSize(9.5);
+            doc.text('HOJA DE RUTA Y CERTIFICADO DE TRAZABILIDAD DOCUMENTAL (LEY 594 DE 2000)', 108, 22, { align: 'center' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.text(`Radicado: ${rad.numero}   |   Fecha Ingreso: ${rad.fecha} ${rad.hora || ''}   |   Folios: ${rad.folios}`, 14, 31);
+            doc.text(`Remitente: ${rad.remitente}   |   Asunto: ${rad.asunto}`, 14, 36);
+            doc.text(`Serie TRD: ${rad.serie || 'N/A'}   |   Destino Final Actual: ${rad.destino_final || rad.dependencia}`, 14, 41);
+
+            const traza = ensureTraza(rad);
+            doc.autoTable({
+                startY: 46,
+                styles: { fontSize: 7.5, cellPadding: 2 },
+                headStyles: { fillColor: [15, 23, 42] },
+                head: [['Paso', 'Fecha / Hora', 'Origen', 'Destino', 'Acción / Movimiento', 'Observaciones', 'Responsable']],
+                body: traza.map((t, i) => [i + 1, t.fecha, t.origen, t.destino, t.accion, t.observacion, t.usuario])
+            });
+
+            doc.save(`Hoja_de_Ruta_${rad.numero}.pdf`);
+            notify(`Hoja de ruta de ${rad.numero} descargada`);
         }
 
         function openModalRespuesta(id) {
@@ -1605,16 +1853,32 @@
 
             doc.save(`Respuesta_${rad.numero}.pdf`);
 
+            const fechaHora = `${new Date().toISOString().split('T')[0]} ${new Date().toTimeString().slice(0, 5)}`;
+            const trazaResp = [...ensureTraza(rad), {
+                fecha: fechaHora,
+                origen: rad.dependencia,
+                destino: rad.remitente,
+                accion: 'Emisión de Respuesta Oficial (PDF)',
+                usuario: firmante,
+                observacion: `Oficio de respuesta proyectado y firmado por ${firmante} (${cargo}).`
+            }];
+
+            const updates = {
+                estado: 'Respondido',
+                respuesta_texto: texto,
+                destino_final: `Respondido por ${rad.dependencia} (Pendiente archivo FUID)`,
+                trazabilidad: trazaResp
+            };
+
             if (state.cloudOnline) {
-                await sb.from('radicados').update({ estado: 'Respondido', respuesta_texto: texto }).eq('id', id);
+                await sb.from('radicados').update(updates).eq('id', id);
             }
-            rad.estado = 'Respondido';
-            rad.respuesta_texto = texto;
+            Object.assign(rad, updates);
 
             await logAudit('RESPUESTA OFICIAL', `Oficio PDF generado para radicado ${rad.numero} por ${firmante}`);
             closeModalRespuesta();
             refreshAllViews();
-            notify(`Oficio de respuesta generado y radicado ${rad.numero} cerrado`);
+            notify(`Oficio generado y registrado en la trazabilidad de ${rad.numero}`);
         });
 
         // =========================================================================
@@ -2004,7 +2268,7 @@
         }
 
         // =========================================================================
-        // EXPORTACIONES A EXCEL Y PLANILLA PDF DE PRÉSTAMOS
+        // EXPORTACIONES A EXCEL Y PLANILLA PDF
         // =========================================================================
         function downloadExcel(rows, sheetName, filename) {
             if (!rows.length) { notify('No hay registros para exportar', 'info'); return; }
@@ -2018,10 +2282,12 @@
         function exportRadicadosExcel() {
             const rows = getVisibleRadicados().map(r => ({
                 Radicado: r.numero, Fecha: r.fecha, Hora: r.hora || '', Tipo: r.tipo,
-                Remitente: r.remitente, Asunto: r.asunto, Dependencia: r.dependencia,
-                Serie_TRD: r.serie || '', Folios: r.folios, Estado: r.estado
+                Remitente: r.remitente, Asunto: r.asunto, Oficina_Actual: r.dependencia,
+                Serie_TRD: r.serie || '', Folios: r.folios, Estado: r.estado,
+                Destino_Final: r.destino_final || '',
+                Movimientos_Traza: ensureTraza(r).map(t => `${t.fecha}: ${t.accion} (${t.origen} -> ${t.destino})`).join(' | ')
             }));
-            downloadExcel(rows, 'Radicados', `Reporte_Radicados_${new Date().toISOString().split('T')[0]}.xlsx`);
+            downloadExcel(rows, 'Trazabilidad_Radicados', `Trazabilidad_Radicados_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         function exportFuidExcel() {
