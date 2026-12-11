@@ -798,34 +798,48 @@
         // =========================================================================
         // AUTENTICACIÓN Y NAVEGACIÓN
         // =========================================================================
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const u = document.getElementById('login-user').value.trim();
-            const p = document.getElementById('login-pass').value.trim();
-            const found = state.usuarios.find(x => x.usuario === u && x.pass === p);
-            if (!found) {
-                notify('Credenciales incorrectas. Verifica usuario y contraseña.', 'error');
-                return;
-            }
-            state.currentUser = found;
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('login-user').value.trim().toLowerCase();
+    const p = document.getElementById('login-pass').value.trim();
 
-            document.getElementById('user-display-name').textContent = found.nombre;
-            document.getElementById('user-display-role').textContent = `${found.rol.toUpperCase()} • ${found.dependencia || 'General'}`;
-            document.getElementById('user-avatar').textContent = found.nombre.slice(0, 2).toUpperCase();
+    const { data: dbUsers, error } = await sb.from('usuarios').select('*');
+    if (error) {
+        notify(`Error Supabase: ${error.message}`, 'error');
+        return;
+    }
 
-            if (found.rol !== 'admin') {
-                document.getElementById('admin-menu-group').classList.add('hidden');
-            } else {
-                document.getElementById('admin-menu-group').classList.remove('hidden');
-            }
+    const lista = (dbUsers && dbUsers.length) ? dbUsers : state.usuarios;
+    const found = lista.find(x => {
+        const dbUser = String(x.usuario || x.username || '').trim().toLowerCase();
+        const dbPass = String(x.pass || x.password || x.clave || '').trim();
+        return dbUser === u && dbPass === p;
+    });
 
-            await logAudit('INICIO DE SESIÓN', `Ingreso exitoso del usuario ${found.usuario}`);
-            refreshAllViews();
-        });
+    if (!found) {
+        notify(`Usuario o clave no coinciden (Registros leídos: ${lista.length})`, 'error');
+        return;
+    }
 
-        function logout() {
+    found.usuario = found.usuario || found.username;
+    state.currentUser = found;
+
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+
+    document.getElementById('user-display-name').textContent = found.nombre || found.usuario;
+    document.getElementById('user-display-role').textContent = `${(found.rol || 'admin').toUpperCase()} • ${found.dependencia || 'General'}`;
+    document.getElementById('user-avatar').textContent = (found.nombre || found.usuario).slice(0, 2).toUpperCase();
+
+    if (found.rol !== 'admin') {
+        document.getElementById('admin-menu-group').classList.add('hidden');
+    } else {
+        document.getElementById('admin-menu-group').classList.remove('hidden');
+    }
+
+    await logAudit('INICIO DE SESIÓN', `Ingreso exitoso del usuario ${found.usuario}`);
+    refreshAllViews();
+}); {
             state.currentUser = null;
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
