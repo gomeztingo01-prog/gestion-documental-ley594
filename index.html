@@ -33,32 +33,48 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm"></div>
 
     <!-- PANTALLA DE LOGIN -->
-    <div id="login-screen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+    <div id="login-screen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 my-auto">
             <div id="login-header-bg" class="p-8 text-center text-white relative brand-sidebar">
                 <div id="login-logo-box" class="w-16 h-16 bg-white/10 backdrop-blur rounded-2xl mx-auto flex items-center justify-center mb-4 border border-white/20 overflow-hidden">
                     <i class="fas fa-archive text-3xl text-blue-400"></i>
                 </div>
                 <h1 id="login-entidad-titulo" class="text-xl font-extrabold tracking-tight">SGD PROFESIONAL</h1>
                 <p id="login-entidad-subtitulo" class="text-xs text-slate-300 mt-1">Gestión Documental Integral • Ley 594 de 2000</p>
-                <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px]">
-                    <span id="db-dot-login" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="db-text-login">Conectando a Supabase...</span>
+                <div class="mt-3 flex flex-col items-center gap-1.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px]">
+                        <span id="db-dot-login" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="db-text-login">Verificando conexión...</span>
+                    </div>
+                    <button type="button" onclick="toggleDbConfig()" class="text-[11px] text-blue-300 hover:text-white underline">
+                        <i class="fas fa-database mr-1"></i> Configurar URL / API Key Supabase
+                    </button>
                 </div>
             </div>
+
+            <!-- PANEL DESPLEGABLE CONEXIÓN SUPABASE -->
+            <div id="db-config-panel" class="hidden bg-slate-100 px-6 py-4 border-b border-slate-200 space-y-2.5">
+                <p class="text-[11px] font-bold text-slate-700">Credenciales de tu Proyecto Supabase (Settings → API):</p>
+                <input type="text" id="input-sb-url" placeholder="Project URL (https://xxxx.supabase.co)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                <input type="text" id="input-sb-key" placeholder="Anon Public Key (eyJhbGci...)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                <button type="button" onclick="saveDbConfig()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                    Conectar y Guardar Credenciales
+                </button>
+            </div>
+
             <form id="login-form" class="p-8 space-y-5">
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Usuario Institucional</label>
                     <div class="relative">
                         <i class="fas fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                        <input type="text" id="login-user" required placeholder="Ej: admin" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="text" id="login-user" required placeholder="Ej: etintinago" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Contraseña</label>
                     <div class="relative">
                         <i class="fas fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                        <input type="password" id="login-pass" required placeholder="••••••••" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="password" id="login-pass" required placeholder="••••••••••" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm brand-btn shadow-lg transition flex items-center justify-center gap-2">
@@ -134,10 +150,10 @@
 
             <div class="p-4 border-t border-white/10 bg-black/20">
                 <div class="flex items-center gap-3 mb-3">
-                    <div class="w-9 h-9 rounded-full bg-blue-500/20 border border-blue-400/30 flex items-center justify-center font-bold text-sm text-blue-300" id="user-avatar">AD</div>
+                    <div class="w-9 h-9 rounded-full bg-blue-500/20 border border-blue-400/30 flex items-center justify-center font-bold text-sm text-blue-300" id="user-avatar">ET</div>
                     <div class="min-w-0 flex-1">
-                        <p id="user-display-name" class="text-xs font-bold truncate">Administrador</p>
-                        <p id="user-display-role" class="text-[11px] text-slate-400 truncate">Dirección General</p>
+                        <p id="user-display-name" class="text-xs font-bold truncate">Edgar Hernan Gomez</p>
+                        <p id="user-display-role" class="text-[11px] text-slate-400 truncate">ADMIN • Dirección General</p>
                     </div>
                 </div>
                 <div class="flex gap-2">
@@ -153,15 +169,14 @@
 
         <!-- CONTENIDO PRINCIPAL -->
         <main class="flex-1 flex flex-col min-w-0">
-            <!-- TOPBAR -->
             <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10">
                 <div>
                     <h1 id="page-title" class="text-lg font-extrabold text-slate-800">Panel de Control Documental</h1>
                     <p id="page-subtitle" class="text-xs text-slate-500">Indicadores en tiempo real y cumplimiento Ley 594</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <div id="header-conn-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                        <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         <span id="header-nit-badge">Nube Conectada</span>
                     </div>
                     <button onclick="switchTab('ventanilla')" class="px-4 py-2 rounded-xl text-xs font-bold brand-btn shadow-sm flex items-center gap-2">
@@ -170,7 +185,6 @@
                 </div>
             </header>
 
-            <!-- CONTENEDOR DE VISTAS -->
             <div class="p-6 flex-1 space-y-6 max-w-7xl w-full mx-auto">
 
                 <!-- 1. DASHBOARD -->
@@ -641,19 +655,46 @@
 
     <script>
         // =========================================================================
-        // CONEXIÓN SUPABASE
+        // CONEXIÓN SUPABASE (Con soporte dinámico desde localStorage o constantes)
         // =========================================================================
-        const SUPABASE_URL = 'https://wvhqoniyvffgsvsqpdrf.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aHFvbml5dmZmZ3N2c3FwZHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMzU3NzEsImV4cCI6MjA5MTcxMTc3MX0.x3r4-jZsh8a92c-bN4n9f84iH-n741K22E_o6a6mQ_I';
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const DEFAULT_SUPABASE_URL = 'https://wvhqoniyvffgsvsqpdrf.supabase.co';
+        const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aHFvbml5dmZmZ3N2c3FwZHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMzU3NzEsImV4cCI6MjA5MTcxMTc3MX0.x3r4-jZsh8a92c-bN4n9f84iH-n741K22E_o6a6mQ_I';
 
-        // ESTADO GLOBAL
+        let activeSbUrl = localStorage.getItem('sgd_sb_url') || DEFAULT_SUPABASE_URL;
+        let activeSbKey = localStorage.getItem('sgd_sb_key') || DEFAULT_SUPABASE_KEY;
+        let sb = window.supabase.createClient(activeSbUrl, activeSbKey);
+
+        function toggleDbConfig() {
+            const p = document.getElementById('db-config-panel');
+            p.classList.toggle('hidden');
+            document.getElementById('input-sb-url').value = activeSbUrl;
+            document.getElementById('input-sb-key').value = activeSbKey;
+        }
+
+        function saveDbConfig() {
+            const u = document.getElementById('input-sb-url').value.trim();
+            const k = document.getElementById('input-sb-key').value.trim();
+            if (!u.startsWith('http') || k.length < 20) {
+                notify('Ingresa una Project URL y Anon Key válidas de Supabase', 'error');
+                return;
+            }
+            localStorage.setItem('sgd_sb_url', u);
+            localStorage.setItem('sgd_sb_key', k);
+            activeSbUrl = u;
+            activeSbKey = k;
+            sb = window.supabase.createClient(activeSbUrl, activeSbKey);
+            document.getElementById('db-config-panel').classList.add('hidden');
+            syncFromSupabase(true);
+        }
+
+        // ESTADO GLOBAL (Con credenciales originales etintinago / gestiondoc)
         let state = {
             currentUser: null,
+            cloudOnline: false,
             config: {
                 id: 1,
-                nombre_entidad: 'ALCALDÍA / ENTIDAD DEMO',
-                subtitulo: 'Sistema de Gestión Documental — Ley 594',
+                nombre_entidad: 'SISTEMA DE GESTIÓN DOCUMENTAL',
+                subtitulo: 'Cumplimiento Ley 594 de 2000',
                 nit: '891.500.000-1',
                 ciudad: 'Popayán, Cauca',
                 direccion: 'Calle Principal # 10-20',
@@ -664,7 +705,8 @@
                 color_secundario: '#2563eb'
             },
             usuarios: [
-                { id: 1, nombre: 'Administrador General', usuario: 'admin', pass: 'admin123', rol: 'admin', dependencia: 'Dirección General' }
+                { id: 1, nombre: 'Edgar Hernan Gomez Tintinago', usuario: 'etintinago', pass: 'gestiondoc', rol: 'admin', dependencia: 'Dirección General' },
+                { id: 2, nombre: 'Administrador General', usuario: 'admin', pass: 'admin123', rol: 'admin', dependencia: 'Dirección General' }
             ],
             dependencias: ['Dirección General', 'Secretaría General', 'Ventanilla Única', 'Archivo Central', 'Talento Humano', 'Financiera'],
             trd: [
@@ -695,6 +737,29 @@
             setTimeout(() => el.remove(), 4200);
         }
 
+        function setConnectionStatus(online, detail = '') {
+            state.cloudOnline = online;
+            const dotLogin = document.getElementById('db-dot-login');
+            const textLogin = document.getElementById('db-text-login');
+            const pill = document.getElementById('header-conn-pill');
+            const dotHead = document.getElementById('header-conn-dot');
+            const badgeHead = document.getElementById('header-nit-badge');
+
+            if (online) {
+                dotLogin.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                textLogin.textContent = 'Supabase Conectado';
+                pill.className = 'hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold';
+                dotHead.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                badgeHead.textContent = state.config.nit ? `Nube OK • NIT: ${state.config.nit}` : 'Nube Conectada';
+            } else {
+                dotLogin.className = 'w-2 h-2 rounded-full bg-amber-400';
+                textLogin.textContent = detail || 'Modo Local (Configura Supabase arriba)';
+                pill.className = 'hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
+                dotHead.className = 'w-2 h-2 rounded-full bg-amber-500';
+                badgeHead.textContent = 'Modo Local';
+            }
+        }
+
         function applyBranding() {
             const c = state.config;
             document.documentElement.style.setProperty('--brand-primary', c.color_primario || '#0f172a');
@@ -704,7 +769,6 @@
             document.getElementById('login-entidad-subtitulo').textContent = c.subtitulo || 'Ley 594 de 2000';
             document.getElementById('sidebar-entidad').textContent = c.nombre_entidad || 'ENTIDAD';
             document.getElementById('sidebar-subtitulo').textContent = c.subtitulo || 'Gestión Documental';
-            document.getElementById('header-nit-badge').textContent = c.nit ? `NIT: ${c.nit}` : 'Nube Conectada';
 
             if (c.logo_url) {
                 const imgHtml = `<img src="${c.logo_url}" class="w-full h-full object-contain bg-white p-1">`;
@@ -720,7 +784,6 @@
                 fprev.classList.remove('hidden');
             }
 
-            // Rellenar formulario branding
             document.getElementById('cfg-entidad').value = c.nombre_entidad || '';
             document.getElementById('cfg-subtitulo').value = c.subtitulo || '';
             document.getElementById('cfg-nit').value = c.nit || '';
@@ -736,9 +799,16 @@
         // =========================================================================
         async function syncFromSupabase(manual = false) {
             try {
-                const [cfgRes, usrRes, depRes, trdRes, radRes, fuidRes, prestRes, audRes] = await Promise.all([
+                const usrTest = await sb.from('usuarios').select('*');
+                if (usrTest.error) {
+                    setConnectionStatus(false, 'Sin conexión a Supabase (Modo Local activo)');
+                    applyBranding();
+                    refreshAllViews();
+                    return;
+                }
+
+                const [cfgRes, depRes, trdRes, radRes, fuidRes, prestRes, audRes] = await Promise.all([
                     sb.from('configuracion').select('*').limit(1).maybeSingle(),
-                    sb.from('usuarios').select('*').order('id'),
                     sb.from('dependencias').select('*').order('nombre'),
                     sb.from('trd').select('*').order('codigo'),
                     sb.from('radicados').select('*').order('id', { ascending: false }),
@@ -747,8 +817,8 @@
                     sb.from('auditoria_sgd').select('*').order('id', { ascending: false }).limit(150)
                 ]);
 
+                if (usrTest.data && usrTest.data.length) state.usuarios = usrTest.data;
                 if (cfgRes.data) state.config = { ...state.config, ...cfgRes.data };
-                if (usrRes.data && usrRes.data.length) state.usuarios = usrRes.data;
                 if (depRes.data && depRes.data.length) state.dependencias = depRes.data.map(d => d.nombre);
                 if (trdRes.data && trdRes.data.length) state.trd = trdRes.data;
                 if (radRes.data) state.radicados = radRes.data;
@@ -756,16 +826,14 @@
                 if (prestRes.data) state.prestamos = prestRes.data;
                 if (audRes.data) state.auditoria = audRes.data;
 
-                document.getElementById('db-dot-login').className = 'w-2 h-2 rounded-full bg-emerald-400';
-                document.getElementById('db-text-login').textContent = 'Supabase Conectado';
-
+                setConnectionStatus(true);
                 applyBranding();
                 refreshAllViews();
-                if (manual) notify('Datos sincronizados con la nube');
+                if (manual) notify('Datos sincronizados con Supabase');
             } catch (err) {
-                console.error(err);
-                document.getElementById('db-dot-login').className = 'w-2 h-2 rounded-full bg-red-400';
-                document.getElementById('db-text-login').textContent = 'Modo Local (Sin conexión)';
+                setConnectionStatus(false, 'Sin alcance de red a Supabase');
+                applyBranding();
+                refreshAllViews();
             }
         }
 
@@ -779,16 +847,25 @@
             };
             state.auditoria.unshift(entry);
             renderAuditoria();
-            await sb.from('auditoria_sgd').insert([entry]);
+            if (state.cloudOnline) {
+                await sb.from('auditoria_sgd').insert([entry]);
+            }
         }
 
         async function uploadFileToStorage(file, folder) {
             if (!file) return null;
+            if (!state.cloudOnline) {
+                return await new Promise(resolve => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(file);
+                });
+            }
             const ext = file.name.split('.').pop();
             const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
             const { error } = await sb.storage.from('documentos-sgd').upload(path, file, { upsert: true });
             if (error) {
-                notify(`Aviso Storage: ${error.message}. Verifica que el bucket 'documentos-sgd' sea público.`, 'error');
+                notify(`Aviso Storage: ${error.message}`, 'error');
                 return null;
             }
             const { data } = sb.storage.from('documentos-sgd').getPublicUrl(path);
@@ -796,50 +873,56 @@
         }
 
         // =========================================================================
-        // AUTENTICACIÓN Y NAVEGACIÓN
+        // AUTENTICACIÓN Y NAVEGACIÓN (Restaurada con etintinago / gestiondoc)
         // =========================================================================
-document.getElementById('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const u = document.getElementById('login-user').value.trim().toLowerCase();
-    const p = document.getElementById('login-pass').value.trim();
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value.trim().toLowerCase();
+            const p = document.getElementById('login-pass').value.trim();
 
-    const { data: dbUsers, error } = await sb.from('usuarios').select('*');
-    if (error) {
-        notify(`Error Supabase: ${error.message}`, 'error');
-        return;
-    }
+            let lista = state.usuarios;
+            try {
+                const { data: dbUsers, error } = await sb.from('usuarios').select('*');
+                if (!error && dbUsers && dbUsers.length) {
+                    lista = dbUsers;
+                    state.usuarios = dbUsers;
+                    setConnectionStatus(true);
+                }
+            } catch (_) {}
 
-    const lista = (dbUsers && dbUsers.length) ? dbUsers : state.usuarios;
-    const found = lista.find(x => {
-        const dbUser = String(x.usuario || x.username || '').trim().toLowerCase();
-        const dbPass = String(x.pass || x.password || x.clave || '').trim();
-        return dbUser === u && dbPass === p;
-    });
+            const found = lista.find(x => {
+                const dbUser = String(x.usuario || x.username || '').trim().toLowerCase();
+                const dbPass = String(x.pass || x.password || x.clave || '').trim();
+                return dbUser === u && dbPass === p;
+            });
 
-    if (!found) {
-        notify(`Usuario o clave no coinciden (Registros leídos: ${lista.length})`, 'error');
-        return;
-    }
+            if (!found) {
+                notify('Credenciales incorrectas. Verifica usuario y contraseña.', 'error');
+                return;
+            }
 
-    found.usuario = found.usuario || found.username;
-    state.currentUser = found;
+            found.usuario = found.usuario || found.username;
+            state.currentUser = found;
 
-    document.getElementById('login-screen').classList.add('hidden');
-    document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
 
-    document.getElementById('user-display-name').textContent = found.nombre || found.usuario;
-    document.getElementById('user-display-role').textContent = `${(found.rol || 'admin').toUpperCase()} • ${found.dependencia || 'General'}`;
-    document.getElementById('user-avatar').textContent = (found.nombre || found.usuario).slice(0, 2).toUpperCase();
+            document.getElementById('user-display-name').textContent = found.nombre || found.usuario;
+            document.getElementById('user-display-role').textContent = `${(found.rol || 'admin').toUpperCase()} • ${found.dependencia || 'General'}`;
+            document.getElementById('user-avatar').textContent = (found.nombre || found.usuario).slice(0, 2).toUpperCase();
 
-    if (found.rol !== 'admin') {
-        document.getElementById('admin-menu-group').classList.add('hidden');
-    } else {
-        document.getElementById('admin-menu-group').classList.remove('hidden');
-    }
+            if (found.rol !== 'admin') {
+                document.getElementById('admin-menu-group').classList.add('hidden');
+            } else {
+                document.getElementById('admin-menu-group').classList.remove('hidden');
+            }
 
-    await logAudit('INICIO DE SESIÓN', `Ingreso exitoso del usuario ${found.usuario}`);
-    refreshAllViews();
-}); {
+            logAudit('INICIO DE SESIÓN', `Ingreso exitoso del usuario ${found.usuario}`);
+            refreshAllViews();
+            notify(`Bienvenido, ${found.nombre || found.usuario}`);
+        });
+
+        function logout() {
             state.currentUser = null;
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
@@ -927,7 +1010,6 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
                 </tr>
             `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Aún no hay radicados registrados</td></tr>`;
 
-            // Barras por dependencia
             const counts = {};
             state.radicados.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
             const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -954,7 +1036,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
         }
 
         // =========================================================================
-        // VENTANILLA ÚNICA (CREAR RADICADO + STICKER PDF)
+        // VENTANILLA ÚNICA
         // =========================================================================
         document.getElementById('form-radicado').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -987,17 +1069,24 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
                 respuesta_url: ''
             };
 
-            const { data, error } = await sb.from('radicados').insert([nuevo]).select().single();
-            if (error) {
-                notify(`Error al guardar en Supabase: ${error.message}`, 'error');
-            } else {
-                state.radicados.unshift(data || nuevo);
-                await logAudit('RADICACIÓN', `Radicado ${numero} (${nuevo.tipo}) - ${nuevo.asunto}`);
-                generarStickerPDF(data || nuevo);
-                notify(`Radicado ${numero} registrado y comprobante generado`);
-                e.target.reset();
-                refreshAllViews();
+            let saved = { ...nuevo, id: Date.now() };
+            if (state.cloudOnline) {
+                const { data, error } = await sb.from('radicados').insert([nuevo]).select().single();
+                if (error) {
+                    notify(`Error al guardar en Supabase: ${error.message}`, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Comprobante`;
+                    return;
+                }
+                if (data) saved = data;
             }
+
+            state.radicados.unshift(saved);
+            await logAudit('RADICACIÓN', `Radicado ${numero} (${nuevo.tipo}) - ${nuevo.asunto}`);
+            generarStickerPDF(saved);
+            notify(`Radicado ${numero} registrado y comprobante generado`);
+            e.target.reset();
+            refreshAllViews();
 
             btn.disabled = false;
             btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar y Generar Comprobante`;
@@ -1097,6 +1186,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
         async function loadImageAsDataURL(url) {
             if (!url) return null;
+            if (url.startsWith('data:')) return url;
             try {
                 const res = await fetch(url);
                 const blob = await res.blob();
@@ -1112,7 +1202,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
         document.getElementById('form-respuesta').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const id = parseInt(document.getElementById('resp-rad-id').value);
+            const id = Number(document.getElementById('resp-rad-id').value);
             const rad = state.radicados.find(r => r.id === id);
             if (!rad) return;
 
@@ -1121,7 +1211,6 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
             const texto = document.getElementById('resp-texto').value.trim();
             const incluirFirma = document.getElementById('resp-incluir-firma').checked;
 
-            // Generar PDF Oficial con Membrete y Firma
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ unit: 'mm', format: 'letter' });
             const c = state.config;
@@ -1189,7 +1278,9 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
             doc.save(`Respuesta_${rad.numero}.pdf`);
 
-            await sb.from('radicados').update({ estado: 'Respondido', respuesta_texto: texto }).eq('id', id);
+            if (state.cloudOnline) {
+                await sb.from('radicados').update({ estado: 'Respondido', respuesta_texto: texto }).eq('id', id);
+            }
             rad.estado = 'Respondido';
             rad.respuesta_texto = texto;
 
@@ -1212,12 +1303,13 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
                 asunto: document.getElementById('fuid-asunto').value.trim(),
                 fecha_registro: new Date().toISOString().split('T')[0]
             };
-            const { data, error } = await sb.from('fuid').insert([item]).select().single();
-            if (error) {
-                notify(`Error FUID: ${error.message}`, 'error');
-                return;
+            let saved = { ...item, id: Date.now() };
+            if (state.cloudOnline) {
+                const { data, error } = await sb.from('fuid').insert([item]).select().single();
+                if (error) { notify(`Error FUID: ${error.message}`, 'error'); return; }
+                if (data) saved = data;
             }
-            state.fuid.unshift(data || item);
+            state.fuid.unshift(saved);
             await logAudit('INVENTARIO FUID', `Registrada Caja ${item.caja} / Carpeta ${item.carpeta} - ${item.asunto}`);
             e.target.reset();
             refreshAllViews();
@@ -1297,12 +1389,13 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
                 fecha_devolucion: document.getElementById('prest-devolucion').value,
                 estado: 'Prestado'
             };
-            const { data, error } = await sb.from('prestamos_archivo').insert([prest]).select().single();
-            if (error) {
-                notify(`Error al registrar préstamo: ${error.message}`, 'error');
-                return;
+            let saved = { ...prest, id: Date.now() };
+            if (state.cloudOnline) {
+                const { data, error } = await sb.from('prestamos_archivo').insert([prest]).select().single();
+                if (error) { notify(`Error al registrar préstamo: ${error.message}`, 'error'); return; }
+                if (data) saved = data;
             }
-            state.prestamos.unshift(data || prest);
+            state.prestamos.unshift(saved);
             await logAudit('PRÉSTAMO ARCHIVO', `Unidad ${prest.codigo_unidad} prestada a ${prest.solicitante}`);
             e.target.reset();
             renderPrestamos();
@@ -1310,7 +1403,9 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
         });
 
         async function devolverPrestamo(id) {
-            await sb.from('prestamos_archivo').update({ estado: 'Devuelto' }).eq('id', id);
+            if (state.cloudOnline) {
+                await sb.from('prestamos_archivo').update({ estado: 'Devuelto' }).eq('id', id);
+            }
             const item = state.prestamos.find(p => p.id === id);
             if (item) {
                 item.estado = 'Devuelto';
@@ -1349,9 +1444,13 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
                 central: parseInt(document.getElementById('trd-central').value) || 0,
                 disposicion: document.getElementById('trd-disposicion').value
             };
-            const { data, error } = await sb.from('trd').insert([item]).select().single();
-            if (error) { notify(`Error TRD: ${error.message}`, 'error'); return; }
-            state.trd.push(data || item);
+            let saved = { ...item, id: Date.now() };
+            if (state.cloudOnline) {
+                const { data, error } = await sb.from('trd').insert([item]).select().single();
+                if (error) { notify(`Error TRD: ${error.message}`, 'error'); return; }
+                if (data) saved = data;
+            }
+            state.trd.push(saved);
             await logAudit('TRD', `Agregada serie ${item.codigo} - ${item.serie}`);
             e.target.reset();
             refreshAllViews();
@@ -1374,7 +1473,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nombre = document.getElementById('dep-nombre').value.trim();
             if (!nombre || state.dependencias.includes(nombre)) return;
-            await sb.from('dependencias').insert([{ nombre }]);
+            if (state.cloudOnline) await sb.from('dependencias').insert([{ nombre }]);
             state.dependencias.push(nombre);
             await logAudit('DEPENDENCIAS', `Creada oficina: ${nombre}`);
             e.target.reset();
@@ -1384,16 +1483,22 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
         document.getElementById('form-usuario').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const loginVal = document.getElementById('usr-login').value.trim();
             const u = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
-                usuario: document.getElementById('usr-login').value.trim(),
+                username: loginVal,
+                usuario: loginVal,
                 pass: document.getElementById('usr-pass').value.trim(),
                 rol: document.getElementById('usr-rol').value,
                 dependencia: document.getElementById('usr-dep').value
             };
-            const { data, error } = await sb.from('usuarios').insert([u]).select().single();
-            if (error) { notify(`Error usuario: ${error.message}`, 'error'); return; }
-            state.usuarios.push(data || u);
+            let saved = { ...u, id: Date.now() };
+            if (state.cloudOnline) {
+                const { data, error } = await sb.from('usuarios').insert([u]).select().single();
+                if (error) { notify(`Error usuario: ${error.message}`, 'error'); return; }
+                if (data) saved = data;
+            }
+            state.usuarios.push(saved);
             await logAudit('USUARIOS', `Creado usuario ${u.usuario} (${u.rol})`);
             e.target.reset();
             renderUsuariosYDeps();
@@ -1410,7 +1515,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
             document.getElementById('lista-usuarios').innerHTML = state.usuarios.map(u => `
                 <tr class="hover:bg-slate-50">
                     <td class="py-2.5 font-medium text-slate-800">${u.nombre}</td>
-                    <td class="py-2.5 font-mono text-slate-600">${u.usuario}</td>
+                    <td class="py-2.5 font-mono text-slate-600">${u.usuario || u.username}</td>
                     <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px] uppercase">${u.rol}</span></td>
                     <td class="py-2.5 text-slate-500">${u.dependencia || 'General'}</td>
                 </tr>
@@ -1455,15 +1560,20 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
                 firma_url: firmaUrl
             };
 
-            const { error } = await sb.from('configuracion').upsert([payload]);
-            if (error) {
-                notify(`Error al guardar configuración: ${error.message}`, 'error');
-            } else {
-                state.config = payload;
-                applyBranding();
-                await logAudit('CONFIGURACIÓN MARCA', `Actualizada identidad de ${payload.nombre_entidad}`);
-                notify('Identidad institucional, logo y firma guardados');
+            if (state.cloudOnline) {
+                const { error } = await sb.from('configuracion').upsert([payload]);
+                if (error) {
+                    notify(`Error al guardar en Supabase: ${error.message}`, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-floppy-disk"></i> Guardar Configuración Institucional`;
+                    return;
+                }
             }
+
+            state.config = payload;
+            applyBranding();
+            await logAudit('CONFIGURACIÓN MARCA', `Actualizada identidad de ${payload.nombre_entidad}`);
+            notify('Identidad institucional, logo y firma guardados');
 
             btn.disabled = false;
             btn.innerHTML = `<i class="fas fa-floppy-disk"></i> Guardar Configuración Institucional`;
