@@ -705,8 +705,8 @@
                 </section>
 
                 <!-- 7. USUARIOS Y DEPENDENCIAS -->
-                <section id="view-usuarios" class="view-section hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <section id="view-usuarios" class="view-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                         <h3 class="font-bold text-slate-800 text-sm">Dependencias / Oficinas Productoras</h3>
                         <form id="form-dep" class="flex gap-2">
                             <input type="text" id="dep-nombre" required placeholder="Ej: Secretaría General / Talento Humano" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
@@ -715,17 +715,20 @@
                         <ul id="lista-dependencias" class="divide-y divide-slate-100 text-xs"></ul>
                     </div>
 
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                        <h3 class="font-bold text-slate-800 text-sm">Usuarios y Roles del Sistema</h3>
+                    <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-800 text-sm">Usuarios y Roles del Sistema</h3>
+                            <span class="text-[11px] text-slate-500"><i class="fas fa-pen-to-square text-blue-600 mr-1"></i>Cambia el rol u oficina directamente en la lista</span>
+                        </div>
                         <form id="form-usuario" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                             <input type="text" id="usr-nombre" required placeholder="Nombre completo" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             <input type="text" id="usr-login" required placeholder="Usuario de acceso" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             <input type="password" id="usr-pass" required placeholder="Contraseña" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             <select id="usr-rol" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                <option value="admin">Administrador Total</option>
-                                <option value="radi">Ventanilla Única (Radicador)</option>
                                 <option value="jefe">Jefe / Funcionario de Oficina</option>
+                                <option value="radi">Ventanilla Única (Radicador)</option>
                                 <option value="arch">Archivista (Archivo Central / TRD)</option>
+                                <option value="admin">Administrador Total</option>
                             </select>
                             <select id="usr-dep" class="sm:col-span-2 px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
                             <button type="submit" class="sm:col-span-2 py-2 rounded-lg brand-btn text-xs font-bold">Crear Usuario</button>
@@ -734,10 +737,11 @@
                             <table class="w-full text-left text-xs">
                                 <thead>
                                     <tr class="border-b border-slate-200 text-[11px] text-slate-400 uppercase">
-                                        <th class="py-2">Nombre</th>
-                                        <th class="py-2">Usuario</th>
-                                        <th class="py-2">Rol</th>
-                                        <th class="py-2">Oficina</th>
+                                        <th class="py-2 pr-2">Nombre</th>
+                                        <th class="py-2 px-2">Usuario</th>
+                                        <th class="py-2 px-2">Rol Asignado</th>
+                                        <th class="py-2 px-2">Oficina</th>
+                                        <th class="py-2 pl-2 text-right">Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody id="lista-usuarios" class="divide-y divide-slate-100"></tbody>
@@ -1268,7 +1272,7 @@
                 return;
             }
             try {
-                const usrTest = await withTimeout(sb.from('usuarios').select('*'), 4500);
+                const usrTest = await withTimeout(sb.from('usuarios').select('*').order('id', { ascending: true }), 4500);
                 if (usrTest.error) {
                     setConnectionStatus(false, 'Modo Local Activo (Sin enlace a tablas)');
                     applyBranding();
@@ -1363,7 +1367,7 @@
                 let lista = state.usuarios;
                 if (sb) {
                     try {
-                        const { data: dbUsers, error } = await withTimeout(sb.from('usuarios').select('*'), 3500);
+                        const { data: dbUsers, error } = await withTimeout(sb.from('usuarios').select('*').order('id', { ascending: true }), 3500);
                         if (!error && dbUsers && dbUsers.length) {
                             lista = dbUsers;
                             state.usuarios = dbUsers;
@@ -2531,20 +2535,64 @@
         }
 
         // =========================================================================
-        // DEPENDENCIAS, USUARIOS, BRANDING Y AUDITORÍA
+        // DEPENDENCIAS (CON QUITAR/ELIMINAR) Y USUARIOS (CON CAMBIO DE ROL/OFICINA)
         // =========================================================================
         document.getElementById('form-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nombre = document.getElementById('dep-nombre').value.trim();
-            if (!nombre || state.dependencias.includes(nombre)) return;
-            if (state.cloudOnline && sb) await sb.from('dependencias').insert([{ nombre }]);
+            if (!nombre) return;
+            if (state.dependencias.some(d => d.toLowerCase() === nombre.toLowerCase())) {
+                notify('Esa dependencia ya existe en el sistema', 'error');
+                return;
+            }
+            if (state.cloudOnline && sb) {
+                const { error } = await sb.from('dependencias').insert([{ nombre }]);
+                if (error) {
+                    notify(`Error al guardar dependencia: ${error.message}`, 'error');
+                    return;
+                }
+            }
             state.dependencias.push(nombre);
             saveLocalCache();
-            await logAudit('DEPENDENCIAS', `Creada oficina: ${nombre}`);
+            await logAudit('DEPENDENCIAS', `Creada oficina productora: ${nombre}`);
             e.target.reset();
             refreshAllViews();
-            notify('Dependencia agregada');
+            notify(`Dependencia "${nombre}" agregada`);
         });
+
+        async function eliminarDependencia(nombre) {
+            if (!isAdmin()) {
+                notify('Solo el Administrador puede eliminar dependencias', 'error');
+                return;
+            }
+            if (state.dependencias.length <= 1) {
+                notify('Debe existir al menos una dependencia activa en el sistema', 'error');
+                return;
+            }
+
+            const usuariosEnDep = state.usuarios.filter(u => u.dependencia === nombre);
+            if (usuariosEnDep.length > 0) {
+                notify(`No se puede eliminar "${nombre}" porque tiene ${usuariosEnDep.length} usuario(s) asignado(s).`, 'error');
+                return;
+            }
+
+            const ok = confirm(`¿Seguro que deseas eliminar la dependencia / oficina productora "${nombre}"?`);
+            if (!ok) return;
+
+            if (state.cloudOnline && sb) {
+                const { error } = await sb.from('dependencias').delete().eq('nombre', nombre);
+                if (error) {
+                    notify(`Error al eliminar en Supabase: ${error.message}`, 'error');
+                    return;
+                }
+            }
+
+            state.dependencias = state.dependencias.filter(d => d !== nombre);
+            saveLocalCache();
+            await logAudit('DEPENDENCIAS', `Eliminada oficina productora: ${nombre}`);
+            refreshAllViews();
+            notify(`Dependencia "${nombre}" eliminada correctamente`);
+        }
 
         document.getElementById('form-usuario').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -2571,21 +2619,127 @@
             notify('Usuario creado correctamente');
         });
 
+        async function actualizarUsuarioRolODep(id, campo, nuevoValor) {
+            if (!isAdmin()) {
+                notify('Solo el Administrador puede cambiar roles u oficinas', 'error');
+                return;
+            }
+            const usr = state.usuarios.find(x => x.id === id);
+            if (!usr) return;
+
+            const loginName = usr.usuario || usr.username;
+            const esActual = state.currentUser && (state.currentUser.id === id || state.currentUser.usuario === loginName);
+            if (esActual && campo === 'rol' && nuevoValor !== 'admin') {
+                notify('No puedes quitar tu propio rol de Administrador mientras tienes sesión iniciada', 'error');
+                renderUsuariosYDeps();
+                return;
+            }
+
+            const valorAnterior = usr[campo];
+            if (valorAnterior === nuevoValor) return;
+
+            if (state.cloudOnline && sb) {
+                const { error } = await sb.from('usuarios').update({ [campo]: nuevoValor }).eq('id', id);
+                if (error) {
+                    notify(`Error al actualizar en Supabase: ${error.message}`, 'error');
+                    renderUsuariosYDeps();
+                    return;
+                }
+            }
+
+            usr[campo] = nuevoValor;
+            if (esActual) {
+                state.currentUser[campo] = nuevoValor;
+                document.getElementById('user-display-role').textContent = `${(state.currentUser.rol || 'jefe').toUpperCase()} • ${state.currentUser.dependencia || 'General'}`;
+            }
+
+            saveLocalCache();
+            const etiquetasRol = { admin: 'ADMIN', radi: 'VENTANILLA', jefe: 'OFICINA / JEFE', arch: 'ARCHIVISTA' };
+            const descCambio = campo === 'rol'
+                ? `Rol actualizado a ${etiquetasRol[nuevoValor] || nuevoValor}`
+                : `Oficina actualizada a ${nuevoValor}`;
+
+            await logAudit('USUARIOS', `Usuario ${loginName}: ${descCambio}`);
+            renderUsuariosYDeps();
+            notify(`${usr.nombre}: ${descCambio}`);
+        }
+
+        async function eliminarUsuario(id, loginName) {
+            if (!isAdmin()) return;
+            if (state.currentUser && (state.currentUser.id === id || state.currentUser.usuario === loginName)) {
+                notify('No puedes eliminar tu propio usuario mientras tienes sesión iniciada', 'error');
+                return;
+            }
+            const ok = confirm(`¿Seguro que deseas eliminar el usuario "${loginName}"?`);
+            if (!ok) return;
+
+            if (state.cloudOnline && sb) {
+                const { error } = await sb.from('usuarios').delete().eq('id', id);
+                if (error) {
+                    notify(`Error al eliminar usuario: ${error.message}`, 'error');
+                    return;
+                }
+            }
+
+            state.usuarios = state.usuarios.filter(u => u.id !== id);
+            saveLocalCache();
+            await logAudit('USUARIOS', `Eliminado usuario: ${loginName}`);
+            renderUsuariosYDeps();
+            notify(`Usuario "${loginName}" eliminado`);
+        }
+
         function renderUsuariosYDeps() {
             document.getElementById('lista-dependencias').innerHTML = state.dependencias.map(d => `
-                <li class="py-2.5 flex items-center justify-between">
+                <li class="py-2.5 px-2 flex items-center justify-between hover:bg-slate-50 rounded-lg group">
                     <span class="font-medium text-slate-700"><i class="fas fa-building text-slate-400 mr-2"></i>${d}</span>
+                    <button type="button" onclick='eliminarDependencia(${JSON.stringify(d)})' title="Eliminar dependencia" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold flex items-center gap-1 transition">
+                        <i class="fas fa-trash-can"></i> Quitar
+                    </button>
                 </li>
             `).join('');
 
-            document.getElementById('lista-usuarios').innerHTML = state.usuarios.map(u => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 font-medium text-slate-800">${u.nombre}</td>
-                    <td class="py-2.5 font-mono text-slate-600">${u.usuario || u.username}</td>
-                    <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px] uppercase">${u.rol}</span></td>
-                    <td class="py-2.5 text-slate-500">${u.dependencia || 'General'}</td>
-                </tr>
-            `).join('');
+            const rolesDisponibles = [
+                { val: 'jefe', label: 'OFICINA / JEFE' },
+                { val: 'radi', label: 'VENTANILLA' },
+                { val: 'arch', label: 'ARCHIVISTA' },
+                { val: 'admin', label: 'ADMIN' }
+            ];
+
+            document.getElementById('lista-usuarios').innerHTML = state.usuarios.map(u => {
+                const loginName = u.usuario || u.username;
+                const esActual = state.currentUser && (state.currentUser.id === u.id || state.currentUser.usuario === loginName);
+                const badgeColor = u.rol === 'admin'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    : (u.rol === 'jefe' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+
+                const depOpts = state.dependencias.map(d =>
+                    `<option value="${d}" ${u.dependencia === d ? 'selected' : ''}>${d}</option>`
+                ).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 pr-2 font-medium text-slate-800">${u.nombre}</td>
+                        <td class="py-2.5 px-2 font-mono text-slate-600">${loginName}</td>
+                        <td class="py-2.5 px-2">
+                            <select onchange="actualizarUsuarioRolODep(${u.id}, 'rol', this.value)" ${esActual ? 'disabled title="Tu usuario actual"' : ''} class="px-2 py-1 rounded border text-[10px] font-bold uppercase outline-none cursor-pointer ${badgeColor}">
+                                ${rolesDisponibles.map(r => `<option value="${r.val}" ${u.rol === r.val ? 'selected' : ''}>${r.label}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="py-2.5 px-2">
+                            <select onchange="actualizarUsuarioRolODep(${u.id}, 'dependencia', this.value)" class="px-2 py-1 rounded border border-slate-200 bg-white text-[11px] text-slate-600 outline-none cursor-pointer max-w-[155px]">
+                                ${depOpts}
+                            </select>
+                        </td>
+                        <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                            ${esActual ? '<span class="text-[10px] text-slate-400">Sesión actual</span>' : `
+                                <button type="button" onclick='eliminarUsuario(${u.id}, ${JSON.stringify(loginName)})' title="Eliminar usuario" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px]">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         document.getElementById('form-branding').addEventListener('submit', async (e) => {
