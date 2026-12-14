@@ -371,9 +371,9 @@
                                 <p id="fuid-header-sub" class="text-xs text-slate-500">Inventario documental exclusivo de su oficina productora</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <button onclick="exportFuidOficialPDF()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                                    <i class="fas fa-file-pdf"></i> Exportar FUID Oficial AGN (PDF)
-                                </button>
+                              <button onclick="generarRotulosMasivosCarpetaPDF()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm">
+                                <i class="fas fa-tags mr-1.5"></i> Rótulos Carpeta (Hoja 2x4)
+                            </button>
                                 <button onclick="exportFuidExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
                                     <i class="fas fa-file-excel"></i> Exportar Excel (.xlsx)
                                 </button>
@@ -2823,168 +2823,436 @@ document.getElementById('form-fuid').addEventListener('submit', async (e) => {
             `;
         }
 
-        function exportFuidOficialPDF() {
+        function generarRotulosMasivosCarpetaPDF() {
             const lista = getVisibleFuid();
-            const dep = document.getElementById('fuid-dependencia')?.value || state.currentUser?.dependencia || '';
-            const unidadAdmin = document.getElementById('fuid-unidad-admin')?.value || 'Secretaría General y Administrativa';
-            const objeto = document.getElementById('fuid-objeto')?.value || 'Transferencias primarias';
-            const numT = document.getElementById('fuid-num-transf')?.value || '001';
-            const cargoElab = document.getElementById('fuid-cargo-elabora')?.value || 'Profesional Universitario / Auxiliar de Archivo';
-            const c = state.config;
-            const hoy = new Date();
-            const yyyy = String(hoy.getFullYear());
-            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-            const dd = String(hoy.getDate()).padStart(2, '0');
-            const fechaStr = `${yyyy}-${mm}-${dd}`;
-            const ciudadLugar = (c.ciudad || 'Popayán').split(',')[0];
-
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
-
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9.5);
-            doc.text('Colombia. Archivo General de la Nación', 14, 11);
-            doc.setFontSize(10.5);
-            doc.text('FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID)', 265, 11, { align: 'right' });
-
-            doc.autoTable({
-                startY: 14,
-                theme: 'grid',
-                styles: { fontSize: 7.5, cellPadding: 1.5, lineColor: [30, 41, 59], lineWidth: 0.25, textColor: [15, 23, 42] },
-                body: [
-                    [
-                        { content: 'ENTIDAD REMITENTE:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
-                        { content: c.nombre_entidad || 'Entidad', colSpan: 3 },
-                        { content: 'HOJA No: 1', styles: { fontStyle: 'bold', halign: 'center' } },
-                        { content: 'DE: 1', styles: { fontStyle: 'bold', halign: 'center' } }
-                    ],
-                    [
-                        { content: 'ENTIDAD PRODUCTORA:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
-                        { content: c.nombre_entidad || 'Entidad', colSpan: 3 },
-                        { content: 'REGISTRO DE ENTRADA', colSpan: 2, styles: { fontStyle: 'bold', halign: 'center', fillColor: [226, 232, 240] } }
-                    ],
-                    [
-                        { content: 'UNIDAD ADMINISTRATIVA:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
-                        { content: unidadAdmin, colSpan: 3 },
-                        { content: `AÑO: ${yyyy}   |   MES: ${mm}`, styles: { halign: 'center', fontStyle: 'bold' } },
-                        { content: `DÍA: ${dd}   |   N° T: ${numT}`, styles: { halign: 'center', fontStyle: 'bold' } }
-                    ],
-                    [
-                        { content: 'OFICINA PRODUCTORA:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
-                        { content: dep, styles: { fontStyle: 'bold' } },
-                        { content: 'OBJETO:', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
-                        { content: objeto, colSpan: 3 }
-                    ]
-                ]
-            });
-
-            const totalFolios = lista.reduce((acc, u) => acc + (parseInt(u.folios) || 0), 0);
-            const bodyRows = lista.map((u, idx) => {
-                const cod = u.codigo_serie || (u.serie && u.serie.includes(' - ') ? u.serie.split(' - ')[0] : '');
-                return [
-                    idx + 1,
-                    cod,
-                    `${u.asunto}${u.serie ? `\n(${u.serie})` : ''}`,
-                    u.fecha_inicial || u.fecha_registro || '',
-                    u.fecha_final || u.fecha_registro || '',
-                    u.caja || '',
-                    u.carpeta || '',
-                    u.tomo || '',
-                    u.otro || '',
-                    u.folios || 1,
-                    u.soporte || 'Papel',
-                    u.frecuencia_consulta || 'Baja',
-                    u.notas || ''
-                ];
-            });
-
-            bodyRows.push([
-                { content: 'TOTAL UNIDADES:', colSpan: 5, styles: { fontStyle: 'bold', halign: 'right', fillColor: [241, 245, 249] } },
-                { content: String(lista.length), colSpan: 4, styles: { fontStyle: 'bold', halign: 'center', fillColor: [241, 245, 249] } },
-                { content: `TOTAL FOLIOS: ${totalFolios}`, colSpan: 4, styles: { fontStyle: 'bold', halign: 'left', fillColor: [241, 245, 249] } }
-            ]);
-
-            doc.autoTable({
-                startY: doc.lastAutoTable.finalY + 1,
-                theme: 'grid',
-                styles: { fontSize: 6.8, cellPadding: 1.5, lineColor: [30, 41, 59], lineWidth: 0.25 },
-                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], halign: 'center', valign: 'middle', fontSize: 6.5 },
-                head: [
-                    [
-                        { content: 'NÚMERO DE ORDEN', rowSpan: 2 },
-                        { content: 'CÓDIGO', rowSpan: 2 },
-                        { content: 'NOMBRE DE LA SERIE, SUBSERIE O ASUNTOS', rowSpan: 2 },
-                        { content: 'FECHAS EXTREMAS (aaaa-mm-dd)', colSpan: 2 },
-                        { content: 'UNIDAD DE CONSERVACIÓN', colSpan: 4 },
-                        { content: 'NÚMERO DE FOLIOS', rowSpan: 2 },
-                        { content: 'SOPORTE', rowSpan: 2 },
-                        { content: 'FRECUENCIA DE CONSULTA', rowSpan: 2 },
-                        { content: 'NOTAS', rowSpan: 2 }
-                    ],
-                    ['Inicial', 'Final', 'Caja', 'Carpeta', 'Tomo', 'Otro']
-                ],
-                body: bodyRows
-            });
-
-            doc.autoTable({
-                startY: doc.lastAutoTable.finalY + 3,
-                theme: 'grid',
-                styles: { fontSize: 7.2, cellPadding: 2, lineColor: [30, 41, 59], lineWidth: 0.25 },
-                body: [
-                    [
-                        { content: `Elaborado por: ${state.currentUser?.nombre || ''}\nCargo: ${cargoElab}\nFirma:\nLugar: ${ciudadLugar}   Fecha: ${fechaStr}` },
-                        { content: `Entregado por:\nCargo: Jefe de Oficina Productora (${dep})\nFirma:\nLugar: ${ciudadLugar}   Fecha: ${fechaStr}` },
-                        { content: `Recibido por:\nCargo: Coordinador Archivo Central\nFirma:\nLugar: ${ciudadLugar}   Fecha: ${fechaStr}` }
-                    ]
-                ]
-            });
-
-            doc.setFontSize(6.5);
-            doc.text('N° T: Número de Transferencia • Cumplimiento Acuerdo 042 de 2002 / Ley 594 de 2000 (AGN)', 14, doc.lastAutoTable.finalY + 4);
-
-            const cleanDep = dep.replace(/[^a-zA-Z0-9]/g, '_');
-            doc.save(`FUID_Oficial_AGN_${cleanDep}_${fechaStr}.pdf`);
-            notify(`FUID Oficial AGN de ${dep} descargado en PDF`);
+            if (!lista.length) {
+                notify('No hay registros en el FUID de esta oficina para generar rótulos.', 'info');
+                return;
+            }
+            generarRotuloPDF(lista, 'CARPETA');
         }
 
-        function generarRotuloPDF(u, tipo) {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ unit: 'mm', format: 'letter' });
-            const c = state.config;
+        function generarRotuloPDF(dataInput, tipo) {
+            const unidades = Array.isArray(dataInput) ? dataInput : [dataInput];
 
-            doc.setLineWidth(0.8);
-            doc.rect(15, 15, 186, 130);
+            // Si es rótulo de CAJA, mantiene el formato de caja; si es CARPETA, usa el formato 2x4 Carta
+            if (tipo === 'CAJA') {
+                const u = unidades[0];
+                const winCaja = window.open('', '_blank');
+                winCaja.document.write(`
+                    <html><head><title>Rótulo Caja</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .rotulo { border: 3px solid #0f172a; padding: 18px; width: 420px; margin: auto; }
+                        .head { background: #0f172a; color: white; padding: 10px; text-align: center; font-weight: bold; font-size: 15px; margin-bottom: 12px; }
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        td { border: 1px solid #334155; padding: 7px; }
+                        .lbl { font-weight: bold; background: #f1f5f9; width: 38%; }
+                    </style></head><body>
+                    <div class="rotulo">
+                        <div class="head">${state.config.nombre_entidad}<br><span style="font-size:11px;font-weight:normal;">RÓTULO DE CAJA DE ARCHIVO - AGN</span></div>
+                        <table>
+                            <tr><td class="lbl">OFICINA PRODUCTORA</td><td>${u.dependencia || ''}</td></tr>
+                            <tr><td class="lbl">CÓDIGO / SERIE</td><td>${u.serie || ''}</td></tr>
+                            <tr><td class="lbl">EXPEDIENTE / ASUNTO</td><td><strong>${u.asunto || ''}</strong></td></tr>
+                            <tr><td class="lbl">FECHAS EXTREMAS</td><td>${u.fecha_inicial || ''} a ${u.fecha_final || ''}</td></tr>
+                            <tr><td class="lbl">CAJA / CARPETA / FOLIOS</td><td>Caja: <strong>${u.caja || '-'}</strong> | Carp: <strong>${u.carpeta || '-'}</strong> | Folios: <strong>${u.folios || 1}</strong></td></tr>
+                        </table>
+                    </div>
+                    <script>window.onload = function() { window.print(); };<\/script>
+                    </body></html>
+                `);
+                winCaja.document.close();
+                return;
+            }
 
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(13);
-            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 108, 26, { align: 'center' });
-            doc.setFontSize(10);
-            doc.text(`RÓTULO DE IDENTIFICACIÓN DE ${tipo} — ARCHIVO DE GESTIÓN / CENTRAL (LEY 594)`, 108, 33, { align: 'center' });
+            // Datos institucionales reales desde "Marca, Logo y Firma"
+            const logoUrl = (typeof state !== 'undefined' && state.config?.logo_url) ? state.config.logo_url : '';
+            const nombreEntidad = (typeof state !== 'undefined' && state.config?.nombre_entidad) ? state.config.nombre_entidad : 'ENTIDAD';
+            const listaDeps = (typeof state !== 'undefined' && Array.isArray(state.dependencias)) ? state.dependencias : [];
+            const seriesJer = (typeof trdDataJerarquica !== 'undefined' && Array.isArray(trdDataJerarquica)) ? trdDataJerarquica : [];
 
-            doc.line(15, 38, 201, 38);
+            const construirHtmlTarjeta = (u, idxGlobal) => {
+                // 1. Código y nombre de Oficina Productora
+                const depNombre = u.dependencia || '';
+                const depObj = listaDeps.find(d => (d.nombre || '').toLowerCase() === depNombre.toLowerCase());
+                const depCodigo = depObj?.codigo || '';
 
-            const rows = [
-                ['DEPENDENCIA PRODUCTORA:', u.dependencia],
-                ['SERIE / SUBSERIE (TRD):', u.serie],
-                ['TÍTULO DEL EXPEDIENTE:', u.asunto],
-                ['FECHAS EXTREMAS:', `${u.fecha_inicial || u.fecha_registro || ''}  a  ${u.fecha_final || u.fecha_registro || ''}`],
-                ['UNIDAD CONSERVACIÓN:', `Caja: ${u.caja || '-'}  |  Carpeta: ${u.carpeta || '-'}  |  Tomo: ${u.tomo || '-'}`],
-                ['NÚMERO DE FOLIOS / SOPORTE:', `${u.folios || 1} folios  •  Soporte: ${u.soporte || 'Papel'}`]
-            ];
+                // 2. Desglosar Código y Nombre de Serie y Subserie
+                const serieRaw = u.serie || '';
+                let serieCod = u.codigo_serie || '';
+                let serieNom = '';
+                let subserieCod = '';
+                let subserieNom = '';
 
-            let y = 50;
-            rows.forEach(([label, val]) => {
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(9.5);
-                doc.text(label, 22, y);
-                doc.setFont('helvetica', 'normal');
-                doc.text(String(val || ''), 82, y);
-                doc.line(20, y + 3, 196, y + 3);
-                y += 14;
-            });
+                if (serieRaw.includes(' - ')) {
+                    const partes = serieRaw.split(' - ');
+                    const codFull = partes[0].trim();
+                    const nombresFull = partes.slice(1).join(' - ').trim();
 
-            doc.save(`Rotulo_${tipo}_${u.dependencia}_Carpeta${u.carpeta || '01'}.pdf`);
-            notify(`Rótulo de ${tipo} descargado`);
+                    if (nombresFull.includes(' / ')) {
+                        const [sNom, subNom] = nombresFull.split(' / ').map(x => x.trim());
+                        serieNom = sNom;
+                        subserieNom = subNom;
+                        subserieCod = codFull;
+                        const subEncontrada = seriesJer.find(i => i.tipo === 'SUBSERIE' && i.codigo === codFull);
+                        const seriePadre = subEncontrada ? seriesJer.find(i => i.tipo === 'SERIE' && i.id === subEncontrada.serieId) : null;
+                        serieCod = seriePadre ? seriePadre.codigo : (codFull.includes('.') ? codFull.split('.').slice(0, -1).join('.') : codFull);
+                    } else {
+                        serieCod = codFull;
+                        serieNom = nombresFull;
+                    }
+                } else {
+                    serieNom = serieRaw;
+                }
+
+                const numOrden = u.num_orden || (idxGlobal + 1);
+
+                return `
+                    <div class="rotulo-card">
+                        <!-- ENCABEZADO -->
+                        <table class="tbl-top">
+                            <tr>
+                                <td class="logo-box">
+                                    ${logoUrl ? `<img src="${logoUrl}" alt="Logo">` : ''}
+                                    <div class="entidad-txt">${nombreEntidad}</div>
+                                </td>
+                                <td class="titulo-box">
+                                    <div class="t1">RÓTULO PARA CARPETA DE ARCHIVO</div>
+                                    <div class="t2">GESTIÓN DOCUMENTAL</div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- OFICINA PRODUCTORA -->
+                        <div class="bloque-trd">
+                            <div class="col-etiqueta">Oficina productora</div>
+                            <div class="col-campos">
+                                <div class="linea-campo">
+                                    <span class="lbl">Código:</span>
+                                    <span class="val">${depCodigo}</span>
+                                </div>
+                                <div class="linea-campo">
+                                    <span class="lbl">Nombre:</span>
+                                    <span class="val">${depNombre}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SERIE -->
+                        <div class="bloque-trd">
+                            <div class="col-etiqueta">Serie</div>
+                            <div class="col-campos">
+                                <div class="linea-campo">
+                                    <span class="lbl">Código:</span>
+                                    <span class="val bold-line">${serieCod}</span>
+                                </div>
+                                <div class="linea-campo">
+                                    <span class="lbl">Nombre:</span>
+                                    <span class="val">${serieNom}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUBSERIE -->
+                        <div class="bloque-trd">
+                            <div class="col-etiqueta">Subserie</div>
+                            <div class="col-campos">
+                                <div class="linea-campo">
+                                    <span class="lbl">Código:</span>
+                                    <span class="val">${subserieCod}</span>
+                                </div>
+                                <div class="linea-campo">
+                                    <span class="lbl">Nombre:</span>
+                                    <span class="val">${subserieNom}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- IDENTIFICADOR, FECHAS Y UNIDADES -->
+                        <div class="bloque-datos">
+                            <div class="fila-flex">
+                                <div class="campo-inline" style="width: 46%;">
+                                    <span class="lbl">Identificador:</span>
+                                    <span class="val">${numOrden}</span>
+                                </div>
+                                <div class="campo-inline" style="width: 54%;">
+                                    <span class="lbl">Nombre:</span>
+                                    <span class="val truncate">${u.asunto || ''}</span>
+                                </div>
+                            </div>
+                            <div class="fila-flex">
+                                <div style="width: 28%; font-weight: bold; font-size: 7.5px;">Fechas extremas:</div>
+                                <div class="campo-inline" style="width: 36%;">
+                                    <span class="lbl">Inicial:</span>
+                                    <span class="val">${u.fecha_inicial || ''}</span>
+                                </div>
+                                <div class="campo-inline" style="width: 36%;">
+                                    <span class="lbl">Final:</span>
+                                    <span class="val">${u.fecha_final || ''}</span>
+                                </div>
+                            </div>
+                            <div class="fila-flex" style="margin-bottom: 0;">
+                                <div class="campo-inline" style="width: 33%;">
+                                    <span class="lbl">N° de caja:</span>
+                                    <span class="val">${u.caja || ''}</span>
+                                </div>
+                                <div class="campo-inline" style="width: 34%;">
+                                    <span class="lbl">N° de carpeta:</span>
+                                    <span class="val">${u.carpeta || ''}</span>
+                                </div>
+                                <div class="campo-inline" style="width: 33%;">
+                                    <span class="lbl">N° de folios:</span>
+                                    <span class="val">${u.folios || ''}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DATOS DE LA TRANSFERENCIA -->
+                        <div class="transf-header">
+                            <div class="th1">DATOS DE LA TRANSFERENCIA</div>
+                            <div class="th2">(Espacio exclusivo para diligenciar por el funcionario del Archivo Central)</div>
+                        </div>
+                        <table class="tbl-transf">
+                            <tr>
+                                <th style="width: 33.3%;">No. de orden</th>
+                                <th style="width: 33.3%;">No. de caja</th>
+                                <th style="width: 33.3%;">No. de transferencia</th>
+                            </tr>
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
+            };
+
+            // Agrupar de a 8 rótulos por hoja Carta (2 columnas x 4 filas)
+            const hojasHtml = [];
+            for (let i = 0; i < unidades.length; i += 8) {
+                const grupo = unidades.slice(i, i + 8);
+                const tarjetas = grupo.map((u, idx) => construirHtmlTarjeta(u, i + idx)).join('');
+                hojasHtml.push(`<div class="hoja-carta">${tarjetas}</div>`);
+            }
+
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Rótulos de Carpeta - ${nombreEntidad}</title>
+                    <style>
+                        @page {
+                            size: letter portrait;
+                            margin: 7mm;
+                        }
+                        * {
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-family: Arial, Helvetica, sans-serif;
+                            margin: 0;
+                            padding: 0;
+                            color: #000;
+                            background: #fff;
+                        }
+                        .hoja-carta {
+                            width: 100%;
+                            display: grid;
+                            grid-template-columns: repeat(2, 1fr);
+                            grid-template-rows: repeat(4, 62.5mm);
+                            gap: 4.5mm 5mm;
+                            page-break-after: always;
+                        }
+                        .hoja-carta:last-child {
+                            page-break-after: auto;
+                        }
+                        .rotulo-card {
+                            border: 1.5px solid #000;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            height: 62.5mm;
+                            overflow: hidden;
+                            background: #fff;
+                        }
+                        .tbl-top {
+                            width: 100%;
+                            border-collapse: collapse;
+                            border-bottom: 1.2px solid #000;
+                            height: 11.5mm;
+                        }
+                        .logo-box {
+                            width: 22%;
+                            border-right: 1.2px solid #000;
+                            text-align: center;
+                            vertical-align: middle;
+                            padding: 1px 2px;
+                        }
+                        .logo-box img {
+                            max-height: 7mm;
+                            max-width: 100%;
+                            object-fit: contain;
+                            display: block;
+                            margin: 0 auto;
+                        }
+                        .entidad-txt {
+                            font-size: 6px;
+                            font-weight: bold;
+                            line-height: 1;
+                            margin-top: 1px;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+                        .titulo-box {
+                            width: 78%;
+                            text-align: center;
+                            vertical-align: middle;
+                            padding: 2px;
+                        }
+                        .titulo-box .t1 {
+                            font-size: 8.5px;
+                            font-weight: bold;
+                            letter-spacing: 0.2px;
+                        }
+                        .titulo-box .t2 {
+                            font-size: 7.5px;
+                            font-weight: bold;
+                            margin-top: 2px;
+                        }
+                        .bloque-trd {
+                            display: flex;
+                            align-items: center;
+                            border-bottom: 1px solid #000;
+                            padding: 1.5px 4px;
+                            height: 9.2mm;
+                        }
+                        .col-etiqueta {
+                            width: 25%;
+                            font-size: 7.5px;
+                            font-weight: bold;
+                        }
+                        .col-campos {
+                            width: 75%;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 2px;
+                        }
+                        .linea-campo {
+                            display: flex;
+                            align-items: baseline;
+                            font-size: 7px;
+                        }
+                        .linea-campo .lbl {
+                            width: 34px;
+                            flex-shrink: 0;
+                        }
+                        .linea-campo .val {
+                            flex: 1;
+                            border-bottom: 0.8px solid #000;
+                            min-height: 8.5px;
+                            padding-left: 3px;
+                            font-size: 7px;
+                            font-weight: bold;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+                        .linea-campo .val.bold-line {
+                            border-bottom: 1.4px solid #000;
+                        }
+                        .bloque-datos {
+                            padding: 2px 4px;
+                            border-bottom: 1px solid #000;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            height: 13.5mm;
+                        }
+                        .fila-flex {
+                            display: flex;
+                            align-items: baseline;
+                            gap: 4px;
+                            margin-bottom: 1.5px;
+                        }
+                        .campo-inline {
+                            display: flex;
+                            align-items: baseline;
+                            font-size: 7px;
+                        }
+                        .campo-inline .lbl {
+                            white-space: nowrap;
+                            margin-right: 3px;
+                        }
+                        .campo-inline .val {
+                            flex: 1;
+                            border-bottom: 0.8px solid #000;
+                            min-height: 8.5px;
+                            padding-left: 2px;
+                            font-weight: bold;
+                            font-size: 7px;
+                            text-align: center;
+                        }
+                        .campo-inline .val.truncate {
+                            text-align: left;
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+                        .transf-header {
+                            background-color: #e2e8f0;
+                            border-bottom: 1px solid #000;
+                            text-align: center;
+                            padding: 1px 2px;
+                        }
+                        .transf-header .th1 {
+                            font-size: 7px;
+                            font-weight: bold;
+                        }
+                        .transf-header .th2 {
+                            font-size: 5.5px;
+                            color: #1e293b;
+                        }
+                        .tbl-transf {
+                            width: 100%;
+                            border-collapse: collapse;
+                            flex: 1;
+                        }
+                        .tbl-transf th {
+                            font-size: 6.5px;
+                            font-weight: normal;
+                            border-bottom: 0.8px solid #000;
+                            border-right: 1px solid #000;
+                            padding: 1px;
+                            text-align: center;
+                        }
+                        .tbl-transf td {
+                            border-right: 1px solid #000;
+                            height: 4.5mm;
+                        }
+                        .tbl-transf th:last-child,
+                        .tbl-transf td:last-child {
+                            border-right: none;
+                        }
+                        @media print {
+                            body {
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${hojasHtml.join('')}
+                    <script>window.onload = function() { window.print(); };<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
         }
 
         // =========================================================================
