@@ -658,10 +658,10 @@
                     </div>
                 </section>
 
-<!-- 6. TABLAS DE RETENCIÓN DOCUMENTAL (TRD) - FORMATO OFICIAL AGN (ACUERDO 004 DE 2019) -->
+<!-- 6. TABLAS DE RETENCIÓN DOCUMENTAL (TRD) - JERARQUÍA SERIE -> SUBSERIE -> TIPOS DOCUMENTALES (FORMATO OFICIAL AGN) -->
 <section id="view-trd" class="view-section hidden">
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-        
+
         <!-- ENCABEZADO Y BOTONES DE ACCIÓN -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
@@ -672,16 +672,16 @@
                     <span class="text-[10px] font-semibold text-slate-400">Ley 594 de 2000</span>
                 </div>
                 <h3 id="trd-view-title" class="font-bold text-slate-800 text-base mt-1">Tablas de Retención Documental (TRD)</h3>
-                <p id="trd-view-subtitle" class="text-xs text-slate-500">Cuadro de clasificación, tiempos de retención, soporte documental y disposición final</p>
+                <p id="trd-view-subtitle" class="text-xs text-slate-500">Estructura jerárquica: Oficina Productora → Serie (Código) → Subseries (Código) → Tipos Documentales</p>
             </div>
-            
+
             <div class="flex flex-wrap items-center gap-2">
                 <span id="trd-readonly-badge" class="hidden px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
                     <i class="fas fa-eye mr-1"></i> Consulta de Cuadro de Clasificación (Solo Lectura)
                 </span>
                 <div id="trd-admin-actions" class="flex flex-wrap items-center gap-2">
                     <input type="file" id="trd-import-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importarTrdArchivo(event)">
-                    <button type="button" onclick="descargarPlantillaTrdExcel()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition" title="Descargar plantilla Excel oficial para cargar TRD">
+                    <button type="button" onclick="descargarPlantillaTrdExcel()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
                         <i class="fas fa-download text-slate-500"></i> Plantilla Excel
                     </button>
                     <button type="button" onclick="document.getElementById('trd-import-file').click()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
@@ -701,142 +701,535 @@
                     <label for="trd-filter-dep" class="font-bold text-slate-700 whitespace-nowrap">
                         <i class="fas fa-building text-blue-600 mr-1"></i>Oficina Productora:
                     </label>
-                    <select id="trd-filter-dep" onchange="renderTrd()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500">
+                    <select id="trd-filter-dep" onchange="renderTrdJerarquica()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="">Todas las Dependencias</option>
                     </select>
                 </div>
                 <div class="relative flex-1 sm:w-64">
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
-                    <input type="text" id="trd-search-input" onkeyup="renderTrd()" placeholder="Buscar código, serie o subserie..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="trd-search-input" onkeyup="renderTrdJerarquica()" placeholder="Buscar código, serie, subserie o tipo doc..." class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span id="trd-count-badge" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-bold text-slate-600">
-                    0 series/subseries registradas
-                </span>
-            </div>
+            <span id="trd-count-badge" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-bold text-slate-600">
+                0 series • 0 subseries
+            </span>
         </div>
 
-        <!-- FORMULARIO CREAR / EDITAR SERIE Y SUBSERIE TRD -->
-        <form id="form-trd" class="bg-blue-50/40 p-4 rounded-xl border border-blue-200 space-y-3.5">
-            <div class="flex items-center justify-between border-b border-blue-100 pb-2">
-                <p id="trd-form-header" class="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                    <i class="fas fa-folder-tree text-blue-600 mr-1.5"></i>Registrar Serie y Subserie Documental
-                </p>
+        <!-- FORMULARIO JERÁRQUICO: CREAR SERIE O ANEXAR SUBSERIE CON TIPOS DOCUMENTALES -->
+        <form id="form-trd" onsubmit="guardarItemTrdJerarquico(event)" class="bg-blue-50/40 p-4 rounded-xl border border-blue-200 space-y-4">
+            
+            <!-- CABECERA Y SELECTOR DE TIPO DE REGISTRO (SERIE VS SUBSERIE) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <p id="trd-form-header" class="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                        <i class="fas fa-folder-tree text-blue-600 mr-1.5"></i>Estructura TRD
+                    </p>
+                    <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[11px] font-bold">
+                        <button type="button" id="tab-nivel-serie" onclick="cambiarNivelTrd('SERIE')" class="px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition">
+                            1. Crear Serie Padre
+                        </button>
+                        <button type="button" id="tab-nivel-subserie" onclick="cambiarNivelTrd('SUBSERIE')" class="px-3 py-1 rounded-md text-slate-700 hover:text-slate-900 transition">
+                            2. Anexar Subserie y Tipos Doc.
+                        </button>
+                    </div>
+                </div>
                 <button type="button" id="btn-cancel-edit-trd" onclick="cancelEditTrd()" class="hidden px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold transition">
                     <i class="fas fa-xmark mr-1"></i>Cancelar Edición
                 </button>
             </div>
+
             <input type="hidden" id="trd-edit-id" value="">
+            <input type="hidden" id="trd-nivel-actual" value="SERIE">
 
-            <!-- FILA 1: IDENTIFICACIÓN Y CLASIFICACIÓN -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
-                <div class="lg:col-span-3">
+            <!-- BLOQUE A: CREACIÓN DE SERIE DOCUMENTAL (CÓDIGO ÚNICO DE SERIE) -->
+            <div id="bloque-form-serie" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                <div class="sm:col-span-4">
                     <label class="block text-[11px] font-bold text-slate-700 mb-1">Oficina Productora *</label>
-                    <select id="trd-dep" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                    <select id="trd-dep" onchange="actualizarSelectSeriesPadre()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></select>
                 </div>
-                <div class="lg:col-span-2">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Código TRD *</label>
-                    <input type="text" id="trd-codigo" required placeholder="Ej: 100.01.02" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono focus:ring-2 focus:ring-blue-500 outline-none">
+                <div class="sm:col-span-3">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Código Único Serie *</label>
+                    <input type="text" id="trd-codigo-serie" placeholder="Ej: 100.05-20" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono font-bold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
-                <div class="lg:col-span-3">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Serie Documental *</label>
-                    <input type="text" id="trd-serie" required placeholder="Ej: ACTAS / CONTRATOS" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg uppercase font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                <div class="sm:col-span-5">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre de la Serie Documental *</label>
+                    <input type="text" id="trd-nombre-serie" placeholder="Ej: HISTORIAS" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg uppercase font-bold focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
-                <div class="lg:col-span-4">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Subserie Documental</label>
-                    <input type="text" id="trd-subserie" placeholder="Ej: Actas de Comité Directivo (Opcional)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-            </div>
-
-            <!-- FILA 2: TIPOS DOCUMENTALES Y SOPORTE -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
-                <div class="lg:col-span-9">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Tipos Documentales (Unidad Documental Simple / Compleja)</label>
-                    <input type="text" id="trd-tipos-doc" placeholder="Ej: Convocatoria, Orden del día, Acta aprobada, Listado de asistencia..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-                <div class="lg:col-span-3">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Soporte / Formato</label>
-                    <select id="trd-soporte" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none">
-                        <option value="Físico (Papel)">Físico (Papel)</option>
-                        <option value="Electrónico / Digital">Electrónico / Digital</option>
-                        <option value="Híbrido (Físico y Electrónico)">Híbrido (Físico y Electrónico)</option>
-                    </select>
+                <div class="sm:col-span-12">
+                    <label class="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="trd-serie-sin-subserie" onchange="toggleRetencionSerieSimple()" class="rounded border-slate-300 text-blue-600">
+                        Esta serie es simple (no tiene subseries y lleva tiempos de retención directamente)
+                    </label>
                 </div>
             </div>
 
-            <!-- FILA 3: RETENCIÓN, DISPOSICIÓN FINAL Y PROCEDIMIENTOS -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
-                <div class="lg:col-span-1">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1" title="Años en Archivo de Gestión">A. Gestión *</label>
-                    <input type="number" id="trd-gestion" required min="0" max="99" placeholder="0" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-center font-bold focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-                <div class="lg:col-span-1">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1" title="Años en Archivo Central">A. Central *</label>
-                    <input type="number" id="trd-central" required min="0" max="99" placeholder="0" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-center font-bold focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-                <div class="lg:col-span-3">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Disposición Final *</label>
-                    <select id="trd-disposicion" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
-                        <option value="CT - Conservación Total">CT - Conservación Total</option>
-                        <option value="E - Eliminación">E - Eliminación</option>
-                        <option value="D - Digitalización">D - Digitalización</option>
-                        <option value="M - Microfilmación">M - Microfilmación</option>
-                        <option value="S - Selección">S - Selección</option>
-                        <option value="CT/D - Conservación Total y Digitalización">CT/D - Conservación + Digitalización</option>
+            <!-- BLOQUE B: ANEXAR SUBSERIE A UNA SERIE EXISTENTE (CÓDIGO ÚNICO SUBSERIE) -->
+            <div id="bloque-form-subserie" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                <div class="sm:col-span-5">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Serie Documental Padre *</label>
+                    <select id="trd-serie-padre-select" onchange="autocompletarPrefijoSubserie()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">-- Seleccione una Serie creada --</option>
                     </select>
                 </div>
-                <div class="lg:col-span-4">
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Procedimientos (Transferencia / Disposición)</label>
-                    <input type="text" id="trd-procedimientos" placeholder="Justificación técnica, muestreo o acta de eliminación..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                <div class="sm:col-span-3">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Código Único Subserie *</label>
+                    <input type="text" id="trd-codigo-subserie" placeholder="Ej: 100.05-20.01" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-mono font-bold text-emerald-800 focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
-                <div class="lg:col-span-3 flex items-end">
-                    <button type="submit" id="btn-submit-trd" class="w-full py-2 px-4 rounded-lg brand-btn text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
-                        <i class="fas fa-plus"></i> Guardar Serie y Subserie
-                    </button>
+                <div class="sm:col-span-4">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nombre de la Subserie *</label>
+                    <input type="text" id="trd-nombre-subserie" placeholder="Ej: Historias Laborales" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
                 </div>
+            </div>
+
+            <!-- BLOQUE C: TIPOS DOCUMENTALES (SIN CÓDIGO - MÚLTIPLES ÍTEMS POR SUBSERIE) + TRADICIÓN + RETENCIÓN -->
+            <div id="bloque-detalles-retencion" class="hidden space-y-3 pt-2 border-t border-blue-100">
+                
+                <!-- CONSTRUCTOR DINÁMICO DE TIPOS DOCUMENTALES -->
+                <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2">
+                    <label class="block text-[11px] font-bold text-slate-700">
+                        <i class="fas fa-file-lines text-blue-600 mr-1"></i>Tipos Documentales que integran esta unidad (Sin código):
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="trd-nuevo-tipo-doc" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTipoDocLista();}" placeholder="Ej: Contrato, Afiliación EPS, Certificados laborales... (Presione Enter o Agregar)" class="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        <button type="button" onclick="agregarTipoDocLista()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap">
+                            <i class="fas fa-plus mr-1"></i>Agregar Tipo Doc.
+                        </button>
+                    </div>
+                    <!-- LISTA VISUAL DE TIPOS DOCUMENTALES AGREGADOS -->
+                    <div id="trd-lista-tipos-doc" class="flex flex-wrap gap-1.5 pt-1 min-h-[26px]">
+                        <span class="text-[11px] text-slate-400 italic">Aún no se han agregado tipos documentales...</span>
+                    </div>
+                </div>
+
+                <!-- TRADICIÓN DOCUMENTAL, RETENCIÓN Y DISPOSICIÓN FINAL (IGUAL AL FORMATO AGN) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs items-end">
+                    
+                    <!-- TRADICIÓN DOCUMENTAL -->
+                    <div class="lg:col-span-3 bg-white px-3 py-2 rounded-lg border border-slate-200">
+                        <span class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tradición Documental</span>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-700">
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="trd-trad-original" checked class="rounded text-blue-600"> Original
+                            </label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="trd-trad-copia" class="rounded text-blue-600"> Copia
+                            </label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="trd-trad-electronico" class="rounded text-blue-600"> Electrónico
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- RETENCIÓN -->
+                    <div class="lg:col-span-1">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">A. Gestión *</label>
+                        <input type="number" id="trd-gestion" min="0" max="99" value="2" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-center font-bold">
+                    </div>
+                    <div class="lg:col-span-1">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">A. Central *</label>
+                        <input type="number" id="trd-central" min="0" max="99" value="8" class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-center font-bold">
+                    </div>
+
+                    <!-- DISPOSICIÓN FINAL -->
+                    <div class="lg:col-span-3">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Disposición Final *</label>
+                        <select id="trd-disposicion" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-800">
+                            <option value="CT">CT - Conservación Total</option>
+                            <option value="E">E - Eliminación</option>
+                            <option value="D">D - Digitalización</option>
+                            <option value="M">M - Microfilmación</option>
+                            <option value="S">S - Selección</option>
+                            <option value="CT/D">CT + D - Conservación y Digitalización</option>
+                        </select>
+                    </div>
+
+                    <!-- PROCEDIMIENTOS -->
+                    <div class="lg:col-span-4">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Procedimientos</label>
+                        <input type="text" id="trd-procedimientos" placeholder="Ej: Cumplido el tiempo de retención se elimina mediante acta..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÓN GUARDAR -->
+            <div class="flex justify-end pt-1">
+                <button type="submit" id="btn-submit-trd" class="px-5 py-2 rounded-lg brand-btn text-xs font-bold shadow-sm flex items-center gap-2 transition">
+                    <i class="fas fa-save"></i> <span id="btn-submit-trd-text">Guardar Serie Documental</span>
+                </button>
             </div>
         </form>
 
-        <!-- TABLA DE RETENCIÓN DOCUMENTAL (ESTRUCTURA OFICIAL AGN) -->
-        <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-xs">
+        <!-- TABLA JERÁRQUICA OFICIAL AGN (EXACTA A LA ESTRUCTURA DEL FORMATO) -->
+        <div class="overflow-x-auto border border-slate-300 rounded-xl shadow-xs">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-800 text-white text-[10px] uppercase tracking-wider">
-                        <th rowspan="2" class="py-2.5 px-3.5 border-r border-slate-700">Oficina Productora</th>
-                        <th rowspan="2" class="py-2.5 px-3 border-r border-slate-700">Código</th>
+                        <th rowspan="2" class="py-2.5 px-3 border-r border-slate-700">Oficina Productora</th>
+                        <th colspan="2" class="py-1.5 px-2 text-center border-b border-r border-slate-700 bg-slate-900/70">Código</th>
                         <th rowspan="2" class="py-2.5 px-4 border-r border-slate-700">Series, Subseries y Tipos Documentales</th>
-                        <th rowspan="2" class="py-2.5 px-3 text-center border-r border-slate-700">Soporte</th>
-                        <th colspan="2" class="py-1.5 px-2 text-center border-b border-r border-slate-700 bg-slate-900/60">Retención (Años)</th>
-                        <th rowspan="2" class="py-2.5 px-3 text-center border-r border-slate-700">Disposición Final</th>
+                        <th colspan="3" class="py-1.5 px-2 text-center border-b border-r border-slate-700 bg-slate-900/70">Tradición Documental</th>
+                        <th colspan="2" class="py-1.5 px-2 text-center border-b border-r border-slate-700 bg-slate-900/70">Retención (Años)</th>
+                        <th colspan="5" class="py-1.5 px-2 text-center border-b border-r border-slate-700 bg-slate-900/70">Disposición Final</th>
                         <th rowspan="2" class="py-2.5 px-4 border-r border-slate-700">Procedimientos</th>
-                        <th rowspan="2" id="trd-th-acciones" class="py-2.5 px-4 text-right">Acciones</th>
+                        <th rowspan="2" id="trd-th-acciones" class="py-2.5 px-3 text-right">Acciones</th>
                     </tr>
-                    <tr class="bg-slate-700 text-slate-200 text-[10px] uppercase">
-                        <th class="py-1.5 px-2.5 text-center border-r border-slate-600" title="Archivo de Gestión">Gestión</th>
-                        <th class="py-1.5 px-2.5 text-center border-r border-slate-600" title="Archivo Central">Central</th>
+                    <tr class="bg-slate-700 text-slate-200 text-[9px] uppercase">
+                        <th class="py-1.5 px-2 text-center border-r border-slate-600">Serie</th>
+                        <th class="py-1.5 px-2 text-center border-r border-slate-600">Subserie</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Soporte Físico Original">Orig.</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Soporte Físico Copia">Copia</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Soporte Electrónico">Elect.</th>
+                        <th class="py-1.5 px-2 text-center border-r border-slate-600">Gestión</th>
+                        <th class="py-1.5 px-2 text-center border-r border-slate-600">Central</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Conservación Total">CT</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Eliminación">E</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Microfilmación">M</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Digitalización">D</th>
+                        <th class="py-1.5 px-1.5 text-center border-r border-slate-600" title="Selección">S</th>
                     </tr>
                 </thead>
-                <tbody id="trd-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                <tbody id="trd-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
             </table>
-        </div>
-
-        <!-- LEYENDA NORMATIVA PIE DE TABLA -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
-            <div class="flex flex-wrap items-center gap-3">
-                <span><strong class="text-slate-700">Convenciones Disposición Final:</strong></span>
-                <span><b class="text-blue-700">CT</b> = Conservación Total</span>
-                <span><b class="text-red-600">E</b> = Eliminación</span>
-                <span><b class="text-emerald-700">D</b> = Digitalización</span>
-                <span><b class="text-purple-700">M</b> = Microfilmación</span>
-                <span><b class="text-amber-700">S</b> = Selección</span>
-            </div>
-            <span class="italic">Formato alineado a los lineamientos del Archivo General de la Nación (Colombia).</span>
         </div>
 
     </div>
 </section>
 
+<!-- LÓGICA EXCLUSIVA DEL MÓDULO TRD JERÁRQUICO -->
+<script>
+    // Almacenamiento jerárquico de TRD (compatible con localStorage o tu BD)
+    let trdDataJerarquica = JSON.parse(localStorage.getItem('sgd_trd_jerarquica') || '[]');
+    let tiposDocumentalesTemp = [];
+
+    // Cambiar entre pestaña 1 (Crear Serie) y pestaña 2 (Anexar Subserie + Tipos Doc)
+    function cambiarNivelTrd(nivel) {
+        document.getElementById('trd-nivel-actual').value = nivel;
+        const tabSerie = document.getElementById('tab-nivel-serie');
+        const tabSub = document.getElementById('tab-nivel-subserie');
+        const bloqueSerie = document.getElementById('bloque-form-serie');
+        const bloqueSub = document.getElementById('bloque-form-subserie');
+        const bloqueDetalles = document.getElementById('bloque-detalles-retencion');
+        const btnText = document.getElementById('btn-submit-trd-text');
+
+        if (nivel === 'SERIE') {
+            tabSerie.className = 'px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition';
+            tabSub.className = 'px-3 py-1 rounded-md text-slate-700 hover:text-slate-900 transition';
+            bloqueSerie.classList.remove('hidden');
+            bloqueSub.classList.add('hidden');
+            toggleRetencionSerieSimple();
+            btnText.textContent = 'Guardar Serie Documental';
+        } else {
+            tabSub.className = 'px-3 py-1 rounded-md bg-emerald-600 text-white shadow-xs transition';
+            tabSerie.className = 'px-3 py-1 rounded-md text-slate-700 hover:text-slate-900 transition';
+            bloqueSerie.classList.add('hidden');
+            bloqueSub.classList.remove('hidden');
+            bloqueDetalles.classList.remove('hidden');
+            actualizarSelectSeriesPadre();
+            btnText.textContent = 'Guardar Subserie y Tipos Documentales';
+        }
+    }
+
+    function toggleRetencionSerieSimple() {
+        const esSimple = document.getElementById('trd-serie-sin-subserie').checked;
+        const bloqueDetalles = document.getElementById('bloque-detalles-retencion');
+        if (esSimple) {
+            bloqueDetalles.classList.remove('hidden');
+        } else {
+            bloqueDetalles.classList.add('hidden');
+        }
+    }
+
+    // Cargar las series creadas en el selector para anexarles subseries
+    function actualizarSelectSeriesPadre() {
+        const select = document.getElementById('trd-serie-padre-select');
+        const depFiltro = document.getElementById('trd-dep').value;
+        const series = trdDataJerarquica.filter(item => item.tipo === 'SERIE' && (!depFiltro || item.dependencia === depFiltro));
+        
+        select.innerHTML = '<option value="">-- Seleccione una Serie creada --</option>';
+        series.forEach(s => {
+            select.innerHTML += `<option value="${s.id}" data-codigo="${s.codigo}" data-dep="${s.dependencia}">[${s.codigo}] ${s.nombre} (${s.dependencia})</option>`;
+        });
+    }
+
+    // Sugerir automáticamente el código de subserie basado en el código de la serie (Ej: 100.05-20 -> 100.05-20.01)
+    function autocompletarPrefijoSubserie() {
+        const select = document.getElementById('trd-serie-padre-select');
+        const opt = select.options[select.selectedIndex];
+        if (!opt || !opt.value) return;
+        const codSerie = opt.getAttribute('data-codigo');
+        const subseriesExistentes = trdDataJerarquica.filter(i => i.tipo === 'SUBSERIE' && i.serieId === opt.value);
+        const siguienteNum = String(subseriesExistentes.length + 1).padStart(2, '0');
+        document.getElementById('trd-codigo-subserie').value = `${codSerie}.${siguienteNum}`;
+    }
+
+    // Manejo de lista dinámica de Tipos Documentales (sin código)
+    function agregarTipoDocLista() {
+        const input = document.getElementById('trd-nuevo-tipo-doc');
+        const val = input.value.trim();
+        if (!val) return;
+        tiposDocumentalesTemp.push(val);
+        input.value = '';
+        input.focus();
+        renderTiposDocTemp();
+    }
+
+    function eliminarTipoDocTemp(index) {
+        tiposDocumentalesTemp.splice(index, 1);
+        renderTiposDocTemp();
+    }
+
+    function renderTiposDocTemp() {
+        const cont = document.getElementById('trd-lista-tipos-doc');
+        if (tiposDocumentalesTemp.length === 0) {
+            cont.innerHTML = '<span class="text-[11px] text-slate-400 italic">Aún no se han agregado tipos documentales...</span>';
+            return;
+        }
+        cont.innerHTML = tiposDocumentalesTemp.map((td, idx) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-semibold">
+                • ${td}
+                <button type="button" onclick="eliminarTipoDocTemp(${idx})" class="text-red-500 hover:text-red-700 font-bold ml-1">&times;</button>
+            </span>
+        `).join('');
+    }
+
+    // Guardar Serie o Subserie con validación de código único
+    function guardarItemTrdJerarquico(e) {
+        e.preventDefault();
+        const nivel = document.getElementById('trd-nivel-actual').value;
+        const editId = document.getElementById('trd-edit-id').value;
+
+        const trad = {
+            original: document.getElementById('trd-trad-original').checked,
+            copia: document.getElementById('trd-trad-copia').checked,
+            electronico: document.getElementById('trd-trad-electronico').checked
+        };
+        const gestion = parseInt(document.getElementById('trd-gestion').value || 0, 10);
+        const central = parseInt(document.getElementById('trd-central').value || 0, 10);
+        const disposicion = document.getElementById('trd-disposicion').value;
+        const procedimientos = document.getElementById('trd-procedimientos').value.trim();
+
+        if (nivel === 'SERIE') {
+            const dep = document.getElementById('trd-dep').value || 'GENERAL';
+            const codigo = document.getElementById('trd-codigo-serie').value.trim();
+            const nombre = document.getElementById('trd-nombre-serie').value.trim().toUpperCase();
+            const esSimple = document.getElementById('trd-serie-sin-subserie').checked;
+
+            if (!codigo || !nombre) return alert('Ingrese el código único y el nombre de la Serie.');
+
+            // Validar código único
+            const existeCodigo = trdDataJerarquica.some(i => i.codigo.toLowerCase() === codigo.toLowerCase() && i.id !== editId);
+            if (existeCodigo) return alert(`El código "${codigo}" ya existe en la TRD. Cada Serie y Subserie debe tener un código único.`);
+
+            const registro = {
+                id: editId || 'SER-' + Date.now(),
+                tipo: 'SERIE',
+                dependencia: dep,
+                codigo,
+                nombre,
+                esSimple,
+                tiposDocumentales: esSimple ? [...tiposDocumentalesTemp] : [],
+                tradicion: esSimple ? trad : null,
+                gestion: esSimple ? gestion : null,
+                central: esSimple ? central : null,
+                disposicion: esSimple ? disposicion : null,
+                procedimientos: esSimple ? procedimientos : ''
+            };
+
+            if (editId) {
+                const idx = trdDataJerarquica.findIndex(i => i.id === editId);
+                if (idx > -1) trdDataJerarquica[idx] = registro;
+            } else {
+                trdDataJerarquica.push(registro);
+            }
+
+        } else {
+            const serieId = document.getElementById('trd-serie-padre-select').value;
+            const codigo = document.getElementById('trd-codigo-subserie').value.trim();
+            const nombre = document.getElementById('trd-nombre-subserie').value.trim();
+
+            if (!serieId) return alert('Seleccione la Serie Documental padre a la que pertenece esta Subserie.');
+            if (!codigo || !nombre) return alert('Ingrese el código único y el nombre de la Subserie.');
+
+            // Validar código único
+            const existeCodigo = trdDataJerarquica.some(i => i.codigo.toLowerCase() === codigo.toLowerCase() && i.id !== editId);
+            if (existeCodigo) return alert(`El código "${codigo}" ya existe en la TRD. Cada Subserie debe tener un código único.`);
+
+            const seriePadre = trdDataJerarquica.find(s => s.id === serieId);
+
+            const registro = {
+                id: editId || 'SUB-' + Date.now(),
+                tipo: 'SUBSERIE',
+                serieId,
+                dependencia: seriePadre ? seriePadre.dependencia : 'GENERAL',
+                codigo,
+                nombre,
+                tiposDocumentales: [...tiposDocumentalesTemp],
+                tradicion: trad,
+                gestion,
+                central,
+                disposicion,
+                procedimientos
+            };
+
+            if (editId) {
+                const idx = trdDataJerarquica.findIndex(i => i.id === editId);
+                if (idx > -1) trdDataJerarquica[idx] = registro;
+            } else {
+                trdDataJerarquica.push(registro);
+            }
+        }
+
+        localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
+        limpiarFormTrd();
+        renderTrdJerarquica();
+    }
+
+    // Acceso rápido para anexar una subserie directamente desde la fila de una Serie en la tabla
+    function prepararAnexarSubserie(serieId) {
+        cambiarNivelTrd('SUBSERIE');
+        document.getElementById('trd-serie-padre-select').value = serieId;
+        autocompletarPrefijoSubserie();
+        document.getElementById('trd-nombre-subserie').focus();
+        document.getElementById('form-trd').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function limpiarFormTrd() {
+        document.getElementById('trd-edit-id').value = '';
+        document.getElementById('trd-codigo-serie').value = '';
+        document.getElementById('trd-nombre-serie').value = '';
+        document.getElementById('trd-codigo-subserie').value = '';
+        document.getElementById('trd-nombre-subserie').value = '';
+        document.getElementById('trd-procedimientos').value = '';
+        tiposDocumentalesTemp = [];
+        renderTiposDocTemp();
+        document.getElementById('btn-cancel-edit-trd').classList.add('hidden');
+    }
+
+    function cancelEditTrd() {
+        limpiarFormTrd();
+        cambiarNivelTrd('SERIE');
+    }
+
+    function eliminarItemTrd(id) {
+        const item = trdDataJerarquica.find(i => i.id === id);
+        if (!item) return;
+        const msg = item.tipo === 'SERIE'
+            ? `¿Eliminar la Serie "${item.nombre}" y todas sus subseries asociadas?`
+            : `¿Eliminar la Subserie "${item.nombre}"?`;
+        if (!confirm(msg)) return;
+
+        trdDataJerarquica = trdDataJerarquica.filter(i => i.id !== id && i.serieId !== id);
+        localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
+        renderTrdJerarquica();
+    }
+
+    // Renderizar Tabla Jerárquica estilo Oficial AGN
+    function renderTrdJerarquica() {
+        const tbody = document.getElementById('trd-tbody');
+        const filtroDep = document.getElementById('trd-filter-dep').value;
+        const busqueda = (document.getElementById('trd-search-input').value || '').toLowerCase();
+
+        const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE' && (!filtroDep || i.dependencia === filtroDep));
+        const subseries = trdDataJerarquica.filter(i => i.tipo === 'SUBSERIE');
+
+        document.getElementById('trd-count-badge').textContent = `${series.length} series • ${subseries.length} subseries`;
+
+        if (series.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="16" class="py-8 text-center text-slate-400">No hay series documentales registradas. Cree una Serie arriba para comenzar.</td></tr>`;
+            return;
+        }
+
+        let html = '';
+
+        series.forEach(serie => {
+            const hijas = subseries.filter(sub => sub.serieId === serie.id);
+            const coincideSerie = !busqueda ||
+                serie.codigo.toLowerCase().includes(busqueda) ||
+                serie.nombre.toLowerCase().includes(busqueda) ||
+                hijas.some(h => h.codigo.toLowerCase().includes(busqueda) || h.nombre.toLowerCase().includes(busqueda) || (h.tiposDocumentales || []).some(t => t.toLowerCase().includes(busqueda)));
+
+            if (!coincideSerie) return;
+
+            // 1. FILA DE SERIE PADRE (CÓDIGO EN COLUMNA SERIE)
+            html += `
+                <tr class="bg-slate-100/90 font-bold text-slate-900 border-t-2 border-slate-300">
+                    <td class="py-2.5 px-3 border-r border-slate-200 text-[11px]">${serie.dependencia}</td>
+                    <td class="py-2.5 px-2 text-center font-mono text-blue-800 border-r border-slate-200">${serie.codigo}</td>
+                    <td class="py-2.5 px-2 text-center border-r border-slate-200"></td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 uppercase tracking-wide">
+                        ${serie.nombre}
+                        ${serie.esSimple && serie.tiposDocumentales?.length ? `
+                            <ul class="mt-1 space-y-0.5 font-normal normal-case text-slate-600 text-[11px]">
+                                ${serie.tiposDocumentales.map(td => `<li>• ${td}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.tradicion?.original ? 'X' : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.tradicion?.copia ? 'X' : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.tradicion?.electronico ? 'X' : ''}</td>
+                    <td class="py-2.5 px-2 text-center border-r border-slate-200">${serie.esSimple ? serie.gestion : ''}</td>
+                    <td class="py-2.5 px-2 text-center border-r border-slate-200">${serie.esSimple ? serie.central : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.disposicion?.includes('CT') ? 'X' : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.disposicion === 'E' ? 'X' : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.disposicion === 'M' ? 'X' : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.disposicion?.includes('D') ? 'X' : ''}</td>
+                    <td class="py-2.5 px-1.5 text-center border-r border-slate-200">${serie.esSimple && serie.disposicion === 'S' ? 'X' : ''}</td>
+                    <td class="py-2.5 px-4 border-r border-slate-200 font-normal text-[11px] text-slate-600">${serie.esSimple ? (serie.procedimientos || '') : ''}</td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <button type="button" onclick="prepararAnexarSubserie('${serie.id}')" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold mr-1" title="Anexar subserie a esta serie">
+                            + Subserie
+                        </button>
+                        <button type="button" onclick="eliminarItemTrd('${serie.id}')" class="text-red-500 hover:text-red-700 p-1" title="Eliminar serie">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+            // 2. FILAS DE SUBSERIES HIJAS (CÓDIGO EN COLUMNA SUBSERIE + TIPOS DOCUMENTALES SIN CÓDIGO)
+            hijas.forEach(sub => {
+                html += `
+                    <tr class="bg-white hover:bg-blue-50/30 transition">
+                        <td class="py-2.5 px-3 border-r border-slate-200 text-slate-400 text-[10px]">↳</td>
+                        <td class="py-2.5 px-2 text-center border-r border-slate-200"></td>
+                        <td class="py-2.5 px-2 text-center font-mono font-bold text-emerald-800 border-r border-slate-200">${sub.codigo}</td>
+                        <td class="py-2.5 px-4 border-r border-slate-200">
+                            <div class="font-bold text-slate-800">${sub.nombre}</div>
+                            ${sub.tiposDocumentales && sub.tiposDocumentales.length > 0 ? `
+                                <ul class="mt-1.5 pl-3 space-y-0.5 text-slate-600 text-[11px] border-l-2 border-slate-200">
+                                    ${sub.tiposDocumentales.map(td => `<li>• ${td}</li>`).join('')}
+                                </ul>
+                            ` : '<span class="text-[10px] text-slate-400 italic">Sin tipos documentales definidos</span>'}
+                        </td>
+                        <td class="py-2.5 px-1.5 text-center font-bold border-r border-slate-200">${sub.tradicion?.original ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold border-r border-slate-200">${sub.tradicion?.copia ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold border-r border-slate-200">${sub.tradicion?.electronico ? 'X' : ''}</td>
+                        <td class="py-2.5 px-2 text-center font-bold text-slate-800 border-r border-slate-200">${sub.gestion}</td>
+                        <td class="py-2.5 px-2 text-center font-bold text-slate-800 border-r border-slate-200">${sub.central}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-blue-700 border-r border-slate-200">${sub.disposicion?.includes('CT') ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-red-600 border-r border-slate-200">${sub.disposicion === 'E' ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-purple-700 border-r border-slate-200">${sub.disposicion === 'M' ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-emerald-700 border-r border-slate-200">${sub.disposicion?.includes('D') ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center font-bold text-amber-700 border-r border-slate-200">${sub.disposicion === 'S' ? 'X' : ''}</td>
+                        <td class="py-2.5 px-4 border-r border-slate-200 text-[11px] text-slate-600">${sub.procedimientos || ''}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            <button type="button" onclick="eliminarItemTrd('${sub.id}')" class="text-red-500 hover:text-red-700 p-1" title="Eliminar subserie">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTrdJerarquica();
+    });
+</script>
                 <!-- 7. USUARIOS Y DEPENDENCIAS -->
                 <section id="view-usuarios" class="view-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
