@@ -224,12 +224,13 @@
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados y Destino Actual</h3>
-                                <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-blue-600 hover:underline">Ver trazabilidad completa →</button>
-                            </div>
-                            <div class="overflow-x-auto">
+                        <div class="lg:col-span-2">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">
+                                        <i class="fas fa-file-arrow-up text-blue-600 mr-1"></i>Archivo Digital / Escáner (PDF/Img)
+                                    </label>
+                                    <input type="file" id="fuid-archivo" accept=".pdf,.png,.jpg,.jpeg" class="w-full text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-100 file:text-blue-800 hover:file:bg-blue-200 border border-slate-300 rounded-lg p-1 bg-white">
+                                </div>
+                                <div class="flex items-end">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
                                         <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-400">
@@ -1238,15 +1239,9 @@
     }
 
     // INICIALIZACIÓN SEGURA
-        document.addEventListener('DOMContentLoaded', () => {
-            loadLocalCache();
-            applyBranding();
-            refreshAllViews();
-            syncFromSupabase(false);
-        });
+       
     </script>
-</body>
-</html>
+
                 <!-- 7. USUARIOS Y DEPENDENCIAS -->
                 <section id="view-usuarios" class="view-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -1563,11 +1558,11 @@
         // =========================================================================
         // CONEXIÓN SUPABASE BLINDADA CON TIMEOUT Y RESPALDO LOCAL
         // =========================================================================
-        const DEFAULT_SUPABASE_URL = 'https://wvhqoniyvffgsvsqpdrf.supabase.co';
+    const DEFAULT_SUPABASE_URL = 'https://wvhqoniyvffgsvsqpdrf.supabase.co';
         const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aHFvbml5dmZmZ3N2c3FwZHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMzU3NzEsImV4cCI6MjA5MTcxMTc3MX0.x3r4-jZsh8a92c-bN4n9f84iH-n741K22E_o6a6mQ_I';
 
         let activeSbUrl = localStorage.getItem('sgd_sb_url') || DEFAULT_SUPABASE_URL;
-        let activeSbKey = localStorage.getItem('sgd_sb_key') || DEFAULT_SUPABASE_KEY;
+        let activeSbKey = localStorage.getItem('sgd_sb_key') || anon public;
         let sb = null;
 
         try {
@@ -4686,3 +4681,14 @@ async function eliminarFuidItem(id) {
                 notify(`Error durante la limpieza: ${err.message}`, 'error');
             }
         }
+
+        // INICIALIZACIÓN SEGURA (AL FINAL DEL DOCUMENTO)
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLocalCache();
+            applyBranding();
+            refreshAllViews();
+            syncFromSupabase(false);
+        });
+    </script>
+</body>
+</html>
