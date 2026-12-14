@@ -2175,11 +2175,10 @@
             if (fSolEl && !fSolEl.value) fSolEl.value = new Date().toISOString().split('T')[0];
         }
 
-       function updateConsecutivoPreview() {
+   function updateConsecutivoPreview() {
             const year = new Date().getFullYear();
             const prefijoAnio = `RAD-${year}-`;
 
-            // Filtrar solo los radicados del año calendario actual (reinicio automático el 1 de enero)
             const radsDelAnio = state.radicados.filter(r => String(r.numero || '').startsWith(prefijoAnio));
 
             let maxConsecutivo = 0;
