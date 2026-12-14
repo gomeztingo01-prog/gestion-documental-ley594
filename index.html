@@ -371,9 +371,14 @@
                                 <p id="fuid-header-sub" class="text-xs text-slate-500">Inventario documental exclusivo de su oficina productora</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
-                              <button onclick="generarRotulosMasivosCarpetaPDF()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm">
-                                <i class="fas fa-tags mr-1.5"></i> Rótulos Carpeta (Hoja 2x4)
-                            </button>
+                             <div class="flex items-center bg-indigo-50 border border-indigo-200 rounded-lg p-0.5">
+                                <select id="fuid-select-caja-rotulo" class="bg-transparent text-indigo-900 text-xs font-bold px-2.5 py-1.5 outline-none">
+                                    <option value="">Caja #...</option>
+                                </select>
+                                <button onclick="generarRotuloCajaSeleccionadaPDF()" class="px-3 py-1.5 rounded-md bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                                    <i class="fas fa-box"></i> Rótulo Caja (Carta)
+                                </button>
+                            </div>
                                 <button onclick="exportFuidExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
                                     <i class="fas fa-file-excel"></i> Exportar Excel (.xlsx)
                                 </button>
@@ -2773,10 +2778,42 @@ document.getElementById('form-fuid').addEventListener('submit', async (e) => {
             }
         });
 
+      
+async function eliminarFuidItem(id) {
+            const item = state.fuid.find(u => String(u.id) === String(id));
+            if (!item) return;
+            if (!confirm(`¿Eliminar del inventario la unidad "${item.asunto}" (Carpeta: ${item.carpeta || '-'} / Caja: ${item.caja || '-'})?`)) return;
+
+            if (state.cloudOnline && sb) {
+                const { error } = await sb.from('fuid').delete().eq('id', item.id);
+                if (error) {
+                    notify(`Error al eliminar en nube: ${error.message}`, 'error');
+                    return;
+                }
+            }
+
+            state.fuid = state.fuid.filter(u => String(u.id) !== String(id));
+            saveLocalCache();
+            await logAudit('ELIMINAR INVENTARIO FUID', `[${item.dependencia}] Eliminada unidad: ${item.asunto}`);
+            refreshAllViews();
+            notify('Registro eliminado del inventario FUID');
+        }
+
         function renderFuid() {
             const lista = getVisibleFuid();
             const ordenEl = document.getElementById('fuid-orden');
             if (ordenEl) ordenEl.value = lista.length + 1;
+
+            // Actualizar selector estratégico de Cajas en la barra superior
+            const selectCaja = document.getElementById('fuid-select-caja-rotulo');
+            if (selectCaja) {
+                const cajaActual = selectCaja.value;
+                const cajasUnicas = [...new Set(lista.map(u => String(u.caja || '').trim()).filter(Boolean))];
+                selectCaja.innerHTML = cajasUnicas.length
+                    ? cajasUnicas.map(c => `<option value="${c}">Caja #${c}</option>`).join('')
+                    : `<option value="">Sin cajas</option>`;
+                if (cajasUnicas.includes(cajaActual)) selectCaja.value = cajaActual;
+            }
 
             const totalFolios = lista.reduce((acc, u) => acc + (parseInt(u.folios) || 0), 0);
 
@@ -2805,8 +2842,8 @@ document.getElementById('form-fuid').addEventListener('submit', async (e) => {
                             <button onclick='generarRotuloPDF(${JSON.stringify(u).replace(/'/g, "&#39;")}, "CARPETA")' title="Rótulo Carpeta" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold">
                                 <i class="fas fa-folder"></i> Carp.
                             </button>
-                            <button onclick='generarRotuloPDF(${JSON.stringify(u).replace(/'/g, "&#39;")}, "CAJA")' title="Rótulo Caja" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold">
-                                <i class="fas fa-box"></i> Caja
+                            <button onclick="eliminarFuidItem('${u.id}')" title="Eliminar registro mal diligenciado" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">
+                                <i class="fas fa-trash-alt"></i>
                             </button>
                         </td>
                     </tr>
@@ -2823,44 +2860,265 @@ document.getElementById('form-fuid').addEventListener('submit', async (e) => {
             `;
         }
 
-        function generarRotulosMasivosCarpetaPDF() {
+        function generarRotuloCajaSeleccionadaPDF() {
             const lista = getVisibleFuid();
-            if (!lista.length) {
-                notify('No hay registros en el FUID de esta oficina para generar rótulos.', 'info');
+            const numCaja = document.getElementById('fuid-select-caja-rotulo')?.value || '';
+            if (!numCaja) {
+                notify('Selecciona un número de caja válido (asegúrate de haber digitado el N° de Caja en los registros).', 'info');
                 return;
             }
-            generarRotuloPDF(lista, 'CARPETA');
+            const unidadesCaja = lista.filter(u => String(u.caja || '').trim() === numCaja);
+            if (!unidadesCaja.length) {
+                notify(`No se encontraron carpetas asignadas a la Caja #${numCaja}.`, 'info');
+                return;
+            }
+            generarRotuloPDF(unidadesCaja, 'CAJA');
         }
 
         function generarRotuloPDF(dataInput, tipo) {
             const unidades = Array.isArray(dataInput) ? dataInput : [dataInput];
 
-            // Si es rótulo de CAJA, mantiene el formato de caja; si es CARPETA, usa el formato 2x4 Carta
+            // =====================================================================
+            // RÓTULO OFICIAL DE CAJA: 1 HOJA TAMAÑO CARTA POR CAJA (10 FILAS UNIDADES)
+            // =====================================================================
             if (tipo === 'CAJA') {
-                const u = unidades[0];
+                const nombreEntidad = (typeof state !== 'undefined' && state.config?.nombre_entidad)
+                    ? state.config.nombre_entidad.toUpperCase()
+                    : 'ENTIDAD';
+                const listaDeps = (typeof state !== 'undefined' && Array.isArray(state.dependencias))
+                    ? state.dependencias
+                    : [];
+
+                const primera = unidades[0];
+                const numCaja = primera.caja || '';
+                const depNombre = (primera.dependencia || '').toUpperCase();
+                const depObj = listaDeps.find(d => (d.nombre || '').toLowerCase() === (primera.dependencia || '').toLowerCase());
+                const depCodigo = depObj?.codigo || '';
+
+                // Serie / Subserie principal de la caja
+                const serieRaw = primera.serie || '';
+                let codSerie = primera.codigo_serie || '';
+                let nomSerie = serieRaw;
+                if (serieRaw.includes(' - ')) {
+                    const partes = serieRaw.split(' - ');
+                    codSerie = partes[0].trim();
+                    nomSerie = partes.slice(1).join(' - ').trim();
+                }
+
+                // Calcular totales y fechas extremas reales de toda la caja
+                const totalUnidades = unidades.length;
+                const primeraUnid = unidades[0].carpeta || unidades[0].num_orden || '1';
+                const ultimaUnid = unidades[unidades.length - 1].carpeta || unidades[unidades.length - 1].num_orden || String(totalUnidades);
+
+                const fechasIni = unidades.map(u => u.fecha_inicial).filter(Boolean).sort();
+                const fechasFin = unidades.map(u => u.fecha_final).filter(Boolean).sort();
+                const fechaInicialCaja = fechasIni[0] || '';
+                const fechaFinalCaja = fechasFin[fechasFin.length - 1] || '';
+
+                // Dividir en bloques de 10 carpetas por hoja Carta (si hay más de 10, genera 2da hoja)
+                const paginasCaja = [];
+                for (let i = 0; i < unidades.length; i += 10) {
+                    const grupo10 = unidades.slice(i, i + 10);
+                    let filasCarpetasHtml = '';
+
+                    for (let j = 0; j < 10; j++) {
+                        const item = grupo10[j];
+                        if (item) {
+                            const numUnid = item.carpeta || item.num_orden || (i + j + 1);
+                            filasCarpetasHtml += `
+                                <tr>
+                                    <td class="celda-unid">${numUnid}</td>
+                                    <td class="celda-asunto">${item.asunto || ''}</td>
+                                </tr>
+                            `;
+                        } else {
+                            filasCarpetasHtml += `
+                                <tr>
+                                    <td class="celda-unid">&nbsp;</td>
+                                    <td class="celda-asunto">&nbsp;</td>
+                                </tr>
+                            `;
+                        }
+                    }
+
+                    paginasCaja.push(`
+                        <div class="hoja-carta">
+                            <!-- BLOQUE 1: ENTIDAD Y DEPENDENCIA -->
+                            <table class="box-table">
+                                <tr>
+                                    <th colspan="2" class="entidad-title">${nombreEntidad}</th>
+                                </tr>
+                                <tr>
+                                    <td class="lbl-cell" style="width: 30%;">Código<br>Dependencia</td>
+                                    <td class="lbl-cell" style="width: 70%;">NOMBRE DEPENDENCIA</td>
+                                </tr>
+                                <tr>
+                                    <td class="val-cell">${depCodigo || '&nbsp;'}</td>
+                                    <td class="val-cell">${depNombre || '&nbsp;'}</td>
+                                </tr>
+                            </table>
+
+                            <!-- BLOQUE 2: NÚMERO DE CAJA -->
+                            <table class="box-table">
+                                <tr>
+                                    <td class="caja-lbl" style="width: 30%;">No. CAJA</td>
+                                    <td class="caja-val" style="width: 70%;">${numCaja}</td>
+                                </tr>
+                            </table>
+
+                            <!-- BLOQUE 3: SERIE/SUBSERIE Y LISTADO DE 10 CARPETAS -->
+                            <table class="box-table">
+                                <tr>
+                                    <td class="lbl-cell" style="width: 30%;">Código<br>Serie/Subserie</td>
+                                    <td class="lbl-cell" style="width: 70%;">NOMBRE SERIE/SUBSERIE</td>
+                                </tr>
+                                <tr>
+                                    <td class="val-cell">${codSerie || '&nbsp;'}</td>
+                                    <td class="val-cell">${nomSerie || '&nbsp;'}</td>
+                                </tr>
+                                ${filasCarpetasHtml}
+                            </table>
+
+                            <!-- BLOQUE 4: TOTALES Y FECHAS EXTREMAS -->
+                            <table class="box-table" style="margin-bottom: 0;">
+                                <tr>
+                                    <td colspan="2" class="footer-lbl-left" style="width: 52%;">No. TOTAL UNIDADES</td>
+                                    <td colspan="2" class="footer-val-center" style="width: 48%;">${totalUnidades}</td>
+                                </tr>
+                                <tr>
+                                    <td class="footer-lbl" style="width: 26%;">1° No. Unid.</td>
+                                    <td class="footer-val" style="width: 26%;">${primeraUnid}</td>
+                                    <td class="footer-lbl" style="width: 26%;">Últ. No. Unid.</td>
+                                    <td class="footer-val" style="width: 22%;">${ultimaUnid}</td>
+                                </tr>
+                                <tr>
+                                    <td class="footer-lbl">Fecha Inicial</td>
+                                    <td class="footer-val">${fechaInicialCaja}</td>
+                                    <td class="footer-lbl">Fecha Final</td>
+                                    <td class="footer-val">${fechaFinalCaja}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    `);
+                }
+
                 const winCaja = window.open('', '_blank');
                 winCaja.document.write(`
-                    <html><head><title>Rótulo Caja</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; }
-                        .rotulo { border: 3px solid #0f172a; padding: 18px; width: 420px; margin: auto; }
-                        .head { background: #0f172a; color: white; padding: 10px; text-align: center; font-weight: bold; font-size: 15px; margin-bottom: 12px; }
-                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-                        td { border: 1px solid #334155; padding: 7px; }
-                        .lbl { font-weight: bold; background: #f1f5f9; width: 38%; }
-                    </style></head><body>
-                    <div class="rotulo">
-                        <div class="head">${state.config.nombre_entidad}<br><span style="font-size:11px;font-weight:normal;">RÓTULO DE CAJA DE ARCHIVO - AGN</span></div>
-                        <table>
-                            <tr><td class="lbl">OFICINA PRODUCTORA</td><td>${u.dependencia || ''}</td></tr>
-                            <tr><td class="lbl">CÓDIGO / SERIE</td><td>${u.serie || ''}</td></tr>
-                            <tr><td class="lbl">EXPEDIENTE / ASUNTO</td><td><strong>${u.asunto || ''}</strong></td></tr>
-                            <tr><td class="lbl">FECHAS EXTREMAS</td><td>${u.fecha_inicial || ''} a ${u.fecha_final || ''}</td></tr>
-                            <tr><td class="lbl">CAJA / CARPETA / FOLIOS</td><td>Caja: <strong>${u.caja || '-'}</strong> | Carp: <strong>${u.carpeta || '-'}</strong> | Folios: <strong>${u.folios || 1}</strong></td></tr>
-                        </table>
-                    </div>
-                    <script>window.onload = function() { window.print(); };<\/script>
-                    </body></html>
+                    <!DOCTYPE html>
+                    <html lang="es">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>Rótulo Caja #${numCaja} - ${nombreEntidad}</title>
+                        <style>
+                            @page {
+                                size: letter portrait;
+                                margin: 14mm 18mm;
+                            }
+                            * {
+                                box-sizing: border-box;
+                            }
+                            body {
+                                font-family: Arial, Helvetica, sans-serif;
+                                margin: 0;
+                                padding: 0;
+                                color: #000;
+                                background: #fff;
+                            }
+                            .hoja-carta {
+                                width: 100%;
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: space-between;
+                                page-break-after: always;
+                            }
+                            .hoja-carta:last-child {
+                                page-break-after: auto;
+                            }
+                            table.box-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 14px;
+                            }
+                            table.box-table th,
+                            table.box-table td {
+                                border: 2px solid #000;
+                                padding: 6px 10px;
+                            }
+                            .entidad-title {
+                                font-size: 20px;
+                                font-weight: bold;
+                                text-align: center;
+                                letter-spacing: 0.5px;
+                                padding: 10px !important;
+                            }
+                            .lbl-cell {
+                                font-size: 15px;
+                                text-align: center;
+                                font-weight: normal;
+                                line-height: 1.2;
+                            }
+                            .val-cell {
+                                font-size: 16px;
+                                font-weight: bold;
+                                text-align: center;
+                                height: 34px;
+                            }
+                            .caja-lbl {
+                                font-size: 24px;
+                                font-weight: bold;
+                                text-align: center;
+                                padding: 14px 10px !important;
+                            }
+                            .caja-val {
+                                font-size: 32px;
+                                font-weight: bold;
+                                text-align: center;
+                                padding: 14px 10px !important;
+                            }
+                            .celda-unid {
+                                font-size: 14px;
+                                font-weight: bold;
+                                text-align: center;
+                                height: 29px;
+                            }
+                            .celda-asunto {
+                                font-size: 14px;
+                                text-align: left;
+                                height: 29px;
+                            }
+                            .footer-lbl-left {
+                                font-size: 16px;
+                                text-align: left;
+                                font-weight: normal;
+                            }
+                            .footer-val-center {
+                                font-size: 17px;
+                                font-weight: bold;
+                                text-align: center;
+                            }
+                            .footer-lbl {
+                                font-size: 15px;
+                                text-align: center;
+                                font-weight: normal;
+                            }
+                            .footer-val {
+                                font-size: 15px;
+                                font-weight: bold;
+                                text-align: center;
+                            }
+                            @media print {
+                                body {
+                                    -webkit-print-color-adjust: exact;
+                                    print-color-adjust: exact;
+                                }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${paginasCaja.join('')}
+                        <script>window.onload = function() { window.print(); };<\/script>
+                    </body>
+                    </html>
                 `);
                 winCaja.document.close();
                 return;
