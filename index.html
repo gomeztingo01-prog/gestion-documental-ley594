@@ -2407,10 +2407,11 @@
             // -----------------------------------------------------------------
             // 3. TABLA ESTRUCTURADA DE METADATOS (IDÉNTICA AL MODELO)
             // -----------------------------------------------------------------
+
             const x0 = 3;
             const tableW = W - 6;
-            const rowH = 3.85;
-            let y = 31.3;
+            const rowH = 3.25;
+            let y = 30.8;
 
             doc.setDrawColor(30, 41, 59);
             doc.setLineWidth(0.25);
@@ -2418,13 +2419,13 @@
             // Fila 1: TIPO
             doc.rect(x0, y, tableW, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(5.5);
-            doc.text('TIPO:', x0 + 1.2, y + 2.7);
+            doc.setFontSize(5.3);
+            doc.text('TIPO:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
             const tipoTexto = rad.tipo === 'Entrada'
                 ? 'CORRESPONDENCIA ENTRADA (RECIBIDO)'
                 : (rad.tipo === 'Salida' ? 'CORRESPONDENCIA SALIDA (ENVIADO)' : 'COMUNICACIÓN INTERNA');
-            doc.text(tipoTexto, x0 + 11, y + 2.7);
+            doc.text(tipoTexto, x0 + 11, y + 2.3);
             y += rowH;
 
             // Fila 2: FECHA | HORA
@@ -2432,71 +2433,71 @@
             doc.rect(x0, y, colMid, rowH);
             doc.rect(x0 + colMid, y, tableW - colMid, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.text('FECHA:', x0 + 1.2, y + 2.7);
+            doc.text('FECHA:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
-            doc.text(String(rad.fecha || ''), x0 + 12.5, y + 2.7);
+            doc.text(String(rad.fecha || ''), x0 + 12.5, y + 2.3);
 
             doc.setFont('helvetica', 'bold');
-            doc.text('HORA:', x0 + colMid + 1.5, y + 2.7);
+            doc.text('HORA:', x0 + colMid + 1.5, y + 2.3);
             doc.setFont('helvetica', 'normal');
-            doc.text(String(rad.hora || new Date().toTimeString().slice(0, 8)), x0 + colMid + 11.5, y + 2.7);
+            doc.text(String(rad.hora || new Date().toTimeString().slice(0, 8)), x0 + colMid + 11.5, y + 2.3);
             y += rowH;
 
             // Fila 3: REMITENTE
             doc.rect(x0, y, tableW, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.text('REMITENTE:', x0 + 1.2, y + 2.7);
+            doc.text('REMITENTE:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
-            doc.text(String(rad.remitente || '').toUpperCase().slice(0, 52), x0 + 18.5, y + 2.7);
+            doc.text(String(rad.remitente || '').toUpperCase().slice(0, 52), x0 + 18.5, y + 2.3);
             y += rowH;
 
             // Fila 4: DESTINATARIO
             doc.rect(x0, y, tableW, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.text('DESTINATARIO:', x0 + 1.2, y + 2.7);
+            doc.text('DESTINATARIO:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
-            doc.text(String(rad.dependencia || '').toUpperCase().slice(0, 48), x0 + 22.5, y + 2.7);
+            doc.text(String(rad.dependencia || '').toUpperCase().slice(0, 48), x0 + 22.5, y + 2.3);
             y += rowH;
 
             // Fila 5: ASUNTO
             doc.rect(x0, y, tableW, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.text('ASUNTO:', x0 + 1.2, y + 2.7);
+            doc.text('ASUNTO:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
-            doc.text(String(rad.asunto || '').toUpperCase().slice(0, 54), x0 + 15, y + 2.7);
+            doc.text(String(rad.asunto || '').toUpperCase().slice(0, 54), x0 + 15, y + 2.3);
             y += rowH;
 
             // Fila 6: FOLIOS | ANEXOS / PLAZO
             doc.rect(x0, y, colMid, rowH);
             doc.rect(x0 + colMid, y, tableW - colMid, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.text('FOLIOS:', x0 + 1.2, y + 2.7);
+            doc.text('FOLIOS:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
-            doc.text(String(rad.folios || 1).padStart(2, '0'), x0 + 13.5, y + 2.7);
+            doc.text(String(rad.folios || 1).padStart(2, '0'), x0 + 13.5, y + 2.3);
 
             doc.setFont('helvetica', 'bold');
-            doc.text('PLAZO / ANEXO:', x0 + colMid + 1.5, y + 2.7);
+            doc.text('PLAZO / ANEXO:', x0 + colMid + 1.5, y + 2.3);
             doc.setFont('helvetica', 'normal');
             const anexoTexto = rad.archivo_url ? `DIGITAL + ${rad.plazo || 15} DÍAS` : `${rad.plazo || 15} DÍAS HÁBILES`;
-            doc.text(anexoTexto, x0 + colMid + 22, y + 2.7);
+            doc.text(anexoTexto, x0 + colMid + 22, y + 2.3);
             y += rowH;
 
             // Fila 7: RADICÓ
             doc.rect(x0, y, tableW, rowH);
             doc.setFont('helvetica', 'bold');
-            doc.text('RADICÓ:', x0 + 1.2, y + 2.7);
+            doc.text('RADICÓ:', x0 + 1.2, y + 2.3);
             doc.setFont('helvetica', 'normal');
             const radicadorNombre = (state.currentUser?.nombre || 'VENTANILLA ÚNICA').toUpperCase();
-            doc.text(`${radicadorNombre} - VENTANILLA ÚNICA`.slice(0, 54), x0 + 14.5, y + 2.7);
+            doc.text(`${radicadorNombre} - VENTANILLA ÚNICA`.slice(0, 54), x0 + 14.5, y + 2.3);
             y += rowH;
 
             // -----------------------------------------------------------------
-            // 4. PIE INFERIOR OFICIAL
+            // 4. PIE INFERIOR OFICIAL (DENTRO DEL MARGEN)
             // -----------------------------------------------------------------
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(4.9);
+            doc.setFontSize(4.7);
             doc.setTextColor(30, 41, 59);
-            doc.text('TRÁMITE OFICIAL - CONSULTE EL ESTADO CON SU NÚMERO DE RADICADO', W / 2, H - 2.3, { align: 'center' });
+            doc.text('TRÁMITE OFICIAL - CONSULTE EL ESTADO CON SU NÚMERO DE RADICADO', W / 2, H - 2.2, { align: 'center' });
 
             doc.save(`Sticker_${numRad}.pdf`);
         }
