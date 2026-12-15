@@ -187,73 +187,173 @@
             <div class="p-6 flex-1 space-y-6 max-w-7xl w-full mx-auto">
 
                 <!-- 1. DASHBOARD (REPARADO: TARJETA DE ÚLTIMOS RADICADOS SIN INPUT DUPLICADO) -->
+                <!-- 1. DASHBOARD ANALÍTICO EN TIEMPO REAL -->
                 <section id="view-dashboard" class="view-section space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Total Radicados</span>
-                                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fas fa-file-lines"></i></div>
+                    <!-- BARRA SUPERIOR DE FILTRO DEL PANEL -->
+                    <div class="bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 shadow-xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center border border-sky-200">
+                                <i class="fas fa-chart-line text-base"></i>
                             </div>
-                            <p id="kpi-total" class="text-3xl font-extrabold text-slate-800 mt-3">0</p>
-                            <p id="kpi-total-sub" class="text-xs text-slate-500 mt-1">Correspondencia asignada</p>
+                            <div>
+                                <h2 class="text-sm font-extrabold text-slate-800 tracking-tight">PANEL DE CONTROL ANALÍTICO</h2>
+                                <p class="text-[11px] text-slate-500">Gobernanza Documental & Cumplimiento Ley 594</p>
+                            </div>
                         </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Pendientes / En Trámite</span>
-                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-clock"></i></div>
-                            </div>
-                            <p id="kpi-pendientes" class="text-3xl font-extrabold text-amber-600 mt-3">0</p>
-                            <p class="text-xs text-slate-500 mt-1">En gestión de dependencias</p>
-                        </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Cerrados / Destino Final</span>
-                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-check-double"></i></div>
-                            </div>
-                            <p id="kpi-respondidos" class="text-3xl font-extrabold text-emerald-600 mt-3">0</p>
-                            <p class="text-xs text-slate-500 mt-1">Respondidos o archivados en FUID</p>
-                        </div>
-                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-400 uppercase">Unidades FUID Oficina</span>
-                                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fas fa-box-archive"></i></div>
-                            </div>
-                            <p id="kpi-fuid" class="text-3xl font-extrabold text-indigo-600 mt-3">0</p>
-                            <p id="kpi-fuid-sub" class="text-xs text-slate-500 mt-1">Inventario propio de dependencia</p>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select id="dash-filter-dep" onchange="renderDashboard()" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-sky-400">
+                                <option value="">Todas las Dependencias</option>
+                            </select>
+                            <button onclick="exportRadicadosExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fas fa-file-excel"></i> Exportar (.xlsx)
+                            </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados y Estado de Trazabilidad</h3>
-                                <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-blue-600 hover:underline">Ver bandeja completa →</button>
+                    <!-- FILA 1: 4 TARJETAS KPI EN TONOS PASTEL CON ANILLOS DE PORCENTAJE -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- KPI 1: TOTAL RADICADOS (AZUL CIELO PASTEL) -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50/90 to-blue-50/60 border border-sky-200/80 shadow-xs flex items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                    <i class="fas fa-file-lines text-sky-600"></i>
+                                    <span>Total Radicados</span>
+                                </div>
+                                <p id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+                                <p id="kpi-total-sub" class="text-[11px] font-semibold text-sky-700 mt-1">Correspondencia asignada</p>
                             </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-400">
-                                            <th class="py-2.5 px-3">Radicado</th>
-                                            <th class="py-2.5 px-3">Asunto</th>
-                                            <th class="py-2.5 px-3">Oficina Actual</th>
-                                            <th class="py-2.5 px-3">Estado / Destino Final</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="dash-recent-table" class="divide-y divide-slate-100 text-xs"></tbody>
-                                </table>
+                            <div class="flex flex-col items-center shrink-0">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                                    <circle cx="18" cy="18" r="14" fill="none" stroke="#bae6fd" stroke-width="3.6"></circle>
+                                    <circle id="ring-gestionados" cx="18" cy="18" r="14" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-dasharray="0 100" stroke-linecap="round"></circle>
+                                </svg>
+                                <span id="kpi-pct-gestionados" class="text-xs font-extrabold text-slate-800 -mt-10 mb-5">0%</span>
+                                <span class="text-[10px] font-semibold text-slate-500">Gestionados</span>
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                        <!-- KPI 2: CUMPLIMIENTO LEY 594 (MENTA PASTEL) -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-teal-50/60 border border-emerald-200/80 shadow-xs flex items-center justify-between gap-3">
                             <div>
-                                <h3 class="font-bold text-slate-800 text-sm mb-4">Carga Documental por Dependencia</h3>
-                                <div id="dash-dept-bars" class="space-y-3"></div>
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                    <i class="fas fa-circle-check text-emerald-600"></i>
+                                    <span>Cumplimiento Ley 594</span>
+                                </div>
+                                <p id="kpi-cumplimiento-val" class="text-3xl font-extrabold text-slate-900 mt-2">0%</p>
+                                <p id="kpi-cumplimiento-sub" class="text-[11px] text-slate-500 mt-1">Clasificación TRD & Traza</p>
                             </div>
-                            <div class="mt-6 pt-4 border-t border-slate-100">
-                                <button onclick="exportRadicadosExcel()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-file-excel"></i> Descargar Reporte (.xlsx)
-                                </button>
+                            <div class="flex flex-col items-center shrink-0">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                                    <circle cx="18" cy="18" r="14" fill="none" stroke="#a7f3d0" stroke-width="3.6"></circle>
+                                    <circle id="ring-cumplimiento" cx="18" cy="18" r="14" fill="none" stroke="#34d399" stroke-width="3.6" stroke-dasharray="0 100" stroke-linecap="round"></circle>
+                                </svg>
+                                <span id="kpi-ring-cumplimiento-txt" class="text-xs font-extrabold text-slate-800 -mt-10 mb-5">0%</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-bold">Acuerdo 004</span>
                             </div>
+                        </div>
+
+                        <!-- KPI 3: TRÁMITES EN TIEMPO / RESUELTOS (DURAZNO PASTEL) -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-orange-50/90 to-rose-50/60 border border-orange-200/80 shadow-xs flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                    <i class="fas fa-clock text-rose-400"></i>
+                                    <span>Trámites Cerrados</span>
+                                </div>
+                                <div class="flex items-baseline gap-2 mt-2">
+                                    <p id="kpi-pct-tiempo" class="text-3xl font-extrabold text-slate-900">0%</p>
+                                    <span class="text-xs font-bold text-amber-600">(<span id="kpi-pendientes">0</span> pend.)</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1"><span id="kpi-respondidos" class="font-bold text-slate-700">0</span> resueltos o archivados</p>
+                            </div>
+                            <div class="w-full h-2.5 bg-orange-100 rounded-full overflow-hidden mt-3">
+                                <div id="bar-kpi-tiempo" class="h-full bg-rose-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- KPI 4: DIGITALIZACIÓN Y UNIDADES FUID (LAVANDA PASTEL) -->
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-purple-50/90 to-indigo-50/60 border border-purple-200/80 shadow-xs flex items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                    <i class="fas fa-box-archive text-purple-500"></i>
+                                    <span>Digitalización FUID</span>
+                                </div>
+                                <p id="kpi-pct-digital" class="text-3xl font-extrabold text-slate-900 mt-2">0%</p>
+                                <p class="text-[11px] text-slate-600 mt-1"><span id="kpi-fuid" class="font-extrabold text-purple-700">0</span> unidades en inventario</p>
+                                <p id="kpi-fuid-sub" class="text-[10px] text-purple-600 font-semibold mt-0.5">Con soporte digital</p>
+                            </div>
+                            <div class="flex flex-col items-center shrink-0">
+                                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                                    <circle cx="18" cy="18" r="14" fill="none" stroke="#e9d5ff" stroke-width="4"></circle>
+                                    <circle id="ring-digital" cx="18" cy="18" r="14" fill="none" stroke="#a855f7" stroke-width="4" stroke-dasharray="0 100" stroke-linecap="round"></circle>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FILA 2: BARRAS HORIZONTALES POR DEPENDENCIA + CURVA DE TRAZABILIDAD MENSUAL -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-800 text-sm">Volumen de Radicación por Dependencia</h3>
+                                <span class="text-[11px] font-semibold text-slate-400">Distribución %</span>
+                            </div>
+                            <div id="dash-dept-bars" class="space-y-3.5 my-auto"></div>
+                        </div>
+
+                        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-sm">Trazabilidad y Respuestas Mensuales</h3>
+                                    <p class="text-[11px] text-slate-400">Comparativo anual de ingresos vs. cierres efectivos</p>
+                                </div>
+                                <span id="dash-efectividad-badge" class="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-xs font-extrabold">0% efectividad</span>
+                            </div>
+                            <div id="dash-monthly-chart" class="w-full pt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- FILA 3: GRÁFICO PASTEL (DONA TRD) + PROGRESO FUID POR OFICINA + PRÉSTAMOS -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- DONA PASTEL DE SERIES / TIPOLOGÍAS TRD -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+                            <h3 class="font-bold text-slate-800 text-sm mb-4">Series / Tipologías Documentales (TRD)</h3>
+                            <div id="dash-donut-trd" class="flex items-center justify-between gap-4"></div>
+                        </div>
+
+                        <!-- BARRAS DE PROGRESO INVENTARIO FUID POR OFICINA -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+                            <h3 class="font-bold text-slate-800 text-sm mb-4">Progreso de Inventario FUID por Oficina</h3>
+                            <div id="dash-fuid-oficinas" class="space-y-3"></div>
+                        </div>
+
+                        <!-- PRÉSTAMOS Y CONSULTAS DE ARCHIVO -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-bold text-slate-800 text-sm">Préstamos y Consultas de Archivo</h3>
+                                <button onclick="switchTab('prestamos')" class="text-[11px] font-bold text-sky-600 hover:underline">Ver control →</button>
+                            </div>
+                            <div id="dash-prestamos-cards" class="space-y-3.5 my-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- FILA 4: ÚLTIMOS RADICADOS Y ESTADO DE TRAZABILIDAD -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados y Estado de Trazabilidad</h3>
+                            <button onclick="switchTab('bandeja')" class="text-xs font-semibold text-sky-600 hover:underline">Ver bandeja completa →</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-400">
+                                        <th class="py-2.5 px-3">Radicado</th>
+                                        <th class="py-2.5 px-3">Asunto</th>
+                                        <th class="py-2.5 px-3">Oficina Actual</th>
+                                        <th class="py-2.5 px-3">Estado / Destino Final</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-recent-table" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
@@ -1711,168 +1811,224 @@
         // =========================================================================
         // RENDERIZADO DE SELECTORES Y VISTAS
         // =========================================================================
-        function getVisibleRadicados() {
-            if (!state.currentUser) return [];
-            if (isOficina()) {
-                const dep = state.currentUser.dependencia;
-                return state.radicados.filter(r => {
-                    const traza = ensureTraza(r);
-                    const estuvoEnOficina = traza.some(t => t.origen === dep || t.destino === dep);
-                    return r.dependencia === dep || estuvoEnOficina;
-                });
-            }
-            return state.radicados;
-        }
-
-        function getVisibleFuid() {
-            if (!state.currentUser) return [];
-            if (!canManageArchivo()) {
-                return state.fuid.filter(u => u.dependencia === state.currentUser.dependencia);
-            }
-            const selDep = document.getElementById('fuid-dependencia')?.value;
-            if (selDep) {
-                return state.fuid.filter(u => u.dependencia === selDep);
-            }
-            return state.fuid;
-        }
-
-        function getVisiblePrestamos() {
-            if (!state.currentUser) return [];
-            if (isOficina()) {
-                return state.prestamos.filter(p => p.dependencia === state.currentUser.dependencia);
-            }
-            return state.prestamos;
-        }
-
-        function refreshAllViews() {
-            populateSelects();
-            updateConsecutivoPreview();
-            renderDashboard();
-            renderBandeja();
-            renderFuid();
-            renderPrestamos();
-            renderTrd();
-            renderUsuariosYDeps();
-            renderAuditoria();
-        }
-
-function populateSelects() {
-            const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
-            ['rad-dependencia', 'usr-dep', 'traza-nueva-dep'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerHTML = depOptions;
-            });
-
-            const fuidDepEl = document.getElementById('fuid-dependencia');
-            if (fuidDepEl) {
-                const prevVal = fuidDepEl.value;
-                if (!canManageArchivo() && state.currentUser?.dependencia) {
-                    fuidDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
-                } else {
-                    fuidDepEl.innerHTML = depOptions;
-                    if (prevVal && state.dependencias.includes(prevVal)) fuidDepEl.value = prevVal;
-                }
-            }
-
-            const prestDepEl = document.getElementById('prest-dep');
-            if (prestDepEl) {
-                if (isOficina() && state.currentUser?.dependencia) {
-                    prestDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
-                } else {
-                    prestDepEl.innerHTML = depOptions;
-                }
-            }
-
-            const trdDep = document.getElementById('trd-dep');
-            if (trdDep) {
-                const prevTrdDep = trdDep.value;
-                trdDep.innerHTML = `<option value="Todas las Dependencias">Todas las Dependencias</option>${depOptions}`;
-                if (prevTrdDep) trdDep.value = prevTrdDep;
-            }
-
-            const trdFilterDep = document.getElementById('trd-filter-dep');
-            if (trdFilterDep) {
-                const prevFilter = trdFilterDep.value;
-                if (isOficina() && state.currentUser?.dependencia) {
-                    trdFilterDep.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
-                } else {
-                    trdFilterDep.innerHTML = `<option value="">Todas las Dependencias</option>${depOptions}`;
-                    if (prevFilter && state.dependencias.includes(prevFilter)) trdFilterDep.value = prevFilter;
-                }
-            }
-
-            const filterDep = document.getElementById('filter-dep');
-            if (filterDep) {
-                if (isOficina() && state.currentUser?.dependencia) {
-                    filterDep.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
-                } else {
-                    filterDep.innerHTML = `<option value="">Todas las dependencias</option>${depOptions}`;
-                }
-            }
-
-            // LEE ÚNICAMENTE LAS SERIES Y SUBSERIES CARGADAS EN TABLAS TRD (SIN SEMILLAS)
-            const seriesJer = Array.isArray(trdDataJerarquica) ? trdDataJerarquica : [];
-            const opcionesJer = [];
-            seriesJer.filter(i => i.tipo === 'SERIE').forEach(s => {
-                const hijas = seriesJer.filter(sub => sub.tipo === 'SUBSERIE' && sub.serieId === s.id);
-                if (hijas.length === 0) {
-                    opcionesJer.push(`${s.codigo} - ${s.nombre}`);
-                } else {
-                    hijas.forEach(sub => opcionesJer.push(`${sub.codigo} - ${s.nombre} / ${sub.nombre}`));
-                }
-            });
-
-            const serieOptions = opcionesJer.length
-                ? `<option value="">-- Seleccione Serie / Subserie TRD --</option>` + opcionesJer.map(label => `<option value="${label}">${label}</option>`).join('')
-                : `<option value="">-- Sin series TRD cargadas --</option>`;
-
-            ['rad-serie', 'fuid-serie'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerHTML = serieOptions;
-            });
-
-            const ordenEl = document.getElementById('prest-orden');
-            if (ordenEl) ordenEl.value = String(state.prestamos.length + 1).padStart(3, '0');
-            const solEl = document.getElementById('prest-solicitante');
-            if (solEl && !solEl.value && state.currentUser) solEl.value = state.currentUser.nombre;
-            const fSolEl = document.getElementById('prest-fecha-sol');
-            if (fSolEl && !fSolEl.value) fSolEl.value = new Date().toISOString().split('T')[0];
-
-            actualizarSelectSeriesPadre();
-        }
-
-        function updateConsecutivoPreview() {
-            const year = new Date().getFullYear();
-            const prefijoAnio = `RAD-${year}-`;
-            const radsDelAnio = state.radicados.filter(r => String(r.numero || '').startsWith(prefijoAnio));
-
-            let maxConsecutivo = 0;
-            radsDelAnio.forEach(r => {
-                const partes = String(r.numero).split('-');
-                const num = parseInt(partes[partes.length - 1], 10);
-                if (!isNaN(num) && num > maxConsecutivo) maxConsecutivo = num;
-            });
-
-            const nextNum = String(maxConsecutivo + 1).padStart(4, '0');
-            const el = document.getElementById('preview-consecutivo');
-            if (el) el.textContent = `${prefijoAnio}${nextNum}`;
-        }
-
         function renderDashboard() {
-            const rads = getVisibleRadicados();
+            const dashFilterEl = document.getElementById('dash-filter-dep');
+            if (dashFilterEl) {
+                const prev = dashFilterEl.value;
+                if (isOficina() && state.currentUser?.dependencia) {
+                    dashFilterEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    dashFilterEl.innerHTML = `<option value="">Todas las Dependencias</option>` +
+                        state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
+                    if (prev && state.dependencias.includes(prev)) dashFilterEl.value = prev;
+                }
+            }
+            const filtroDep = dashFilterEl?.value || '';
+
+            const radsBase = getVisibleRadicados();
+            const rads = filtroDep ? radsBase.filter(r => r.dependencia === filtroDep) : radsBase;
             const total = rads.length;
             const cerrados = rads.filter(r => r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final').length;
             const pendientes = total - cerrados;
-            const fuidOficina = getVisibleFuid();
 
-            document.getElementById('kpi-total').textContent = total;
-            document.getElementById('kpi-total-sub').textContent = isOficina() ? `Oficina: ${state.currentUser.dependencia}` : 'Entradas, salidas e internos';
+            const fuidBase = !canManageArchivo()
+                ? state.fuid.filter(u => u.dependencia === state.currentUser?.dependencia)
+                : (filtroDep ? state.fuid.filter(u => u.dependencia === filtroDep) : state.fuid);
+
+            const prestBase = getVisiblePrestamos();
+            const prestamos = filtroDep ? prestBase.filter(p => p.dependencia === filtroDep) : prestBase;
+
+            // 1. Cálculos de KPIs y Anillos SVG (circunferencia r=14 => ~88)
+            const circ = 88;
+            const pctGestionados = total ? Math.round((cerrados / total) * 100) : 0;
+            const conSerieTrd = rads.filter(r => r.serie && !String(r.serie).includes('Sin series')).length;
+            const pctCumplimiento = total ? Math.round((conSerieTrd / total) * 100) : (trdDataJerarquica.length ? 100 : 0);
+            const fuidDigitalizados = fuidBase.filter(u => Boolean(u.archivo_url) || (u.soporte && u.soporte !== 'Papel')).length;
+            const pctDigital = fuidBase.length ? Math.round((fuidDigitalizados / fuidBase.length) * 100) : 0;
+
+            document.getElementById('kpi-total').textContent = total.toLocaleString('es-CO');
+            document.getElementById('kpi-total-sub').textContent = filtroDep ? `Oficina: ${filtroDep}` : 'Entradas, salidas e internos';
+            document.getElementById('kpi-pct-gestionados').textContent = `${pctGestionados}%`;
+            document.getElementById('ring-gestionados').setAttribute('stroke-dasharray', `${(pctGestionados / 100) * circ} ${circ}`);
+
+            document.getElementById('kpi-cumplimiento-val').textContent = `${pctCumplimiento}%`;
+            document.getElementById('kpi-ring-cumplimiento-txt').textContent = `${pctCumplimiento}%`;
+            document.getElementById('ring-cumplimiento').setAttribute('stroke-dasharray', `${(pctCumplimiento / 100) * circ} ${circ}`);
+
+            document.getElementById('kpi-pct-tiempo').textContent = `${pctGestionados}%`;
             document.getElementById('kpi-pendientes').textContent = pendientes;
             document.getElementById('kpi-respondidos').textContent = cerrados;
-            document.getElementById('kpi-fuid').textContent = fuidOficina.length;
-            document.getElementById('kpi-fuid-sub').textContent = state.currentUser ? `Oficina: ${document.getElementById('fuid-dependencia')?.value || state.currentUser.dependencia}` : 'Unidades inventariadas';
+            document.getElementById('bar-kpi-tiempo').style.width = `${pctGestionados}%`;
+
+            document.getElementById('kpi-pct-digital').textContent = `${pctDigital}%`;
+            document.getElementById('kpi-fuid').textContent = fuidBase.length;
+            document.getElementById('kpi-fuid-sub').textContent = `${fuidDigitalizados} con soporte digital`;
+            document.getElementById('ring-digital').setAttribute('stroke-dasharray', `${(pctDigital / 100) * circ} ${circ}`);
             document.getElementById('badge-pendientes').textContent = pendientes;
 
+            // 2. Barras horizontales en colores pastel por Dependencia
+            const pastelBars = ['#86efac', '#fca5a5', '#c4b5fd', '#93c5fd', '#fde047'];
+            const counts = {};
+            radsBase.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
+            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const totalGlobalRads = radsBase.length;
+
+            document.getElementById('dash-dept-bars').innerHTML = entries.length ? entries.map(([dep, cnt], idx) => {
+                const pct = totalGlobalRads ? Math.round((cnt / totalGlobalRads) * 100) : 0;
+                const color = pastelBars[idx % pastelBars.length];
+                return `
+                    <div class="grid grid-cols-12 items-center gap-3 text-xs">
+                        <span class="col-span-4 font-semibold text-slate-700 truncate" title="${dep}">${dep} (${pct}%)</span>
+                        <div class="col-span-6 h-3.5 bg-slate-100 rounded-md overflow-hidden">
+                            <div class="h-full rounded-md transition-all duration-500" style="width:${pct}%; background-color:${color};"></div>
+                        </div>
+                        <span class="col-span-2 text-right font-extrabold text-slate-800">${pct}%</span>
+                    </div>
+                `;
+            }).join('') : `<p class="text-xs text-slate-400 py-6 text-center">Registra radicados en Ventanilla Única para visualizar el porcentaje por dependencia.</p>`;
+
+            // 3. Curva mensual de Trazabilidad y Respuestas (Ene - Dic)
+            const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const ingMes = new Array(12).fill(0);
+            const resMes = new Array(12).fill(0);
+            rads.forEach(r => {
+                const m = parseInt(String(r.fecha || '').split('-')[1], 10) - 1;
+                if (m >= 0 && m < 12) {
+                    ingMes[m]++;
+                    if (r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final') resMes[m]++;
+                }
+            });
+            const maxVal = Math.max(...ingMes, ...resMes, 1);
+            const W = 420, H = 125, padX = 16, padY = 18;
+            const stepX = (W - padX * 2) / 11;
+            const ptsIng = ingMes.map((v, i) => [padX + i * stepX, H - padY - ((v / maxVal) * (H - padY * 2))]);
+            const ptsRes = resMes.map((v, i) => [padX + i * stepX, H - padY - ((v / maxVal) * (H - padY * 2))]);
+            const toLine = pts => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+            const toArea = pts => `${toLine(pts)} L${pts[pts.length - 1][0].toFixed(1)},${H - padY} L${pts[0][0].toFixed(1)},${H - padY} Z`;
+
+            document.getElementById('dash-efectividad-badge').textContent = `${pctGestionados}% de efectividad`;
+            document.getElementById('dash-monthly-chart').innerHTML = `
+                <svg viewBox="0 0 ${W} ${H + 18}" class="w-full h-40 overflow-visible">
+                    <defs>
+                        <linearGradient id="gradLavanda" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#c084fc" stop-opacity="0.32"/>
+                            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.02"/>
+                        </linearGradient>
+                        <linearGradient id="gradDurazno" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fda4af" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#fda4af" stop-opacity="0.02"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="${toArea(ptsIng)}" fill="url(#gradLavanda)"></path>
+                    <path d="${toLine(ptsIng)}" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round"></path>
+                    <path d="${toArea(ptsRes)}" fill="url(#gradDurazno)"></path>
+                    <path d="${toLine(ptsRes)}" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"></path>
+                    ${ptsIng.map((p, i) => ingMes[i] > 0 ? `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#a855f7"></circle>` : '').join('')}
+                    ${meses.map((m, i) => `<text x="${padX + i * stepX}" y="${H + 8}" text-anchor="middle" font-size="9" fill="#64748b" font-weight="600">${m}</text>`).join('')}
+                </svg>
+                <div class="flex items-center justify-end gap-4 text-[10px] font-bold text-slate-500 mt-1">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Ingresos Radicados</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Trámites Cerrados</span>
+                </div>
+            `;
+
+            // 4. Gráfico Pastel (Dona SVG) de Series / Tipologías Documentales
+            const serieCounts = {};
+            [...rads, ...fuidBase].forEach(item => {
+                const raw = String(item.serie || '').trim();
+                if (!raw || raw.includes('Sin series')) return;
+                const clean = raw.includes(' - ') ? raw.split(' - ')[1].split('/')[0].trim() : raw;
+                serieCounts[clean] = (serieCounts[clean] || 0) + 1;
+            });
+            const serieEntries = Object.entries(serieCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const totalSeriesItems = serieEntries.reduce((acc, [, c]) => acc + c, 0);
+            const donutColors = ['#86efac', '#fca5a5', '#c4b5fd', '#93c5fd', '#fde047'];
+
+            let offsetAcc = 0;
+            const donutSegments = serieEntries.map(([, cnt], idx) => {
+                const pct = totalSeriesItems ? (cnt / totalSeriesItems) * 100 : 0;
+                const dash = `${(pct / 100) * circ} ${circ}`;
+                const seg = `<circle cx="18" cy="18" r="14" fill="none" stroke="${donutColors[idx % donutColors.length]}" stroke-width="5.2" stroke-dasharray="${dash}" stroke-dashoffset="-${offsetAcc}"></circle>`;
+                offsetAcc += (pct / 100) * circ;
+                return seg;
+            }).join('');
+
+            document.getElementById('dash-donut-trd').innerHTML = serieEntries.length ? `
+                <svg class="w-28 h-28 -rotate-90 shrink-0" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#f1f5f9" stroke-width="5.2"></circle>
+                    ${donutSegments}
+                </svg>
+                <div class="flex-1 space-y-2 text-xs min-w-0">
+                    ${serieEntries.map(([nom, cnt], idx) => {
+                        const pct = Math.round((cnt / totalSeriesItems) * 100);
+                        return `
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${donutColors[idx % donutColors.length]};"></span>
+                                <span class="text-slate-700 font-semibold truncate">${nom} (${pct}%)</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            ` : `<p class="text-xs text-slate-400 py-8 text-center w-full">Sin series clasificadas aún en radicados o FUID.</p>`;
+
+            // 5. Progreso de Inventario FUID por Oficina
+            const fuidOfiCounts = {};
+            state.fuid.forEach(u => fuidOfiCounts[u.dependencia] = (fuidOfiCounts[u.dependencia] || 0) + 1);
+            const fuidEntries = Object.entries(fuidOfiCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const maxFuidOfi = Math.max(...fuidEntries.map(([, c]) => c), 1);
+
+            document.getElementById('dash-fuid-oficinas').innerHTML = fuidEntries.length ? fuidEntries.map(([dep, cnt], idx) => {
+                const pct = Math.round((cnt / maxFuidOfi) * 100);
+                const color = pastelBars[idx % pastelBars.length];
+                return `
+                    <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                        <span class="col-span-4 font-semibold text-slate-700 truncate" title="${dep}">${dep}:</span>
+                        <div class="col-span-6 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full" style="width:${pct}%; background-color:${color};"></div>
+                        </div>
+                        <span class="col-span-2 text-right font-bold text-slate-700 text-[11px]">${cnt} unid.</span>
+                    </div>
+                `;
+            }).join('') : `<p class="text-xs text-slate-400 py-8 text-center">Aún no hay unidades inventariadas en el FUID.</p>`;
+
+            // 6. Préstamos y Consultas de Archivo
+            const totalPrest = prestamos.length;
+            const devueltos = prestamos.filter(p => p.estado === 'Devuelto').length;
+            const enConsulta = totalPrest - devueltos;
+            const pctDevueltos = totalPrest ? Math.round((devueltos / totalPrest) * 100) : 0;
+            const pctConsulta = totalPrest ? (100 - pctDevueltos) : 0;
+
+            document.getElementById('dash-prestamos-cards').innerHTML = `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs"><i class="fas fa-rotate-left"></i></span>
+                            <span class="text-lg font-extrabold text-slate-800">${pctDevueltos}%</span>
+                            <span class="text-xs font-semibold text-slate-600">Devueltos (${devueltos})</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">En término</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-400 rounded-full" style="width:${pctDevueltos}%"></div>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-xs"><i class="fas fa-folder-open"></i></span>
+                            <span class="text-lg font-extrabold text-slate-800">${pctConsulta}%</span>
+                            <span class="text-xs font-semibold text-slate-600">En consulta (${enConsulta})</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">Bajo control</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="h-full bg-rose-300 rounded-full" style="width:${pctConsulta}%"></div>
+                    </div>
+                </div>
+            `;
+
+            // 7. Últimos Radicados
             const recent = rads.slice(0, 6);
             document.getElementById('dash-recent-table').innerHTML = recent.length ? recent.map(r => `
                 <tr class="hover:bg-slate-50">
@@ -1882,24 +2038,6 @@ function populateSelects() {
                     <td class="py-2.5 px-3">${badgeEstado(r.estado)}</td>
                 </tr>
             `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Aún no hay radicados asignados</td></tr>`;
-
-            const counts = {};
-            rads.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
-            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-            document.getElementById('dash-dept-bars').innerHTML = entries.length ? entries.map(([dep, cnt]) => {
-                const pct = total ? Math.round((cnt / total) * 100) : 0;
-                return `
-                    <div>
-                        <div class="flex justify-between text-xs mb-1">
-                            <span class="font-medium text-slate-700 truncate">${dep}</span>
-                            <span class="font-bold text-slate-500">${cnt} (${pct}%)</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full brand-btn rounded-full" style="width:${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('') : `<p class="text-xs text-slate-400">Sin estadísticas disponibles todavía.</p>`;
         }
 
         function badgeEstado(est) {
