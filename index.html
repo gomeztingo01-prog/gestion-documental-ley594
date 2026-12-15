@@ -1756,7 +1756,7 @@
             renderAuditoria();
         }
 
-        function populateSelects() {
+function populateSelects() {
             const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
             ['rad-dependencia', 'usr-dep', 'traza-nueva-dep'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1810,7 +1810,8 @@
                 }
             }
 
-            const seriesJer = (typeof trdDataJerarquica !== 'undefined' ? trdDataJerarquica : []);
+            // LEE ÚNICAMENTE LAS SERIES Y SUBSERIES CARGADAS EN TABLAS TRD (SIN SEMILLAS)
+            const seriesJer = Array.isArray(trdDataJerarquica) ? trdDataJerarquica : [];
             const opcionesJer = [];
             seriesJer.filter(i => i.tipo === 'SERIE').forEach(s => {
                 const hijas = seriesJer.filter(sub => sub.tipo === 'SUBSERIE' && sub.serieId === s.id);
@@ -1820,9 +1821,10 @@
                     hijas.forEach(sub => opcionesJer.push(`${sub.codigo} - ${s.nombre} / ${sub.nombre}`));
                 }
             });
+
             const serieOptions = opcionesJer.length
-                ? opcionesJer.map(label => `<option value="${label}">${label}</option>`).join('')
-                : state.trd.map(t => `<option value="${formatTrdFullLabel(t)}">${formatTrdFullLabel(t)}</option>`).join('');
+                ? `<option value="">-- Seleccione Serie / Subserie TRD --</option>` + opcionesJer.map(label => `<option value="${label}">${label}</option>`).join('')
+                : `<option value="">-- Sin series TRD cargadas --</option>`;
 
             ['rad-serie', 'fuid-serie'].forEach(id => {
                 const el = document.getElementById(id);
