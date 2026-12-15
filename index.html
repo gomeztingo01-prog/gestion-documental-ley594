@@ -1562,7 +1562,7 @@
         const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aHFvbml5dmZmZ3N2c3FwZHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMzU3NzEsImV4cCI6MjA5MTcxMTc3MX0.x3r4-jZsh8a92c-bN4n9f84iH-n741K22E_o6a6mQ_I';
 
         let activeSbUrl = localStorage.getItem('sgd_sb_url') || DEFAULT_SUPABASE_URL;
-        let activeSbKey = localStorage.getItem('sgd_sb_key') || anon public;
+        let activeSbKey = localStorage.getItem('sgd_sb_key') || DEFAULT_SUPABASE_KEY;
         let sb = null;
 
         try {
@@ -1603,12 +1603,25 @@
             syncFromSupabase(true);
         }
 
-        const DEFAULT_TRD_SEED = [
-            { id: 1, dependencia: 'Dirección General', codigo: '100.01', serie: 'ACTAS', subserie: 'Actas de Comité Directivo', gestion: 2, central: 8, disposicion: 'CT - Conservación Total', procedimientos: 'Cumplido el tiempo de retención en archivo de gestión se transfiere al archivo central para conservación total.' },
-            { id: 2, dependencia: 'Ventanilla Única', codigo: '100.15', serie: 'CORRESPONDENCIA', subserie: 'Correspondencia General y PQRSD', gestion: 2, central: 3, disposicion: 'S - Selección', procedimientos: 'Muestreo representativo anual antes de proceder con la eliminación de duplicados.' },
-            { id: 3, dependencia: 'Financiera', codigo: '200.04', serie: 'CONTRATOS', subserie: 'Contratos y Convenios', gestion: 5, central: 15, disposicion: 'CT - Conservación Total', procedimientos: 'Una vez liquidado el contrato se inicia conteo en gestión y se transfiere al archivo central.' },
-            { id: 4, dependencia: 'Talento Humano', codigo: '300.12', serie: 'HISTORIAS', subserie: 'Historias Laborales', gestion: 2, central: 80, disposicion: 'CT - Conservación Total', procedimientos: 'Retención en gestión desde el retiro del funcionario y transferencia primaria al archivo central.' }
-        ];
+        const seriesJer = (typeof trdDataJerarquica !== 'undefined' ? trdDataJerarquica : []);
+            const opcionesJer = [];
+            seriesJer.filter(i => i.tipo === 'SERIE').forEach(s => {
+                const hijas = seriesJer.filter(sub => sub.tipo === 'SUBSERIE' && sub.serieId === s.id);
+                if (hijas.length === 0) {
+                    opcionesJer.push(`${s.codigo} - ${s.nombre}`);
+                } else {
+                    hijas.forEach(sub => opcionesJer.push(`${sub.codigo} - ${s.nombre} / ${sub.nombre}`));
+                }
+            });
+
+            const serieOptions = opcionesJer.length
+                ? `<option value="">-- Seleccione Serie / Subserie TRD --</option>` + opcionesJer.map(label => `<option value="${label}">${label}</option>`).join('')
+                : `<option value="">-- Sin series TRD cargadas (Cree o suba la TRD primero) --</option>`;
+
+            ['rad-serie', 'fuid-serie'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = serieOptions;
+            });
 
         let state = {
             currentUser: null,
@@ -4669,9 +4682,13 @@ async function eliminarFuidItem(id) {
 
                 // Limpiar estado local operativo (conservando config, usuarios, dependencias y TRD)
                 state.radicados = [];
-                state.fuid = [];
-                state.prestamos = [];
-                state.auditoria = [];
+            state.fuid = [];
+            state.prestamos = [];
+            state.trd = [];
+            trdDataJerarquica = [];
+            localStorage.removeItem('sgd_trd_jerarquica');
+            saveLocalCache();
+            refreshAllViews();
 
                 saveLocalCache();
                 await logAudit('PUESTA A PUNTO', 'Sistema limpiado de datos piloto y listo para inicio en producción (Consecutivo 0001)');
