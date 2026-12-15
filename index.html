@@ -4461,17 +4461,60 @@
             contenedorMarca.appendChild(panel);
         }
 
+               // =========================================================================
+        // INICIALIZACIÓN SEGURA Y DIAGNÓSTICO DE CONEXIÓN SUPABASE
         // =========================================================================
-        // INICIALIZACIÓN SEGURA
-        // =========================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadLocalCache();
-            applyBranding();
-            refreshAllViews();
-            cambiarNivelTrd('SERIE');
-            inyectarBotonesGobernanzaEnMarca();
-            syncFromSupabase(false);
+        window.addEventListener('DOMContentLoaded', async () => {
+            try { loadLocalCache(); } catch (e) { console.warn('Cache:', e); }
+            try { applyBranding(); } catch (e) { console.warn('Branding:', e); }
+            try { refreshAllViews(); } catch (e) { console.warn('Views:', e); }
+            try { if (typeof cambiarNivelTrd === 'function') cambiarNivelTrd('SERIE'); } catch (e) { console.warn('TRD:', e); }
+            try { if (typeof inyectarBotonesGobernanzaEnMarca === 'function') inyectarBotonesGobernanzaEnMarca(); } catch (e) { console.warn('Gobernanza:', e); }
+
+            // Arranca siempre la verificación de Supabase sin bloquearse
+            await verificarYConectarSupabase();
         });
+
+        async function verificarYConectarSupabase() {
+            const dot = document.getElementById('db-dot-login');
+            const txt = document.getElementById('db-text-login');
+
+            if (!sb) {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                if (txt) txt.textContent = 'Sin URL/Key configurada (Modo Local)';
+                return;
+            }
+
+            try {
+                if (txt) txt.textContent = 'Conectando con Supabase...';
+                const timeout = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Tiempo agotado (6s) - Verifica si el proyecto Supabase está pausado')), 6000)
+                );
+
+                // Prueba directa contra la tabla configuracion
+                const check = sb.from('configuracion').select('id').limit(1);
+                const { error } = await Promise.race([check, timeout]);
+
+                if (error) {
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                    if (txt) txt.textContent = `Error Supabase: ${error.message}`;
+                    state.cloudOnline = false;
+                    return;
+                }
+
+                // Si responde bien, sincroniza todos los datos
+                if (typeof syncFromSupabase === 'function') {
+                    await syncFromSupabase(false);
+                }
+                state.cloudOnline = true;
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (txt) txt.textContent = 'Conectado a Supabase Cloud';
+            } catch (err) {
+                state.cloudOnline = false;
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                if (txt) txt.textContent = err.message || 'Sin conexión a nube (Modo Local)';
+            }
+        }
     </script>
 </body>
 </html>
