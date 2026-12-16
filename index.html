@@ -949,11 +949,14 @@
                     </div>
                 </section>
 
-                <!-- 7. USUARIOS Y OFICINAS (CON ASIGNACIÓN DE MÓDULOS Y PERMISOS) -->
+                <!-- 7. USUARIOS Y OFICINAS -->
                 <section id="view-usuarios" class="view-section hidden space-y-5">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-                            <h3 class="text-sm font-extrabold text-slate-800">Oficinas Productoras</h3>
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-sm font-extrabold text-slate-800">Oficinas Productoras</h3>
+                                <span id="dep-count-badge" class="text-[11px] font-bold text-slate-400">0 áreas</span>
+                            </div>
                             <form id="form-add-dep" class="flex gap-2">
                                 <input type="text" id="new-dep-name" required placeholder="Ej: 100.05 TALENTO HUMANO" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none">
                                 <button type="submit" class="px-3.5 py-2 rounded-xl brand-btn text-xs font-bold"><i class="fas fa-plus"></i></button>
@@ -977,7 +980,6 @@
                                     <select id="usr-dep" class="px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
                                 </div>
 
-                                <!-- SECCIÓN: ASIGNACIÓN DE MÓDULOS Y PERMISOS -->
                                 <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                                         <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
@@ -1071,38 +1073,48 @@
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl mx-auto space-y-4">
                         <div class="border-b border-slate-100 pb-3">
-                            <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">Gobernanza Anual, Respaldo y Restablecimiento</h3>
-                            <p class="text-xs text-slate-500">Herramientas administrativas de respaldo maestro, cierre de vigencia a 31 de diciembre y reinicio desde ceros</p>
+                            <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">Gobernanza Anual, Respaldo e Inicialización de Nueva Empresa</h3>
+                            <p class="text-xs text-slate-500">Herramientas administrativas de respaldo maestro, cierre de vigencia, restablecimiento e inicialización organizacional desde cero</p>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col justify-between gap-3">
                                 <div>
                                     <p class="text-xs font-extrabold text-emerald-900">1. Copia de Respaldo Maestro</p>
-                                    <p class="text-[11px] text-emerald-800/80 mt-1">Descarga todo el sistema (Radicados, FUID, Préstamos, TRD y Auditoría) en archivo Excel consolidado.</p>
+                                    <p class="text-[11px] text-emerald-800/80 mt-1">Descarga todo el sistema (Radicados, FUID, Préstamos, TRD y Auditoría) en Excel consolidado.</p>
                                 </div>
                                 <button type="button" onclick="generarCopiaRespaldoTotal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-download"></i> Hacer Copia de Respaldo
+                                    <i class="fas fa-download"></i> Copia de Respaldo
+                                </button>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-blue-50/80 border border-blue-200 flex flex-col justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-extrabold text-blue-950">2. Nueva Empresa (Desde Cero)</p>
+                                    <p class="text-[11px] text-blue-900/80 mt-1">Elimina áreas precargadas y registros de prueba para configurar una nueva organización desde cero.</p>
+                                </div>
+                                <button type="button" onclick="openModalNuevaEmpresa()" class="w-full py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                                    <i class="fas fa-building-circle-check"></i> Configurar Nueva Empresa
                                 </button>
                             </div>
 
                             <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-extrabold text-amber-900">2. Cierre 31 Dic / Apertura 1 Ene</p>
-                                    <p class="text-[11px] text-amber-800/80 mt-1">Cierra oficialmente el año a 31 de diciembre, descarga el histórico y abre la nueva vigencia al 1 de enero.</p>
+                                    <p class="text-xs font-extrabold text-amber-900">3. Cierre 31 Dic / Abrir 1 Ene</p>
+                                    <p class="text-[11px] text-amber-800/80 mt-1">Cierra oficialmente el año a 31 de diciembre, descarga histórico y abre nueva vigencia al 1 de enero.</p>
                                 </div>
                                 <button type="button" onclick="ejecutarCierreVigenciaAnual()" class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-calendar-check"></i> Cierre 31 Dic / Abrir 1 Ene
+                                    <i class="fas fa-calendar-check"></i> Cierre 31 Dic / 1 Ene
                                 </button>
                             </div>
 
                             <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-col justify-between gap-3">
                                 <div>
-                                    <p class="text-xs font-extrabold text-rose-900">3. Restablecer desde Ceros</p>
-                                    <p class="text-[11px] text-rose-800/80 mt-1">Elimina datos piloto, radicados, FUID, préstamos y series TRD para arrancar producción limpia en ceros.</p>
+                                    <p class="text-xs font-extrabold text-rose-900">4. Restablecer Registros</p>
+                                    <p class="text-[11px] text-rose-800/80 mt-1">Elimina radicados, FUID, préstamos y TRD manteniendo la estructura de áreas y marca actuales.</p>
                                 </div>
                                 <button type="button" onclick="restablecerSistemaDesdeCeros()" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-trash-can"></i> Restablecer desde Ceros
+                                    <i class="fas fa-trash-can"></i> Restablecer Registros
                                 </button>
                             </div>
                         </div>
@@ -1136,6 +1148,66 @@
 
             </div>
         </main>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN INICIAL PARA NUEVA EMPRESA (DESDE CERO) -->
+    <div id="modal-nueva-empresa" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden my-auto">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">CONFIGURACIÓN INICIAL PARA NUEVA EMPRESA</h3>
+                    <p class="text-[11px] text-slate-300">Preparación organizacional desde cero (Exclusivo Administrador)</p>
+                </div>
+                <button type="button" onclick="closeModalNuevaEmpresa()" class="text-slate-300 hover:text-white text-lg">&times;</button>
+            </div>
+            <form id="form-nueva-empresa" class="p-6 space-y-4">
+                <div id="nueva-empresa-resumen" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nombre de la Nueva Empresa *</label>
+                        <input type="text" id="init-emp-nombre" required placeholder="Ej: ALCALDÍA / EMPRESA S.A.S." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NIT de la Nueva Empresa</label>
+                        <input type="text" id="init-emp-nit" placeholder="Ej: 900.123.456-7" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Primera Área / Oficina Inicial (Opcional — deje vacío para iniciar en 0 áreas)</label>
+                    <input type="text" id="init-emp-primera-area" placeholder="Ej: 100.01 GERENCIA GENERAL (o vacío para crearlas luego)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                </div>
+
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                    <p class="font-extrabold text-slate-700 text-[11px] uppercase">Seleccione qué limpiar al preparar la nueva empresa:</p>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="init-chk-areas" checked class="mt-0.5 rounded text-blue-600">
+                        <span><strong>Eliminar todas las áreas / oficinas precargadas</strong> (permite registrar la estructura organizacional desde cero).</span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="init-chk-registros" checked class="mt-0.5 rounded text-blue-600">
+                        <span><strong>Eliminar registros operativos y de prueba</strong> (Radicados, Inventario FUID, Préstamos, TRD y Auditoría).</span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="init-chk-usuarios-extra" class="mt-0.5 rounded text-blue-600">
+                        <span><strong>Eliminar usuarios adicionales de prueba</strong> (conserva siempre el usuario Administrador actual, roles y permisos).</span>
+                    </label>
+                </div>
+
+                <p class="text-[11px] text-slate-500">
+                    <i class="fas fa-shield-halved text-emerald-600 mr-1"></i>
+                    Se descargará automáticamente una <strong>Copia de Respaldo Maestro (.xlsx)</strong> antes de aplicar los cambios. La estructura técnica de tablas y el usuario administrador se conservan intactos.
+                </p>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalNuevaEmpresa()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm">
+                        Inicializar Nueva Empresa
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL EDITAR ASIGNACIÓN DE MÓDULOS Y PERMISOS DE USUARIO -->
@@ -1394,7 +1466,7 @@
                 logo_url: '',
                 firma_url: ''
             },
-            dependencias: ['Dirección General', 'Ventanilla Única', 'Archivo Central', 'Gestión Financiera', 'Talento Humano', 'Jurídica'],
+            dependencias: ['Dirección General', 'Secretaría General', 'Ventanilla Única', 'Archivo Central', 'Talento Humano', 'Financiera'],
             usuarios: [
                 { id: 1, nombre: 'Administrador Sistema', username: 'admin', password: '123', rol: 'ADMIN', dependencia: 'Dirección General', modulos: SYSTEM_MODULES.map(m => m.id) }
             ],
@@ -1545,7 +1617,7 @@
                 username,
                 password: String(row.password ?? row.clave ?? row.pass ?? row.contrasena ?? '').trim(),
                 rol: String(row.rol || row.role || row.perfil || 'ADMIN').toUpperCase(),
-                dependencia: row.dependencia || row.oficina || row.area || 'Dirección General',
+                dependencia: row.dependencia || row.oficina || row.area || (state.dependencias[0] || 'General'),
                 modulos: parsedModulos
             };
         }
@@ -1812,7 +1884,7 @@ ON CONFLICT (username) DO NOTHING;`;
                     const data = JSON.parse(raw);
                     if (data.vigenciaActiva) state.vigenciaActiva = data.vigenciaActiva;
                     if (data.config) Object.assign(state.config, data.config);
-                    if (Array.isArray(data.dependencias) && data.dependencias.length) state.dependencias = data.dependencias;
+                    if (Array.isArray(data.dependencias)) state.dependencias = data.dependencias;
                     if (Array.isArray(data.usuarios) && data.usuarios.length) {
                         state.usuarios = data.usuarios.map((u, i) => normalizeUserRow(u, i));
                     }
@@ -1925,6 +1997,12 @@ ON CONFLICT (username) DO NOTHING;`;
         function isOficina() { return state.currentUser?.rol === 'OFICINA'; }
         function canRadicar() { return hasModuleAccess('ventanilla'); }
         function canManageArchivo() { return ['ADMIN', 'ARCHIVO'].includes(state.currentUser?.rol) || hasModuleAccess('usuarios'); }
+        function isAuthorizedAdmin() {
+            return Boolean(state.currentUser) && (
+                state.currentUser.rol === 'ADMIN' ||
+                String(state.currentUser.username || '').toLowerCase() === 'admin'
+            );
+        }
 
         function getVisibleRadicados() {
             if (isOficina() && state.currentUser?.dependencia) {
@@ -1982,6 +2060,9 @@ ON CONFLICT (username) DO NOTHING;`;
                 const imgHtml = `<img src="${c.logo_url}" class="w-full h-full object-contain bg-white p-1">`;
                 document.getElementById('login-logo-box').innerHTML = imgHtml;
                 document.getElementById('sidebar-logo-box').innerHTML = imgHtml;
+            } else {
+                document.getElementById('login-logo-box').innerHTML = `<i class="fas fa-archive text-3xl text-blue-400"></i>`;
+                document.getElementById('sidebar-logo-box').innerHTML = `<i class="fas fa-folder-tree text-blue-400 text-lg"></i>`;
             }
 
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
@@ -2022,7 +2103,7 @@ ON CONFLICT (username) DO NOTHING;`;
                 prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfico de préstamos y devoluciones'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Series y subseries documentales bajo Acuerdo 004 de 2019'],
                 usuarios: ['Usuarios y Oficinas Productoras', 'Gestión de dependencias, roles y asignación de permisos por módulo'],
-                marca: ['Marca Blanca y Gobernanza Anual', 'Identidad institucional, respaldo, cierre 31 Dic y reinicio'],
+                marca: ['Marca Blanca y Gobernanza Anual', 'Identidad institucional, respaldo, cierre 31 Dic y configuración nueva empresa'],
                 auditoria: ['Auditoría Ley 594 de 2000', 'Trazabilidad histórica de acciones del sistema']
             };
             if (titles[tabId]) {
@@ -2068,7 +2149,7 @@ ON CONFLICT (username) DO NOTHING;`;
                         username: 'admin',
                         password: '123',
                         rol: 'ADMIN',
-                        dependencia: state.dependencias[0] || 'Dirección General',
+                        dependencia: state.dependencias[0] || 'General',
                         modulos: SYSTEM_MODULES.map(m => m.id)
                     };
                 }
@@ -2088,7 +2169,7 @@ ON CONFLICT (username) DO NOTHING;`;
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('app-shell').classList.remove('hidden');
                 document.getElementById('user-display-name').textContent = found.nombre;
-                document.getElementById('user-display-role').textContent = `${found.rol} • ${found.dependencia}`;
+                document.getElementById('user-display-role').textContent = `${found.rol} • ${found.dependencia || 'Sin oficina'}`;
                 document.getElementById('user-avatar').textContent = found.nombre.slice(0, 2).toUpperCase();
 
                 applyUserModulePermissions();
@@ -2112,10 +2193,18 @@ ON CONFLICT (username) DO NOTHING;`;
         // SELECTORES INTEGRADOS (VENTANILLA ÚNICA, FUID Y PRÉSTAMOS)
         // =========================================================================
         function populateSelects() {
-            const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
+            const hasDeps = Array.isArray(state.dependencias) && state.dependencias.length > 0;
+            const depOptions = hasDeps
+                ? state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('')
+                : `<option value="">-- Cree un área en Usuarios y Oficinas --</option>`;
+
             ['rad-dependencia', 'usr-dep', 'traza-nueva-dep', 'edit-perm-dep'].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.innerHTML = depOptions;
+                if (el) {
+                    const prev = el.value;
+                    el.innerHTML = depOptions;
+                    if (prev && state.dependencias.includes(prev)) el.value = prev;
+                }
             });
 
             const fuidDepEl = document.getElementById('fuid-dependencia');
@@ -2141,8 +2230,11 @@ ON CONFLICT (username) DO NOTHING;`;
             const trdDep = document.getElementById('trd-dep');
             if (trdDep) {
                 const prevTrdDep = trdDep.value;
-                trdDep.innerHTML = `<option value="Todas las Dependencias">Todas las Dependencias</option>${depOptions}`;
-                if (prevTrdDep) trdDep.value = prevTrdDep;
+                const extraOpts = hasDeps ? state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('') : '';
+                trdDep.innerHTML = `<option value="Todas las Dependencias">Todas las Dependencias</option>${extraOpts}`;
+                if (prevTrdDep && (prevTrdDep === 'Todas las Dependencias' || state.dependencias.includes(prevTrdDep))) {
+                    trdDep.value = prevTrdDep;
+                }
             }
 
             const trdFilterDep = document.getElementById('trd-filter-dep');
@@ -2151,7 +2243,8 @@ ON CONFLICT (username) DO NOTHING;`;
                 if (isOficina() && state.currentUser?.dependencia) {
                     trdFilterDep.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
                 } else {
-                    trdFilterDep.innerHTML = `<option value="">Todas las Dependencias</option>${depOptions}`;
+                    const extraOpts = hasDeps ? state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('') : '';
+                    trdFilterDep.innerHTML = `<option value="">Todas las Dependencias</option>${extraOpts}`;
                     if (prevFilter && state.dependencias.includes(prevFilter)) trdFilterDep.value = prevFilter;
                 }
             }
@@ -2161,7 +2254,8 @@ ON CONFLICT (username) DO NOTHING;`;
                 if (isOficina() && state.currentUser?.dependencia) {
                     filterDep.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
                 } else {
-                    filterDep.innerHTML = `<option value="">Todas las dependencias</option>${depOptions}`;
+                    const extraOpts = hasDeps ? state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('') : '';
+                    filterDep.innerHTML = `<option value="">Todas las dependencias</option>${extraOpts}`;
                 }
             }
 
@@ -2457,6 +2551,8 @@ ON CONFLICT (username) DO NOTHING;`;
         document.getElementById('form-radicado').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!hasModuleAccess('ventanilla')) { notify('No tiene permisos asignados para Ventanilla Única', 'error'); return; }
+            const depDestino = document.getElementById('rad-dependencia').value;
+            if (!depDestino) { notify('Debe crear al menos un área u oficina en Usuarios y Oficinas antes de radicar', 'error'); return; }
 
             const btn = document.getElementById('btn-submit-radicado');
             btn.disabled = true;
@@ -2466,7 +2562,6 @@ ON CONFLICT (username) DO NOTHING;`;
                 const numero = document.getElementById('preview-consecutivo').textContent;
                 const fechaActual = new Date().toISOString().split('T')[0];
                 const horaActual = new Date().toTimeString().slice(0, 5);
-                const depDestino = document.getElementById('rad-dependencia').value;
                 const tipoCom = document.getElementById('rad-tipo').value;
                 const foliosVal = parseInt(document.getElementById('rad-folios').value) || 1;
                 const serieSel = document.getElementById('rad-serie').value;
@@ -2754,6 +2849,7 @@ ON CONFLICT (username) DO NOTHING;`;
                 nuevoDestinoFinal = `Recibido en ${origenActual}`;
             } else if (accion.includes('Traslado')) {
                 nuevaDep = document.getElementById('traza-nueva-dep').value;
+                if (!nuevaDep) { notify('Seleccione una dependencia de destino válida', 'error'); return; }
                 nuevoEstado = 'Pendiente';
                 nuevoDestinoFinal = `Trasladado a ${nuevaDep}`;
             } else if (accion.includes('Concepto')) {
@@ -3022,6 +3118,7 @@ ON CONFLICT (username) DO NOTHING;`;
             e.preventDefault();
             if (!hasModuleAccess('archivo')) { notify('No tiene permisos para Inventario FUID', 'error'); return; }
             const dep = document.getElementById('fuid-dependencia').value;
+            if (!dep) { notify('Debe crear al menos una Oficina Productora primero', 'error'); return; }
             const serieVal = document.getElementById('fuid-serie').value;
             if (!serieVal || serieVal.includes('Sin series')) {
                 notify('Primero cree o cargue al menos una Serie en Tablas TRD', 'error');
@@ -3499,6 +3596,9 @@ ON CONFLICT (username) DO NOTHING;`;
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para Consulta y Préstamos', 'error'); return; }
+            const depSol = document.getElementById('prest-dep').value;
+            if (!depSol) { notify('Debe registrar al menos una Dependencia en Usuarios y Oficinas', 'error'); return; }
+
             const asuntoVal = document.getElementById('prest-asunto').value.trim();
             const docCarpeta = document.getElementById('prest-doc-carpeta').value.trim();
             const fDesde = parseInt(document.getElementById('prest-folio-desde').value) || 1;
@@ -3536,7 +3636,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
             const dbPayload = {
                 orden: document.getElementById('prest-orden').value,
-                dependencia: document.getElementById('prest-dep').value,
+                dependencia: depSol,
                 solicitante: document.getElementById('prest-solicitante').value.trim(),
                 fecha_sol: document.getElementById('prest-fecha-sol').value,
                 serie: JSON.stringify(metaObj),
@@ -3651,62 +3751,41 @@ ON CONFLICT (username) DO NOTHING;`;
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
 
-            const meta = parsePrestamoMeta(p);
+            const prevMeta = parsePrestamoMeta(p);
             const nuevoEstado = document.getElementById('edit-prest-estado').value;
-            meta.fecha_real_devolucion = document.getElementById('edit-prest-fecha-real').value;
-            meta.servicio = document.getElementById('edit-prest-servicio').value;
-            meta.funcionario_entrega = document.getElementById('edit-prest-entrega').value.trim();
-            meta.observaciones = document.getElementById('edit-prest-obs').value.trim();
+            const nuevaUbicacion = document.getElementById('edit-prest-ubicacion').value.trim();
+            const nuevoMeta = {
+                ...prevMeta,
+                servicio: document.getElementById('edit-prest-servicio').value,
+                funcionario_entrega: document.getElementById('edit-prest-entrega').value.trim(),
+                fecha_real_devolucion: document.getElementById('edit-prest-fecha-real').value,
+                observaciones: document.getElementById('edit-prest-obs').value.trim()
+            };
 
-            const nuevaUbic = document.getElementById('edit-prest-ubicacion').value.trim();
             const updates = {
                 estado: nuevoEstado,
-                ubicacion: nuevaUbic,
-                serie: JSON.stringify(meta)
+                ubicacion: nuevaUbicacion,
+                serie: JSON.stringify(nuevoMeta)
             };
 
             if (state.cloudOnline) {
                 try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: updates }); } catch (_) {}
             }
-
-            Object.assign(p, updates, meta);
+            Object.assign(p, updates, nuevoMeta);
             saveLocalCache();
-            await logAudit('GESTIÓN PRÉSTAMO', `Orden #${p.orden} actualizada a estado: ${nuevoEstado}`);
+            await logAudit('PRÉSTAMOS', `Préstamo #${p.orden} actualizado a ${nuevoEstado}`);
             closeModalGestionPrestamo();
             refreshAllViews();
             notify(`Préstamo #${p.orden} actualizado`);
         });
-
-        function exportPrestamosPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
-            doc.setFont('helvetica', 'bold');
-            doc.text('CONTROL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS', 140, 15, { align: 'center' });
-            doc.autoTable({
-                startY: 22,
-                styles: { fontSize: 7.5 },
-                headStyles: { fillColor: [15, 23, 42] },
-                head: [['Orden', 'Expediente', 'Doc/Carpeta', 'Dependencia', 'Solicitante', 'Folios/Tomos', 'Servicio/Entrega', 'Ubicación', 'F. Dev', 'Estado']],
-                body: getVisiblePrestamos().map(p => {
-                    const m = parsePrestamoMeta(p);
-                    return [
-                        p.orden, p.asunto, m.doc_carpeta || '-', p.dependencia, p.solicitante,
-                        `Fol: ${m.folio_desde}-${m.folio_hasta} / T:${m.tomos}`,
-                        `${m.servicio} (${m.funcionario_entrega || '-'})`,
-                        p.ubicacion || '-', p.fecha_dev, p.estado
-                    ];
-                })
-            });
-            doc.save('Control_Prestamos_Archivo.pdf');
-        }
 
         function exportPrestamosExcel() {
             const rows = getVisiblePrestamos().map(p => {
                 const m = parsePrestamoMeta(p);
                 return {
                     Orden: p.orden,
-                    Expediente: p.asunto,
-                    Documento_Carpeta: m.doc_carpeta || '',
+                    Expediente_Serie: p.asunto,
+                    Documento_Carpeta: m.doc_carpeta,
                     Dependencia: p.dependencia,
                     Solicitante: p.solicitante,
                     Fecha_Solicitud: p.fecha_sol,
@@ -3716,7 +3795,7 @@ ON CONFLICT (username) DO NOTHING;`;
                     Servicio: m.servicio,
                     Funcionario_Entrega: m.funcionario_entrega,
                     Ubicacion_Topografica: p.ubicacion,
-                    Fecha_Devolucion: p.fecha_dev,
+                    Fecha_Prev_Devolucion: p.fecha_dev,
                     Estado: p.estado,
                     Observaciones: m.observaciones
                 };
@@ -3724,91 +3803,104 @@ ON CONFLICT (username) DO NOTHING;`;
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Prestamos');
-            XLSX.writeFile(wb, 'Control_Prestamos_Archivo.xlsx');
+            XLSX.writeFile(wb, `Control_Prestamos_${state.vigenciaActiva}.xlsx`);
+        }
+
+        function exportPrestamosPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.text(`${(state.config.nombre_entidad || 'ENTIDAD').toUpperCase()} — FORMATO CONSULTA, PRÉSTAMO Y DEVOLUCIÓN`, 140, 14, { align: 'center' });
+            doc.autoTable({
+                startY: 20,
+                styles: { fontSize: 7.2 },
+                headStyles: { fillColor: [15, 23, 42] },
+                head: [['Orden', 'Expediente / Doc', 'Dependencia / Solicitante', 'Folios/Tomos', 'Servicio / Entrega', 'Ubicación', 'Devolución', 'Estado']],
+                body: getVisiblePrestamos().map(p => {
+                    const m = parsePrestamoMeta(p);
+                    return [
+                        p.orden,
+                        `${p.asunto}\n${m.doc_carpeta || ''}`,
+                        `${p.dependencia}\n${p.solicitante} (${p.fecha_sol})`,
+                        `${m.folio_desde}-${m.folio_hasta} (${m.tomos}t)`,
+                        `${m.servicio || ''}\n${m.funcionario_entrega || ''}`,
+                        p.ubicacion || '-',
+                        p.fecha_dev,
+                        p.estado
+                    ];
+                })
+            });
+            doc.save(`Planilla_Prestamos_${state.vigenciaActiva}.pdf`);
         }
 
         // =========================================================================
         // TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — SERIES SIMPLES Y COMPLEJAS (AGN)
         // =========================================================================
-        function agregarInputTipoDocumental(valorInicial = '') {
+        function initTiposDocumentalesInputs() {
+            const cont = document.getElementById('trd-tipos-doc-container');
+            if (!cont || cont.children.length > 0) return;
+            agregarInputTipoDocumental('Ej: Comunicación Oficial');
+            agregarInputTipoDocumental('Ej: Acta / Soporte');
+        }
+
+        function agregarInputTipoDocumental(placeholder = 'Nombre del tipo documental...') {
             const cont = document.getElementById('trd-tipos-doc-container');
             if (!cont) return;
-            const div = document.createElement('div');
-            div.className = 'flex items-center gap-1.5';
-            div.innerHTML = `
-                <span class="text-slate-400 font-bold text-xs pl-1">•</span>
-                <input type="text" class="trd-tipo-doc-input flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ej: Contrato / Afiliación EPS" value="${valorInicial}">
-                <button type="button" onclick="this.parentElement.remove()" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs" title="Quitar">
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-1.5';
+            row.innerHTML = `
+                <span class="text-slate-400 font-bold text-xs">•</span>
+                <input type="text" class="trd-tipo-doc-input flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500" placeholder="${placeholder}">
+                <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs" title="Quitar">
                     <i class="fas fa-times"></i>
                 </button>
             `;
-            cont.appendChild(div);
-        }
-
-        function resetInputsTiposDocumentales() {
-            const cont = document.getElementById('trd-tipos-doc-container');
-            if (!cont) return;
-            cont.innerHTML = '';
-            agregarInputTipoDocumental('');
-            agregarInputTipoDocumental('');
-        }
-
-        function obtenerTiposDocumentalesFormulario() {
-            return Array.from(document.querySelectorAll('.trd-tipo-doc-input'))
-                .map(inp => inp.value.trim())
-                .filter(Boolean);
+            cont.appendChild(row);
         }
 
         function cambiarNivelTrd(modo) {
-            if (modo === 'SERIE') modo = 'SERIE_SIMPLE';
             trdModoRegistro = modo;
             trdNivelActual = modo === 'SUBSERIE' ? 'SUBSERIE' : 'SERIE';
 
             const btnSimple = document.getElementById('btn-nivel-serie-simple');
             const btnCompleja = document.getElementById('btn-nivel-serie-compleja');
             const btnSub = document.getElementById('btn-nivel-subserie');
-
-            const activeClass = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition';
-            const inactiveClass = 'px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition';
-
-            if (btnSimple) btnSimple.className = modo === 'SERIE_SIMPLE' ? activeClass : inactiveClass;
-            if (btnCompleja) btnCompleja.className = modo === 'SERIE_COMPLEJA' ? activeClass : inactiveClass;
-            if (btnSub) btnSub.className = modo === 'SUBSERIE' ? activeClass : inactiveClass;
-
             const wrapPadre = document.getElementById('wrap-serie-padre');
             const bloqueAcciones = document.getElementById('trd-bloque-acciones');
-            const ayudaBox = document.getElementById('trd-modo-ayuda');
-            const lblCodigo = document.getElementById('lbl-trd-codigo');
-            const lblNombre = document.getElementById('lbl-trd-nombre');
+            const ayuda = document.getElementById('trd-modo-ayuda');
+            const lblCod = document.getElementById('lbl-trd-codigo');
+            const lblNom = document.getElementById('lbl-trd-nombre');
             const btnGuardar = document.getElementById('btn-guardar-trd');
 
+            [btnSimple, btnCompleja, btnSub].forEach(b => {
+                if (b) b.className = 'px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition';
+            });
+
             if (modo === 'SERIE_SIMPLE') {
-                wrapPadre?.classList.add('hidden');
-                bloqueAcciones?.classList.remove('hidden');
-                if (lblCodigo) lblCodigo.textContent = 'Cód. Serie Simple *';
-                if (lblNombre) lblNombre.textContent = 'Nombre Serie Simple *';
-                if (btnGuardar) btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Serie Simple en TRD`;
-                if (ayudaBox) {
-                    ayudaBox.innerHTML = `<strong>Serie Simple:</strong> No tiene subseries. Las acciones (tradición documental, retención, disposición final, procedimiento y tipos documentales •) se aplican directamente a esta serie.`;
-                }
+                btnSimple.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition';
+                wrapPadre.classList.add('hidden');
+                bloqueAcciones.classList.remove('hidden');
+                lblCod.textContent = 'Cód. Serie Simple *';
+                lblNom.textContent = 'Nombre Serie Simple *';
+                ayuda.innerHTML = '<strong>Serie Simple:</strong> No tiene subseries. Las acciones (retención, disposición final, procedimiento y tipos documentales •) se aplican directamente a esta serie.';
+                btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar Serie Simple en TRD';
             } else if (modo === 'SERIE_COMPLEJA') {
-                wrapPadre?.classList.add('hidden');
-                bloqueAcciones?.classList.add('hidden');
-                if (lblCodigo) lblCodigo.textContent = 'Cód. Serie Compleja *';
-                if (lblNombre) lblNombre.textContent = 'Nombre Serie Compleja (Contenedora) *';
-                if (btnGuardar) btnGuardar.innerHTML = `<i class="fas fa-folder-plus"></i> Guardar Serie Compleja (Luego agregue sus Subseries)`;
-                if (ayudaBox) {
-                    ayudaBox.innerHTML = `<strong>Serie Compleja (Contenedora):</strong> Solo agrupa subseries (ej. <em>CONTRATOS</em>, <em>INFORMES</em>). Según norma AGN, no lleva retención ni disposición directa; las acciones se definen en cada una de sus subseries.`;
-                }
+                btnCompleja.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold transition';
+                wrapPadre.classList.add('hidden');
+                bloqueAcciones.classList.add('hidden');
+                lblCod.textContent = 'Cód. Serie Compleja *';
+                lblNom.textContent = 'Nombre Serie Compleja *';
+                ayuda.innerHTML = '<strong>Serie Compleja (Contenedora):</strong> Solo agrupa subseries (ej. <em>CONTRATOS</em> o <em>HISTORIAS LABORALES</em>). Sus tiempos de retención, disposición final y tipos documentales se definen en cada una de sus subseries.';
+                btnGuardar.innerHTML = '<i class="fas fa-folder-plus"></i> Guardar Serie Compleja (Contenedora)';
             } else {
-                wrapPadre?.classList.remove('hidden');
-                bloqueAcciones?.classList.remove('hidden');
-                if (lblCodigo) lblCodigo.textContent = 'Cód. Subserie *';
-                if (lblNombre) lblNombre.textContent = 'Nombre Subserie *';
-                if (btnGuardar) btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Subserie en TRD`;
-                if (ayudaBox) {
-                    ayudaBox.innerHTML = `<strong>Subserie Documental:</strong> Pertenece a una Serie Compleja. Aquí se registran sus tiempos de retención (Gestión/Central), disposición final, procedimiento y tipos documentales (•).`;
-                }
+                btnSub.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold transition';
+                wrapPadre.classList.remove('hidden');
+                bloqueAcciones.classList.remove('hidden');
+                lblCod.textContent = 'Cód. Subserie *';
+                lblNom.textContent = 'Nombre Subserie *';
+                ayuda.innerHTML = '<strong>Subserie:</strong> Pertenece a una Serie Compleja. Aquí defines sus tiempos de retención, disposición final, procedimiento y tipos documentales (•).';
+                btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar Subserie en TRD';
                 actualizarSelectSeriesPadre();
             }
             actualizarPreviewCodigoTrd();
@@ -3817,72 +3909,78 @@ ON CONFLICT (username) DO NOTHING;`;
         function actualizarSelectSeriesPadre() {
             const sel = document.getElementById('trd-serie-padre');
             if (!sel) return;
-            const series = (trdDataJerarquica || []).filter(i => i.tipo === 'SERIE');
-            const complejas = series.filter(s => s.esCompleja !== false);
-            const lista = complejas.length ? complejas : series;
-            sel.innerHTML = lista.length
-                ? lista.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre} (${s.dependencia})</option>`).join('')
-                : `<option value="">-- Cree primero una Serie Compleja --</option>`;
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
+            sel.innerHTML = series.length
+                ? series.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre}${s.esCompleja ? ' (Compleja)' : ''}</option>`).join('')
+                : `<option value="">-- Primero crea una Serie Compleja --</option>`;
         }
 
         function actualizarPreviewCodigoTrd() {
+            const codOfi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
+            const cod = (document.getElementById('trd-codigo')?.value || '05').trim();
             const prev = document.getElementById('trd-preview-codigo');
             if (!prev) return;
-            const ofi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
-            const cod = (document.getElementById('trd-codigo')?.value || '').trim() || '00';
+
             if (trdModoRegistro !== 'SUBSERIE') {
-                prev.textContent = ofi ? `${ofi}-${cod}` : cod;
+                prev.textContent = codOfi ? `${codOfi}-${cod}` : cod;
             } else {
                 const padreId = document.getElementById('trd-serie-padre')?.value;
-                const padre = (trdDataJerarquica || []).find(s => String(s.id) === String(padreId));
-                const base = padre ? (padre.codigoCompleto || padre.codigo) : (ofi ? `${ofi}-00` : '00');
+                const padre = trdDataJerarquica.find(s => String(s.id) === String(padreId));
+                const base = padre ? (padre.codigoCompleto || padre.codigo) : (codOfi ? `${codOfi}-00` : '00');
                 prev.textContent = `${base}.${cod}`;
             }
         }
 
         document.getElementById('form-trd-jerarquica').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('trd')) { notify('No tiene permisos para modificar las Tablas TRD', 'error'); return; }
+            if (!hasModuleAccess('trd')) { notify('No tiene permisos para modificar Tablas TRD', 'error'); return; }
             const dep = document.getElementById('trd-dep').value;
-            const codOfi = document.getElementById('trd-cod-oficina').value.trim();
-            const cod = document.getElementById('trd-codigo').value.trim();
-            const nombre = document.getElementById('trd-nombre').value.trim().toUpperCase();
+            const codOficina = document.getElementById('trd-cod-oficina').value.trim();
+            const codigo = document.getElementById('trd-codigo').value.trim();
+            const nombre = document.getElementById('trd-nombre').value.trim();
             const esCompleja = trdModoRegistro === 'SERIE_COMPLEJA';
             const esSubserie = trdModoRegistro === 'SUBSERIE';
 
-            const sopOrig = Boolean(document.getElementById('trd-sop-original')?.checked);
-            const sopCopia = Boolean(document.getElementById('trd-sop-copia')?.checked);
-            const sopElec = Boolean(document.getElementById('trd-sop-electronico')?.checked);
-            const tiposDoc = esCompleja ? [] : obtenerTiposDocumentalesFormulario();
-            const ag = esCompleja ? 0 : (parseInt(document.getElementById('trd-ag').value) || 0);
-            const ac = esCompleja ? 0 : (parseInt(document.getElementById('trd-ac').value) || 0);
-            const disposicion = esCompleja ? '' : document.getElementById('trd-disposicion').value;
-            const procedimiento = esCompleja ? '' : document.getElementById('trd-procedimiento').value.trim();
-
             let serieId = null;
-            let codigoCompleto = codOfi ? `${codOfi}-${cod}` : cod;
+            let codigoCompleto = codOficina ? `${codOficina}-${codigo}` : codigo;
 
             if (esSubserie) {
                 serieId = document.getElementById('trd-serie-padre').value;
                 const padre = trdDataJerarquica.find(s => String(s.id) === String(serieId));
-                if (!padre) { notify('Seleccione una Serie Compleja padre válida', 'error'); return; }
+                if (!padre) { notify('Seleccione primero una Serie Compleja padre válida', 'error'); return; }
+                const base = padre.codigoCompleto || padre.codigo;
+                codigoCompleto = `${base}.${codigo}`;
                 padre.esCompleja = true;
-                codigoCompleto = `${padre.codigoCompleto || padre.codigo}.${cod}`;
             }
+
+            const tiposDoc = esCompleja
+                ? []
+                : Array.from(document.querySelectorAll('.trd-tipo-doc-input'))
+                    .map(inp => inp.value.trim())
+                    .filter(Boolean);
+
+            const sopOrig = !esCompleja && document.getElementById('trd-sop-original').checked;
+            const sopCop = !esCompleja && document.getElementById('trd-sop-copia').checked;
+            const sopElec = !esCompleja && document.getElementById('trd-sop-electronico').checked;
+
+            const agVal = esCompleja ? 0 : (parseInt(document.getElementById('trd-ag').value) || 0);
+            const acVal = esCompleja ? 0 : (parseInt(document.getElementById('trd-ac').value) || 0);
+            const dispVal = esCompleja ? '' : document.getElementById('trd-disposicion').value;
+            const procVal = esCompleja ? '' : document.getElementById('trd-procedimiento').value.trim();
 
             const dbPayload = {
                 tipo: esSubserie ? 'SUBSERIE' : 'SERIE',
                 serie_id: serieId ? Number(serieId) : null,
                 dependencia: dep,
-                cod_oficina: codOfi,
-                codigo: cod,
+                cod_oficina: codOficina,
+                codigo,
                 codigo_completo: codigoCompleto,
                 nombre,
-                ag,
-                ac,
-                disposicion,
+                ag: agVal,
+                ac: acVal,
+                disposicion: dispVal,
                 tipos_documentales: tiposDoc,
-                procedimiento
+                procedimiento: procVal
             };
 
             let item = {
@@ -3891,18 +3989,18 @@ ON CONFLICT (username) DO NOTHING;`;
                 esCompleja,
                 serieId: dbPayload.serie_id,
                 dependencia: dep,
-                codOficina: codOfi,
-                codigo: cod,
+                codOficina,
+                codigo,
                 codigoCompleto,
                 nombre,
                 sopOriginal: sopOrig,
-                sopCopia: sopCopia,
+                sopCopia: sopCop,
                 sopElectronico: sopElec,
-                ag,
-                ac,
-                disposicion,
+                ag: agVal,
+                ac: acVal,
+                disposicion: dispVal,
                 tiposDocumentales: tiposDoc,
-                procedimiento
+                procedimiento: procVal
             };
 
             if (state.cloudOnline) {
@@ -3914,112 +4012,100 @@ ON CONFLICT (username) DO NOTHING;`;
 
             trdDataJerarquica.push(item);
             saveLocalCache();
-            await logAudit('TABLAS TRD', `${trdModoRegistro} ${codigoCompleto} - ${nombre} agregada`);
-
+            await logAudit('TABLAS TRD', `${trdModoRegistro} ${codigoCompleto} - ${nombre} creada`);
             document.getElementById('trd-codigo').value = '';
             document.getElementById('trd-nombre').value = '';
             document.getElementById('trd-procedimiento').value = '';
-            resetInputsTiposDocumentales();
+            document.getElementById('trd-tipos-doc-container').innerHTML = '';
+            initTiposDocumentalesInputs();
             refreshAllViews();
             notify(`${esCompleja ? 'Serie Compleja' : (esSubserie ? 'Subserie' : 'Serie Simple')} guardada en TRD`);
         });
 
         function renderTrd() {
-            const depFilter = document.getElementById('trd-filter-dep')?.value || '';
-            const all = Array.isArray(trdDataJerarquica) ? trdDataJerarquica : [];
-            const series = all.filter(i => i.tipo === 'SERIE' && (!depFilter || i.dependencia === depFilter));
+            const filterDep = document.getElementById('trd-filter-dep')?.value || '';
+            const series = trdDataJerarquica.filter(i =>
+                i.tipo === 'SERIE' && (!filterDep || i.dependencia === filterDep || i.dependencia === 'Todas las Dependencias')
+            );
+            document.getElementById('trd-count-badge').textContent = `${trdDataJerarquica.length} registros TRD`;
 
-            let html = '';
-            let totalCount = 0;
-
-            const renderTiposDocBullets = (tipos) => {
-                if (!Array.isArray(tipos) || !tipos.length) return '';
-                return `<ul class="mt-1 space-y-0.5 pl-1 text-[11px] font-normal text-slate-700">
-                    ${tipos.map(t => `<li>• ${t}</li>`).join('')}
-                </ul>`;
-            };
-
-            const renderCheck = (val) => val ? '<strong>X</strong>' : '';
-
+            const rowsHtml = [];
             series.forEach(s => {
-                totalCount++;
-                const hijas = all.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
-                const esCompleja = hijas.length > 0 || s.esCompleja === true;
+                const subs = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
+                const esCompleja = Boolean(s.esCompleja) || subs.length > 0;
 
                 if (esCompleja) {
-                    html += `
-                        <tr class="bg-slate-100/90 font-bold text-slate-900 border-t border-slate-300">
-                            <td class="py-2 px-2.5 border-r border-slate-300 text-[11px] font-normal text-slate-700">${s.dependencia}</td>
-                            <td class="py-2 px-2 text-center font-mono text-blue-900 border-r border-slate-300">${s.codigoCompleto || s.codigo}</td>
-                            <td class="py-2 px-2 text-center border-r border-slate-300 text-slate-400">—</td>
-                            <td class="py-2 px-3 border-r border-slate-300">
-                                <span class="uppercase">${s.nombre}</span>
-                                <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-semibold">Serie Compleja</span>
+                    rowsHtml.push(`
+                        <tr class="bg-slate-100/90 font-bold border-t border-slate-300">
+                            <td class="py-2.5 px-2.5 text-[11px] text-slate-700 border-r border-slate-200">${s.dependencia}</td>
+                            <td class="py-2.5 px-2 text-center font-mono text-blue-800 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
+                            <td class="py-2.5 px-2 text-center text-slate-400 border-r border-slate-200">—</td>
+                            <td class="py-2.5 px-3 border-r border-slate-200">
+                                <span class="text-slate-900 uppercase">${s.nombre}</span>
+                                <span class="ml-1.5 px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-extrabold">SERIE COMPLEJA</span>
                             </td>
-                            <td class="py-2 px-1.5 text-center border-r border-slate-300"></td>
-                            <td class="py-2 px-1.5 text-center border-r border-slate-300"></td>
-                            <td class="py-2 px-1.5 text-center border-r border-slate-300"></td>
-                            <td class="py-2 px-2 text-center border-r border-slate-300"></td>
-                            <td class="py-2 px-2 text-center border-r border-slate-300"></td>
-                            <td class="py-2 px-2 text-center border-r border-slate-300"></td>
-                            <td class="py-2 px-3 border-r border-slate-300 text-[10px] font-normal italic text-slate-500">Contenedora (ver subseries)</td>
-                            <td class="py-2 px-2 text-right">
-                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar Serie Compleja"><i class="fas fa-trash"></i></button>
+                            <td colspan="7" class="py-2.5 px-3 text-[11px] italic font-normal text-slate-500 border-r border-slate-200">
+                                Serie contenedora — La retención, disposición y tipologías se definen en sus subseries (${subs.length})
+                            </td>
+                            <td class="py-2.5 px-2 text-right">
+                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 text-red-600 hover:bg-red-50 rounded" title="Eliminar serie completa"><i class="fas fa-trash"></i></button>
                             </td>
                         </tr>
-                    `;
+                    `);
 
-                    hijas.forEach(sub => {
-                        totalCount++;
-                        html += `
-                            <tr class="hover:bg-slate-50 bg-white">
-                                <td class="py-2 px-2.5 border-r border-slate-200 text-[11px] text-slate-500">${sub.dependencia}</td>
-                                <td class="py-2 px-2 text-center font-mono text-slate-400 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
+                    subs.forEach(sub => {
+                        const tiposHtml = (sub.tiposDocumentales || []).map(t => `<p class="text-[11px] font-normal text-slate-600 pl-3">• ${t}</p>`).join('');
+                        rowsHtml.push(`
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-2 px-2.5 text-[11px] text-slate-500 border-r border-slate-200">${sub.dependencia}</td>
+                                <td class="py-2 px-2 text-center font-mono text-slate-400 border-r border-slate-200">${s.codigo}</td>
                                 <td class="py-2 px-2 text-center font-mono font-bold text-indigo-700 border-r border-slate-200">${sub.codigo}</td>
-                                <td class="py-2 px-3 pl-5 border-r border-slate-200">
-                                    <p class="font-bold text-slate-800">${sub.nombre}</p>
-                                    ${renderTiposDocBullets(sub.tiposDocumentales)}
+                                <td class="py-2 px-3 border-r border-slate-200">
+                                    <p class="font-bold text-slate-800 pl-2">↳ ${sub.nombre}</p>
+                                    ${tiposHtml}
                                 </td>
-                                <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(sub.sopOriginal !== false)}</td>
-                                <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(sub.sopCopia)}</td>
-                                <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(sub.sopElectronico)}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold">${sub.sopOriginal !== false ? 'X' : ''}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold">${sub.sopCopia ? 'X' : ''}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold">${sub.sopElectronico ? 'X' : ''}</td>
                                 <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${sub.ag}</td>
                                 <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${sub.ac}</td>
-                                <td class="py-2 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-bold text-[10px]">${sub.disposicion}</span></td>
-                                <td class="py-2 px-3 border-r border-slate-200 text-[11px] text-slate-600 max-w-xs">${sub.procedimiento || ''}</td>
+                                <td class="py-2 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-extrabold text-[10px]">${sub.disposicion}</span></td>
+                                <td class="py-2 px-3 text-[11px] text-slate-600 border-r border-slate-200 max-w-xs">${sub.procedimiento || ''}</td>
                                 <td class="py-2 px-2 text-right">
-                                    <button onclick="eliminarTrdItem(${sub.id})" class="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar Subserie"><i class="fas fa-trash"></i></button>
+                                    <button onclick="eliminarTrdItem(${sub.id})" class="p-1 text-red-600 hover:bg-red-50 rounded"><i class="fas fa-trash"></i></button>
                                 </td>
                             </tr>
-                        `;
+                        `);
                     });
                 } else {
-                    html += `
-                        <tr class="hover:bg-blue-50/30 bg-white border-t border-slate-300">
-                            <td class="py-2 px-2.5 border-r border-slate-200 text-[11px] text-slate-700">${s.dependencia}</td>
-                            <td class="py-2 px-2 text-center font-mono font-bold text-blue-800 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
-                            <td class="py-2 px-2 text-center text-slate-400 border-r border-slate-200">—</td>
-                            <td class="py-2 px-3 border-r border-slate-200">
-                                <p class="font-bold text-slate-900 uppercase">${s.nombre} <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-semibold normal-case">Serie Simple</span></p>
-                                ${renderTiposDocBullets(s.tiposDocumentales)}
+                    const tiposHtml = (s.tiposDocumentales || []).map(t => `<p class="text-[11px] font-normal text-slate-600 pl-2">• ${t}</p>`).join('');
+                    rowsHtml.push(`
+                        <tr class="hover:bg-slate-50 border-t border-slate-300">
+                            <td class="py-2.5 px-2.5 text-[11px] text-slate-700 border-r border-slate-200">${s.dependencia}</td>
+                            <td class="py-2.5 px-2 text-center font-mono font-bold text-blue-800 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
+                            <td class="py-2.5 px-2 text-center text-slate-400 border-r border-slate-200">—</td>
+                            <td class="py-2.5 px-3 border-r border-slate-200">
+                                <p class="font-bold text-slate-900 uppercase">${s.nombre} <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px]">SERIE SIMPLE</span></p>
+                                ${tiposHtml}
                             </td>
-                            <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(s.sopOriginal !== false)}</td>
-                            <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(s.sopCopia)}</td>
-                            <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(s.sopElectronico)}</td>
-                            <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${s.ag}</td>
-                            <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${s.ac}</td>
-                            <td class="py-2 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold text-[10px]">${s.disposicion}</span></td>
-                            <td class="py-2 px-3 border-r border-slate-200 text-[11px] text-slate-600 max-w-xs">${s.procedimiento || ''}</td>
-                            <td class="py-2 px-2 text-right">
-                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar Serie Simple"><i class="fas fa-trash"></i></button>
+                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${s.sopOriginal !== false ? 'X' : ''}</td>
+                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${s.sopCopia ? 'X' : ''}</td>
+                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${s.sopElectronico ? 'X' : ''}</td>
+                            <td class="py-2.5 px-2 text-center font-bold border-r border-slate-200">${s.ag}</td>
+                            <td class="py-2.5 px-2 text-center font-bold border-r border-slate-200">${s.ac}</td>
+                            <td class="py-2.5 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-extrabold text-[10px]">${s.disposicion}</span></td>
+                            <td class="py-2.5 px-3 text-[11px] text-slate-600 border-r border-slate-200 max-w-xs">${s.procedimiento || ''}</td>
+                            <td class="py-2.5 px-2 text-right">
+                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 text-red-600 hover:bg-red-50 rounded"><i class="fas fa-trash"></i></button>
                             </td>
                         </tr>
-                    `;
+                    `);
                 }
             });
 
-            document.getElementById('trd-tbody').innerHTML = html || `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series ni subseries TRD registradas. Crea una Serie Simple, Serie Compleja o importa desde Excel.</td></tr>`;
-            document.getElementById('trd-count-badge').textContent = `${totalCount} registro(s) TRD`;
+            document.getElementById('trd-tbody').innerHTML = rowsHtml.length
+                ? rowsHtml.join('')
+                : `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series ni subseries registradas en la TRD</td></tr>`;
         }
 
         async function eliminarTrdItem(id) {
@@ -4028,66 +4114,18 @@ ON CONFLICT (username) DO NOTHING;`;
             if (state.cloudOnline) {
                 try { await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
             }
-            trdDataJerarquica = trdDataJerarquica.filter(i => String(i.id) !== String(id) && String(i.serieId) !== String(id));
+            trdDataJerarquica = trdDataJerarquica.filter(i => i.id !== id && String(i.serieId) !== String(id));
             saveLocalCache();
             refreshAllViews();
         }
 
         function descargarPlantillaTRDExcel() {
-            const rows = [
-                {
-                    Dependencia: '100.05 TALENTO HUMANO',
-                    Cod_Oficina: '100.05',
-                    Tipo_Registro: 'SERIE_SIMPLE',
-                    Cod_Serie: '05',
-                    Nombre_Serie: 'CIRCULARES',
-                    Cod_Subserie: '',
-                    Nombre_Subserie: '',
-                    Tipos_Documentales: 'Circular Informativa | Circular Normativa',
-                    Original: 'X',
-                    Copia: '',
-                    Electronico: 'X',
-                    AG_Anos: 2,
-                    AC_Anos: 8,
-                    Disposicion: 'CT',
-                    Procedimiento: 'Cumplido el tiempo de retención en Archivo Central se conserva totalmente por su valor histórico.'
-                },
-                {
-                    Dependencia: '100.05 TALENTO HUMANO',
-                    Cod_Oficina: '100.05',
-                    Tipo_Registro: 'SERIE_COMPLEJA',
-                    Cod_Serie: '15',
-                    Nombre_Serie: 'CONTRATOS',
-                    Cod_Subserie: '',
-                    Nombre_Subserie: '',
-                    Tipos_Documentales: '',
-                    Original: '',
-                    Copia: '',
-                    Electronico: '',
-                    AG_Anos: '',
-                    AC_Anos: '',
-                    Disposicion: '',
-                    Procedimiento: ''
-                },
-                {
-                    Dependencia: '100.05 TALENTO HUMANO',
-                    Cod_Oficina: '100.05',
-                    Tipo_Registro: 'SUBSERIE',
-                    Cod_Serie: '15',
-                    Nombre_Serie: 'CONTRATOS',
-                    Cod_Subserie: '02',
-                    Nombre_Subserie: 'Contratos de Prestación de Servicios',
-                    Tipos_Documentales: 'Estudios Previos | Minuta de Contrato | Acta de Inicio | Informe de Supervisión | Acta de Liquidación',
-                    Original: 'X',
-                    Copia: '',
-                    Electronico: '',
-                    AG_Anos: 2,
-                    AC_Anos: 18,
-                    Disposicion: 'E',
-                    Procedimiento: 'Cumplidos 20 años de retención total se procede a eliminación documental con acta del Comité de Archivo.'
-                }
+            const ejemplo = [
+                { Tipo: 'SERIE_SIMPLE', Dependencia: 'Dirección General', Cod_Oficina: '100.01', Codigo: '05', Codigo_Serie_Padre: '', Nombre: 'CIRCULARES', Original: 'X', Copia: '', Electronico: 'X', Archivo_Gestion: 2, Archivo_Central: 8, Disposicion_Final: 'CT', Tipos_Documentales: 'Circular Informativa | Circular Normativa', Procedimiento: 'Cumplido el tiempo de retención se transfiere al Archivo Central para conservación total.' },
+                { Tipo: 'SERIE_COMPLEJA', Dependencia: 'Dirección General', Cod_Oficina: '100.01', Codigo: '10', Codigo_Serie_Padre: '', Nombre: 'ACTAS', Original: '', Copia: '', Electronico: '', Archivo_Gestion: 0, Archivo_Central: 0, Disposicion_Final: '', Tipos_Documentales: '', Procedimiento: '' },
+                { Tipo: 'SUBSERIE', Dependencia: 'Dirección General', Cod_Oficina: '100.01', Codigo: '01', Codigo_Serie_Padre: '10', Nombre: 'Actas de Comité Directivo', Original: 'X', Copia: '', Electronico: '', Archivo_Gestion: 2, Archivo_Central: 18, Disposicion_Final: 'CT', Tipos_Documentales: 'Acta de Reunión | Listado de Asistencia | Anexos', Procedimiento: 'Conservación total por valor histórico y administrativo.' }
             ];
-            const ws = XLSX.utils.json_to_sheet(rows);
+            const ws = XLSX.utils.json_to_sheet(ejemplo);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD');
             XLSX.writeFile(wb, 'Plantilla_TRD_AGN.xlsx');
@@ -4099,286 +4137,237 @@ ON CONFLICT (username) DO NOTHING;`;
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
-                try {
-                    const wb = XLSX.read(e.target.result, { type: 'array' });
-                    const sheet = wb.Sheets[wb.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(sheet);
-                    let importados = 0;
+                const wb = XLSX.read(e.target.result, { type: 'binary' });
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                let count = 0;
 
-                    for (const r of rows) {
-                        const dep = String(r.Dependencia || state.dependencias[0]).trim();
-                        const codOfi = String(r.Cod_Oficina || '').trim();
-                        const codSerie = String(r.Cod_Serie || '').trim();
-                        const nomSerie = String(r.Nombre_Serie || '').trim().toUpperCase();
-                        const codSub = String(r.Cod_Subserie || '').trim();
-                        const nomSub = String(r.Nombre_Subserie || '').trim();
-                        const tipoReg = String(r.Tipo_Registro || '').trim().toUpperCase();
-                        if (!codSerie || !nomSerie) continue;
+                for (const r of rows) {
+                    const tipoRaw = String(r.Tipo || 'SERIE_SIMPLE').trim().toUpperCase();
+                    const esSub = tipoRaw === 'SUBSERIE';
+                    const esComp = tipoRaw === 'SERIE_COMPLEJA';
+                    const codOfi = String(r.Cod_Oficina || '').trim();
+                    const cod = String(r.Codigo || '').trim();
+                    const nom = String(r.Nombre || '').trim();
+                    if (!cod || !nom) continue;
 
-                        const tiposDocRaw = String(r.Tipos_Documentales || '').trim();
-                        const tiposDocumentales = tiposDocRaw ? tiposDocRaw.split('|').map(t => t.trim()).filter(Boolean) : [];
-                        const sopOrig = String(r.Original || 'X').trim().toUpperCase() === 'X';
-                        const sopCopia = String(r.Copia || '').trim().toUpperCase() === 'X';
-                        const sopElec = String(r.Electronico || '').trim().toUpperCase() === 'X';
-                        const esComplejaFila = tipoReg === 'SERIE_COMPLEJA' || (Boolean(codSub && nomSub));
+                    let serieId = null;
+                    let codComp = codOfi ? `${codOfi}-${cod}` : cod;
 
-                        const codCompletoSerie = codOfi ? `${codOfi}-${codSerie}` : codSerie;
-                        let serieObj = trdDataJerarquica.find(s => s.tipo === 'SERIE' && s.codigoCompleto === codCompletoSerie && s.dependencia === dep);
-
-                        if (!serieObj) {
-                            serieObj = {
-                                id: Date.now() + Math.floor(Math.random() * 100000),
-                                tipo: 'SERIE',
-                                esCompleja: esComplejaFila,
-                                serieId: null,
-                                dependencia: dep,
-                                codOficina: codOfi,
-                                codigo: codSerie,
-                                codigoCompleto: codCompletoSerie,
-                                nombre: nomSerie,
-                                sopOriginal: esComplejaFila ? false : sopOrig,
-                                sopCopia: esComplejaFila ? false : sopCopia,
-                                sopElectronico: esComplejaFila ? false : sopElec,
-                                ag: esComplejaFila ? 0 : (Number(r.AG_Anos) || 2),
-                                ac: esComplejaFila ? 0 : (Number(r.AC_Anos) || 8),
-                                disposicion: esComplejaFila ? '' : String(r.Disposicion || 'CT').trim(),
-                                tiposDocumentales: esComplejaFila ? [] : tiposDocumentales,
-                                procedimiento: esComplejaFila ? '' : String(r.Procedimiento || '').trim()
-                            };
-                            trdDataJerarquica.push(serieObj);
-                            importados++;
-                        }
-
-                        if (codSub && nomSub) {
-                            serieObj.esCompleja = true;
-                            trdDataJerarquica.push({
-                                id: Date.now() + Math.floor(Math.random() * 100000) + 1,
-                                tipo: 'SUBSERIE',
-                                serieId: serieObj.id,
-                                dependencia: dep,
-                                codOficina: codOfi,
-                                codigo: codSub,
-                                codigoCompleto: `${codCompletoSerie}.${codSub}`,
-                                nombre: nomSub,
-                                sopOriginal: sopOrig,
-                                sopCopia: sopCopia,
-                                sopElectronico: sopElec,
-                                ag: Number(r.AG_Anos) || 2,
-                                ac: Number(r.AC_Anos) || 8,
-                                disposicion: String(r.Disposicion || 'CT').trim(),
-                                tiposDocumentales,
-                                procedimiento: String(r.Procedimiento || '').trim()
-                            });
-                            importados++;
+                    if (esSub) {
+                        const codPadre = String(r.Codigo_Serie_Padre || '').trim();
+                        const padre = trdDataJerarquica.find(s => s.tipo === 'SERIE' && (s.codigo === codPadre || (s.codigoCompleto || '').endsWith(`-${codPadre}`)));
+                        if (padre) {
+                            serieId = padre.id;
+                            padre.esCompleja = true;
+                            codComp = `${padre.codigoCompleto || padre.codigo}.${cod}`;
                         }
                     }
 
-                    saveLocalCache();
-                    await logAudit('IMPORTACIÓN TRD', `${importados} registros TRD importados desde Excel`);
-                    refreshAllViews();
-                    notify(`${importados} registros TRD importados correctamente`);
-                } catch (_) {
-                    notify('Error al leer el archivo Excel TRD', 'error');
+                    const tipos = String(r.Tipos_Documentales || '').split('|').map(x => x.trim()).filter(Boolean);
+                    trdDataJerarquica.push({
+                        id: Date.now() + count,
+                        tipo: esSub ? 'SUBSERIE' : 'SERIE',
+                        esCompleja: esComp,
+                        serieId,
+                        dependencia: String(r.Dependencia || 'Todas las Dependencias'),
+                        codOficina: codOfi,
+                        codigo: cod,
+                        codigoCompleto: codComp,
+                        nombre: nom,
+                        sopOriginal: String(r.Original || '').toUpperCase() === 'X',
+                        sopCopia: String(r.Copia || '').toUpperCase() === 'X',
+                        sopElectronico: String(r.Electronico || '').toUpperCase() === 'X',
+                        ag: esComp ? 0 : (Number(r.Archivo_Gestion) || 0),
+                        ac: esComp ? 0 : (Number(r.Archivo_Central) || 0),
+                        disposicion: esComp ? '' : String(r.Disposicion_Final || 'CT'),
+                        tiposDocumentales: esComp ? [] : tipos,
+                        procedimiento: esComp ? '' : String(r.Procedimiento || '')
+                    });
+                    count++;
                 }
-                event.target.value = '';
+
+                saveLocalCache();
+                refreshAllViews();
+                notify(`${count} registros importados a la TRD`);
             };
-            reader.readAsArrayBuffer(file);
+            reader.readAsBinaryString(file);
         }
 
         function exportTrdPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
-            const c = state.config || {};
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text(`${(c.nombre_entidad || 'ENTIDAD').toUpperCase()} — TABLA DE RETENCIÓN DOCUMENTAL (TRD)`, 140, 14, { align: 'center' });
+            doc.text(`${(state.config.nombre_entidad || 'ENTIDAD').toUpperCase()} — TABLA DE RETENCIÓN DOCUMENTAL (TRD)`, 140, 14, { align: 'center' });
 
             const body = [];
             const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
             series.forEach(s => {
-                const hijas = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
-                const esCompleja = hijas.length > 0 || s.esCompleja === true;
-
-                if (esCompleja) {
-                    body.push([
-                        s.dependencia,
-                        s.codigoCompleto || s.codigo,
-                        '',
-                        s.nombre.toUpperCase(),
-                        '', '', '', '', '', '',
-                        ''
-                    ]);
-                    hijas.forEach(sub => {
+                const subs = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
+                const esComp = Boolean(s.esCompleja) || subs.length > 0;
+                if (esComp) {
+                    body.push([s.dependencia, s.codigoCompleto || s.codigo, '', s.nombre.toUpperCase(), '', '', '', '', '', '', 'Serie Compleja (ver subseries)']);
+                    subs.forEach(sub => {
                         const tiposStr = (sub.tiposDocumentales || []).map(t => `• ${t}`).join('\n');
                         body.push([
-                            sub.dependencia,
-                            '',
-                            sub.codigo,
-                            `${sub.nombre}${tiposStr ? '\n' + tiposStr : ''}`,
-                            sub.sopOriginal !== false ? 'X' : '',
-                            sub.sopCopia ? 'X' : '',
-                            sub.sopElectronico ? 'X' : '',
-                            sub.ag,
-                            sub.ac,
-                            sub.disposicion,
-                            sub.procedimiento || ''
+                            sub.dependencia, s.codigo, sub.codigo, `${sub.nombre}\n${tiposStr}`,
+                            sub.sopOriginal !== false ? 'X' : '', sub.sopCopia ? 'X' : '', sub.sopElectronico ? 'X' : '',
+                            sub.ag, sub.ac, sub.disposicion, sub.procedimiento || ''
                         ]);
                     });
                 } else {
                     const tiposStr = (s.tiposDocumentales || []).map(t => `• ${t}`).join('\n');
                     body.push([
-                        s.dependencia,
-                        s.codigoCompleto || s.codigo,
-                        '',
-                        `${s.nombre.toUpperCase()}${tiposStr ? '\n' + tiposStr : ''}`,
-                        s.sopOriginal !== false ? 'X' : '',
-                        s.sopCopia ? 'X' : '',
-                        s.sopElectronico ? 'X' : '',
-                        s.ag,
-                        s.ac,
-                        s.disposicion,
-                        s.procedimiento || ''
+                        s.dependencia, s.codigoCompleto || s.codigo, '', `${s.nombre.toUpperCase()}\n${tiposStr}`,
+                        s.sopOriginal !== false ? 'X' : '', s.sopCopia ? 'X' : '', s.sopElectronico ? 'X' : '',
+                        s.ag, s.ac, s.disposicion, s.procedimiento || ''
                     ]);
                 }
             });
 
             doc.autoTable({
                 startY: 20,
-                styles: { fontSize: 7, cellPadding: 1.8 },
+                styles: { fontSize: 7 },
                 headStyles: { fillColor: [15, 23, 42] },
-                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub.', 'Series, Subseries y Tipos Documentales', 'Orig.', 'Copia', 'Elect.', 'AG', 'AC', 'Disp.', 'Procedimiento']],
+                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub', 'Serie / Subserie / Tipos Doc.', 'Orig.', 'Copia', 'Elect.', 'AG', 'AC', 'Disp.', 'Procedimiento']],
                 body
             });
-            doc.save('Tabla_Retencion_Documental_TRD.pdf');
+            doc.save(`TRD_Oficial_${state.vigenciaActiva}.pdf`);
         }
 
         // =========================================================================
-        // USUARIOS, OFICINAS Y ASIGNACIÓN DE PERMISOS POR MÓDULOS
+        // USUARIOS, OFICINAS PRODUCTORAS Y ASIGNACIÓN DE PERMISOS INDIVIDUALES
         // =========================================================================
         document.getElementById('form-add-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para gestionar oficinas', 'error'); return; }
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para administrar oficinas', 'error'); return; }
             const name = document.getElementById('new-dep-name').value.trim();
             if (name && !state.dependencias.includes(name)) {
                 state.dependencias.push(name);
                 saveLocalCache();
-                await logAudit('OFICINAS', `Oficina creada: ${name}`);
+                await logAudit('OFICINAS', `Oficina productora agregada: ${name}`);
                 e.target.reset();
                 refreshAllViews();
                 notify('Oficina productora agregada');
             }
         });
 
-        function renderDependencias() {
-            document.getElementById('lista-dependencias').innerHTML = state.dependencias.map((d, idx) => `
-                <li class="py-2.5 flex items-center justify-between">
-                    <span class="font-semibold text-slate-700">${d}</span>
-                    ${idx > 2 ? `<button onclick="removeDep('${d}')" class="text-red-500 hover:underline text-[11px]">Quitar</button>` : '<span class="text-[10px] text-slate-400">Base</span>'}
-                </li>
-            `).join('');
+        function contarRegistrosAsociadosArea(areaName) {
+            const enRadicados = state.radicados.filter(r => r.dependencia === areaName).length;
+            const enFuid = state.fuid.filter(u => u.dependencia === areaName).length;
+            const enPrestamos = state.prestamos.filter(p => p.dependencia === areaName).length;
+            const enTrd = trdDataJerarquica.filter(t => t.dependencia === areaName).length;
+            const enUsuarios = state.usuarios.filter(u => u.dependencia === areaName).length;
+            return {
+                enRadicados,
+                enFuid,
+                enPrestamos,
+                enTrd,
+                enUsuarios,
+                total: enRadicados + enFuid + enPrestamos + enTrd + enUsuarios
+            };
         }
 
-        function removeDep(name) {
-            if (!hasModuleAccess('usuarios')) return;
+        async function removeDep(name) {
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para eliminar oficinas', 'error'); return; }
+
+            const rel = contarRegistrosAsociadosArea(name);
+            if (rel.total > 0) {
+                const detalle = [
+                    rel.enRadicados ? `• Radicados: ${rel.enRadicados}` : '',
+                    rel.enFuid ? `• Inventario FUID: ${rel.enFuid}` : '',
+                    rel.enPrestamos ? `• Préstamos: ${rel.enPrestamos}` : '',
+                    rel.enTrd ? `• Tablas TRD: ${rel.enTrd}` : '',
+                    rel.enUsuarios ? `• Usuarios asignados: ${rel.enUsuarios}` : ''
+                ].filter(Boolean).join('\n');
+
+                alert(`No se puede eliminar el área "${name}" porque tiene ${rel.total} registro(s) asociado(s):\n\n${detalle}\n\nPara mantener la integridad referencial, reasigne primero esos registros o utilice "Configurar Nueva Empresa" en Marca, Logo y Firma.`);
+                return;
+            }
+
+            if (!confirm(`¿Confirma eliminar el área "${name}"? Esta acción actualizará los selectores de todos los módulos.`)) return;
+
             state.dependencias = state.dependencias.filter(d => d !== name);
             saveLocalCache();
+            await logAudit('OFICINAS', `Oficina productora eliminada: ${name}`);
             refreshAllViews();
+            notify(`Área "${name}" eliminada correctamente`);
+        }
+
+        function renderDependencias() {
+            const badge = document.getElementById('dep-count-badge');
+            if (badge) badge.textContent = `${state.dependencias.length} área(s)`;
+
+            document.getElementById('lista-dependencias').innerHTML = state.dependencias.length
+                ? state.dependencias.map((d) => {
+                    const rel = contarRegistrosAsociadosArea(d);
+                    const escaped = d.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `
+                        <li class="py-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="font-semibold text-slate-700 block truncate">${d}</span>
+                                ${rel.total > 0 ? `<span class="text-[10px] text-slate-400">${rel.total} reg. asociados</span>` : `<span class="text-[10px] text-emerald-600">Sin registros asociados</span>`}
+                            </div>
+                            <button type="button" onclick="removeDep('${escaped}')" class="text-red-500 hover:underline font-bold shrink-0">Quitar</button>
+                        </li>
+                    `;
+                }).join('')
+                : `<li class="py-6 text-center text-slate-400">Sin oficinas registradas. Agregue las áreas de la empresa arriba.</li>`;
         }
 
         document.getElementById('form-add-user').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para crear usuarios', 'error'); return; }
-
             const modulosSeleccionados = getSelectedModulesFromContainer('create-modulos-grid');
             if (!modulosSeleccionados.length) {
-                notify('Debe asignar al menos un módulo autorizado al nuevo usuario', 'error');
+                notify('Debe asignar al menos un módulo permitido al usuario', 'error');
                 return;
             }
 
-            const usernameNuevo = document.getElementById('usr-username').value.trim();
-            if (state.usuarios.some(u => String(u.username || '').toLowerCase() === usernameNuevo.toLowerCase())) {
-                notify('Ya existe un usuario con ese nombre de ingreso', 'error');
-                return;
-            }
-
-            const payload = {
+            const rolSel = document.getElementById('usr-rol').value;
+            const depSel = document.getElementById('usr-dep').value || 'General';
+            const basePayload = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
-                username: usernameNuevo,
+                username: document.getElementById('usr-username').value.trim().toLowerCase(),
                 password: document.getElementById('usr-pass').value.trim(),
-                rol: document.getElementById('usr-rol').value,
-                dependencia: document.getElementById('usr-dep').value,
-                modulos: modulosSeleccionados
+                rol: rolSel,
+                dependencia: depSel
             };
+            const fullPayload = { ...basePayload, modulos: modulosSeleccionados };
 
-            let u = { id: Date.now(), ...payload };
+            let u = { id: Date.now(), ...fullPayload };
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('usuarios', { method: 'POST', body: payload });
+                    const rows = await sbRest('usuarios', { method: 'POST', body: fullPayload });
                     if (Array.isArray(rows) && rows[0]) u = normalizeUserRow({ ...rows[0], modulos: modulosSeleccionados });
-                } catch (err) {
-                    // Respaldo compatible si la columna modulos aún no se ha añadido en Supabase
+                } catch (_) {
                     try {
-                        const { modulos, ...fallbackPayload } = payload;
-                        const rowsFallback = await sbRest('usuarios', { method: 'POST', body: fallbackPayload });
-                        if (Array.isArray(rowsFallback) && rowsFallback[0]) {
-                            u = normalizeUserRow({ ...rowsFallback[0], modulos: modulosSeleccionados });
-                        }
+                        const rowsFallback = await sbRest('usuarios', { method: 'POST', body: basePayload });
+                        if (Array.isArray(rowsFallback) && rowsFallback[0]) u = normalizeUserRow({ ...rowsFallback[0], modulos: modulosSeleccionados });
                     } catch (_) {}
                 }
             }
-
             state.usuarios.push(u);
             saveLocalCache();
-            await logAudit('USUARIOS', `Usuario ${u.username} (${u.rol}) creado con ${modulosSeleccionados.length} módulo(s) asignado(s)`);
+            await logAudit('USUARIOS', `Usuario ${u.username} creado con ${modulosSeleccionados.length} módulo(s)`);
             e.target.reset();
             preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
-            renderUsuarios();
-            notify(`Usuario ${u.username} creado con permisos asignados`);
+            refreshAllViews();
+            notify('Usuario creado con sus permisos individuales');
         });
 
-        function renderUsuarios() {
-            const modMap = Object.fromEntries(SYSTEM_MODULES.map(m => [m.id, m.label]));
-            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => {
-                const allowed = getUserAllowedModules(u);
-                const badgesHtml = allowed.length === SYSTEM_MODULES.length
-                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Todos los módulos (${allowed.length})</span>`
-                    : `<div class="flex flex-wrap gap-1 max-w-xs">
-                        ${allowed.map(id => `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-semibold">${modMap[id] || id}</span>`).join('')}
-                       </div>`;
-
-                const isRootAdmin = String(u.username || '').toLowerCase() === 'admin';
-                return `
-                    <tr>
-                        <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
-                        <td class="py-2.5 px-3 font-mono">${u.username}</td>
-                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${u.rol}</span></td>
-                        <td class="py-2.5 px-3">${u.dependencia}</td>
-                        <td class="py-2.5 px-3">${badgesHtml}</td>
-                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-                            ${!isRootAdmin ? `
-                                <button type="button" onclick="openModalEditarPermisos(${u.id})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-[11px]">
-                                    <i class="fas fa-key mr-1"></i>Permisos
-                                </button>
-                                <button type="button" onclick="deleteUser(${u.id})" class="text-red-500 hover:underline text-[11px]">Eliminar</button>
-                            ` : '<span class="text-[10px] text-slate-400">Acceso Total</span>'}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function openModalEditarPermisos(userId) {
+        function openModalEditarPermisos(id) {
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para editar usuarios', 'error'); return; }
-            const usr = state.usuarios.find(u => String(u.id) === String(userId));
-            if (!usr) return;
+            const u = state.usuarios.find(x => x.id === id);
+            if (!u) return;
 
-            document.getElementById('edit-perm-user-id').value = usr.id;
-            document.getElementById('modal-perm-sub').textContent = `Usuario: ${usr.nombre} (${usr.username})`;
-            document.getElementById('edit-perm-rol').value = usr.rol || 'OFICINA';
-            document.getElementById('edit-perm-dep').value = usr.dependencia || state.dependencias[0];
+            document.getElementById('edit-perm-user-id').value = id;
+            document.getElementById('modal-perm-sub').textContent = `${u.nombre} (@${u.username})`;
+            document.getElementById('edit-perm-rol').value = u.rol || 'OFICINA';
+            document.getElementById('edit-perm-dep').value = u.dependencia || (state.dependencias[0] || '');
 
-            const currentAllowed = getUserAllowedModules(usr);
-            renderModuleCheckboxes('edit-modulos-grid', currentAllowed);
+            const actuales = getUserAllowedModules(u);
+            renderModuleCheckboxes('edit-modulos-grid', actuales);
 
             const modal = document.getElementById('modal-editar-permisos');
             modal.classList.remove('hidden');
@@ -4393,65 +4382,83 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-editar-permisos').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para actualizar permisos', 'error'); return; }
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para guardar cambios de usuario', 'error'); return; }
+            const id = Number(document.getElementById('edit-perm-user-id').value);
+            const u = state.usuarios.find(x => x.id === id);
+            if (!u) return;
 
-            const userId = document.getElementById('edit-perm-user-id').value;
-            const usr = state.usuarios.find(u => String(u.id) === String(userId));
-            if (!usr) return;
-
-            const modulosSeleccionados = getSelectedModulesFromContainer('edit-modulos-grid');
-            if (!modulosSeleccionados.length) {
-                notify('Debe dejar al menos un módulo habilitado para este usuario', 'error');
+            const modulosSel = getSelectedModulesFromContainer('edit-modulos-grid');
+            if (!modulosSel.length) {
+                notify('Debe seleccionar al menos un módulo para el usuario', 'error');
                 return;
             }
 
             const nuevoRol = document.getElementById('edit-perm-rol').value;
-            const nuevaDep = document.getElementById('edit-perm-dep').value;
-            const updates = {
-                rol: nuevoRol,
-                dependencia: nuevaDep,
-                modulos: modulosSeleccionados
-            };
+            const nuevaDep = document.getElementById('edit-perm-dep').value || 'General';
+            const fullUpdates = { rol: nuevoRol, dependencia: nuevaDep, modulos: modulosSel };
 
             if (state.cloudOnline) {
                 try {
-                    await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${userId}`, body: updates });
+                    await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${id}`, body: fullUpdates });
                 } catch (_) {
                     try {
-                        await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${userId}`, body: { rol: nuevoRol, dependencia: nuevaDep } });
+                        await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${id}`, body: { rol: nuevoRol, dependencia: nuevaDep } });
                     } catch (_) {}
                 }
             }
 
-            usr.rol = nuevoRol;
-            usr.dependencia = nuevaDep;
-            usr.modulos = modulosSeleccionados;
-            saveLocalCache();
-
-            if (state.currentUser && String(state.currentUser.id) === String(usr.id)) {
-                Object.assign(state.currentUser, updates);
+            Object.assign(u, fullUpdates);
+            if (state.currentUser && state.currentUser.id === u.id) {
+                Object.assign(state.currentUser, fullUpdates);
                 applyUserModulePermissions();
             }
 
-            await logAudit('PERMISOS USUARIO', `Permisos actualizados para ${usr.username}: ${modulosSeleccionados.join(', ')}`);
+            saveLocalCache();
+            await logAudit('PERMISOS', `Permisos actualizados para @${u.username} (${modulosSel.length} módulos)`);
             closeModalEditarPermisos();
-            renderUsuarios();
-            notify(`Permisos actualizados correctamente para ${usr.username}`);
+            refreshAllViews();
+            notify(`Permisos actualizados para ${u.nombre}`);
         });
 
         async function deleteUser(id) {
-            if (!hasModuleAccess('usuarios')) return;
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para eliminar usuarios', 'error'); return; }
             if (!confirm('¿Eliminar usuario?')) return;
             if (state.cloudOnline) {
                 try { await sbRest('usuarios', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
             }
-            state.usuarios = state.usuarios.filter(u => String(u.id) !== String(id));
+            state.usuarios = state.usuarios.filter(u => u.id !== id);
             saveLocalCache();
-            renderUsuarios();
+            refreshAllViews();
+        }
+
+        function renderUsuarios() {
+            const modMap = Object.fromEntries(SYSTEM_MODULES.map(m => [m.id, m.label]));
+            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => {
+                const mods = getUserAllowedModules(u);
+                const badgesHtml = mods.length === SYSTEM_MODULES.length
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Todos (${mods.length})</span>`
+                    : mods.map(id => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold text-[10px]">${modMap[id] || id}</span>`).join('');
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
+                        <td class="py-2.5 px-3 font-mono text-slate-600">${u.username}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${u.rol}</span></td>
+                        <td class="py-2.5 px-3 text-slate-600">${u.dependencia}</td>
+                        <td class="py-2.5 px-3 max-w-xs">${badgesHtml}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="openModalEditarPermisos(${u.id})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]">
+                                <i class="fas fa-key mr-1"></i> Permisos
+                            </button>
+                            ${u.username !== 'admin' ? `<button type="button" onclick="deleteUser(${u.id})" class="p-1.5 text-red-500 hover:bg-red-50 rounded"><i class="fas fa-trash"></i></button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         // =========================================================================
-        // MARCA BLANCA Y GOBERNANZA ANUAL
+        // MARCA BLANCA, RESPALDO MAESTRO, CIERRE ANUAL Y NUEVA EMPRESA DESDE CERO
         // =========================================================================
         document.getElementById('form-marca').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -4490,114 +4497,215 @@ ON CONFLICT (username) DO NOTHING;`;
             Object.assign(state.config, updates);
             saveLocalCache();
             applyBranding();
-            await logAudit('MARCA BLANCA', 'Actualización de identidad institucional');
-            notify('Identidad institucional actualizada');
+            await logAudit('MARCA BLANCA', `Identidad institucional actualizada: ${updates.nombre_entidad}`);
+            notify('Configuración de marca guardada');
         });
 
-        async function generarCopiaRespaldoTotal(nombreArchivoPersonalizado = '') {
+        function generarCopiaRespaldoTotal(prefijo = 'Copia_Respaldo_SGD') {
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados), 'Radicados');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid), 'Inventario_FUID');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos), 'Prestamos');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica), 'Tablas_TRD');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria), 'Auditoria_Ley594');
-
-            const stamp = new Date().toISOString().split('T')[0];
-            const filename = nombreArchivoPersonalizado || `Respaldo_SGD_Vigencia_${state.vigenciaActiva}_${stamp}.xlsx`;
-            XLSX.writeFile(wb, filename);
-            await logAudit('RESPALDO MAESTRO', `Copia de respaldo descargada (${filename})`);
-            notify('Copia de respaldo maestro descargada con éxito');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ info: 'Sin radicados' }]), 'Radicados');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ info: 'Sin FUID' }]), 'Inventario_FUID');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ info: 'Sin prestamos' }]), 'Prestamos');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ info: 'Sin TRD' }]), 'Tablas_TRD');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ info: 'Sin auditoria' }]), 'Auditoria_Ley594');
+            const fecha = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `${prefijo}_${state.vigenciaActiva}_${fecha}.xlsx`);
+            notify('Copia de respaldo maestro (.xlsx) descargada');
         }
 
-        async function ejecutarCierreVigenciaAnual() {
-            if (!hasModuleAccess('marca')) { notify('No tiene permisos para cierre de vigencia', 'error'); return; }
-            const anioActual = state.vigenciaActiva;
-            const anioSiguiente = anioActual + 1;
-            const ok = confirm(
-                `CIERRE OFICIAL DE VIGENCIA ${anioActual} (31 DE DICIEMBRE) Y APERTURA ${anioSiguiente} (1 DE ENERO)\n\n` +
-                `• Se descargará primero el respaldo completo de la vigencia ${anioActual}.\n` +
-                `• Se cerrará el consecutivo RAD-${anioActual} y abrirá RAD-${anioSiguiente}-0001 al 1 de enero.\n\n` +
-                `¿Desea ejecutar el cierre de vigencia ahora?`
-            );
-            if (!ok) return;
+        // --- CONFIGURACIÓN INICIAL PARA NUEVA EMPRESA (EXCLUSIVO ADMINISTRADOR) ---
+        function openModalNuevaEmpresa() {
+            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) {
+                notify('Acción restringida exclusivamente a un Administrador autorizado', 'error');
+                return;
+            }
 
-            await generarCopiaRespaldoTotal(`Cierre_Vigencia_${anioActual}_31Dic.xlsx`);
+            const totalRegs = state.radicados.length + state.fuid.length + state.prestamos.length + trdDataJerarquica.length;
+            const resumenEl = document.getElementById('nueva-empresa-resumen');
+            resumenEl.innerHTML = `
+                <p class="font-extrabold text-amber-950"><i class="fas fa-triangle-exclamation mr-1"></i> Resumen del estado actual antes de inicializar:</p>
+                <p>• Áreas / Oficinas actuales: <strong>${state.dependencias.length}</strong> (${state.dependencias.join(', ') || 'Ninguna'})</p>
+                <p>• Registros asociados en módulos: <strong>${totalRegs}</strong> (Radicados: ${state.radicados.length}, FUID: ${state.fuid.length}, Préstamos: ${state.prestamos.length}, TRD: ${trdDataJerarquica.length})</p>
+                <p>• Usuarios registrados: <strong>${state.usuarios.length}</strong> (El administrador activo <strong>@${state.currentUser.username}</strong> se conservará intacto).</p>
+            `;
 
-            state.radicados = state.radicados.map(r => {
-                if (r.estado === 'Pendiente' || r.estado === 'En Trámite') {
-                    return {
-                        ...r,
-                        estado: 'Archivado / Destino Final',
-                        destino_final: `Cerrado por cierre de vigencia ${anioActual} (31/12/${anioActual})`,
-                        trazabilidad: [...ensureTraza(r), {
-                            fecha: `${anioActual}-12-31 23:59`,
-                            origen: r.dependencia,
-                            destino: 'Archivo de Gestión Vigencia Cerrada',
-                            accion: `Cierre de Vigencia ${anioActual}`,
-                            usuario: state.currentUser?.nombre || 'Administrador',
-                            observacion: `Cierre anual automático 31 de diciembre de ${anioActual}.`
-                        }]
-                    };
+            document.getElementById('init-emp-nombre').value = '';
+            document.getElementById('init-emp-nit').value = '';
+            document.getElementById('init-emp-primera-area').value = '';
+            document.getElementById('init-chk-areas').checked = true;
+            document.getElementById('init-chk-registros').checked = true;
+            document.getElementById('init-chk-usuarios-extra').checked = false;
+
+            const modal = document.getElementById('modal-nueva-empresa');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModalNuevaEmpresa() {
+            const modal = document.getElementById('modal-nueva-empresa');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('form-nueva-empresa').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) {
+                notify('Acción restringida exclusivamente a un Administrador autorizado', 'error');
+                return;
+            }
+
+            const limpiarAreas = document.getElementById('init-chk-areas').checked;
+            const limpiarRegistros = document.getElementById('init-chk-registros').checked;
+            const limpiarUsuariosExtra = document.getElementById('init-chk-usuarios-extra').checked;
+            const nuevoNombre = document.getElementById('init-emp-nombre').value.trim();
+            const nuevoNit = document.getElementById('init-emp-nit').value.trim();
+            const primeraArea = document.getElementById('init-emp-primera-area').value.trim();
+
+            const totalRegs = state.radicados.length + state.fuid.length + state.prestamos.length + trdDataJerarquica.length;
+            if (limpiarAreas && !limpiarRegistros && totalRegs > 0) {
+                if (!confirm(`ADVERTENCIA DE INTEGRIDAD: Existen ${totalRegs} registros operativos asociados a las áreas actuales. Si elimina solo las áreas sin limpiar esos registros, quedarán sin área en los filtros.\n\n¿Desea continuar de todas formas?`)) {
+                    return;
                 }
-                return r;
+            }
+
+            if (!confirm(`CONFIRMACIÓN FINAL:\nSe preparará el sistema desde cero para la empresa "${nuevoNombre.toUpperCase()}".\n\n• Se descargará primero una copia de respaldo.\n• Se conservarán las tablas técnicas, roles, permisos y el usuario Administrador.\n\n¿Ejecutar inicialización ahora?`)) {
+                return;
+            }
+
+            generarCopiaRespaldoTotal('Respaldo_Previo_Nueva_Empresa');
+
+            if (limpiarRegistros) {
+                if (state.cloudOnline) {
+                    try {
+                        await Promise.all([
+                            sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }),
+                            sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }),
+                            sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }),
+                            sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }),
+                            sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' })
+                        ]);
+                    } catch (_) {}
+                }
+                state.radicados = [];
+                state.fuid = [];
+                state.prestamos = [];
+                trdDataJerarquica = [];
+                state.auditoria = [];
+            }
+
+            if (limpiarAreas) {
+                state.dependencias = primeraArea ? [primeraArea] : [];
+            } else if (primeraArea && !state.dependencias.includes(primeraArea)) {
+                state.dependencias.unshift(primeraArea);
+            }
+
+            const depAdmin = state.dependencias[0] || 'Administración General';
+            if (limpiarUsuariosExtra) {
+                const adminActual = state.currentUser;
+                if (state.cloudOnline) {
+                    try {
+                        await sbRest('usuarios', { method: 'DELETE', query: `username=neq.${encodeURIComponent(adminActual.username)}` });
+                    } catch (_) {}
+                }
+                state.usuarios = state.usuarios.filter(u =>
+                    u.id === adminActual.id || String(u.username || '').toLowerCase() === 'admin'
+                );
+            }
+
+            state.usuarios.forEach(u => {
+                if (limpiarAreas && !state.dependencias.includes(u.dependencia)) {
+                    u.dependencia = depAdmin;
+                }
             });
+            if (state.currentUser && limpiarAreas && !state.dependencias.includes(state.currentUser.dependencia)) {
+                state.currentUser.dependencia = depAdmin;
+                document.getElementById('user-display-role').textContent = `${state.currentUser.rol} • ${state.currentUser.dependencia}`;
+            }
 
-            state.vigenciaActiva = anioSiguiente;
-            localStorage.setItem('sgd_vigencia_activa', String(anioSiguiente));
-            saveLocalCache();
-            await logAudit('CIERRE DE VIGENCIA', `Cierre 31/12/${anioActual} y apertura 01/01/${anioSiguiente}`);
-            applyBranding();
-            refreshAllViews();
-            notify(`Vigencia ${anioActual} cerrada (31 Dic). Nueva vigencia ${anioSiguiente} abierta (1 Ene).`);
-        }
-
-        async function restablecerSistemaDesdeCeros() {
-            if (!hasModuleAccess('marca')) { notify('No tiene permisos para restablecer el sistema', 'error'); return; }
-            const confirm1 = confirm(
-                `⚠️ RESTABLECER SISTEMA DESDE CEROS\n\n` +
-                `Esta acción eliminará TODOS los radicados, registros del FUID, préstamos, tablas TRD cargadas y bitácora para arrancar la operación desde ceros.\n` +
-                `(Se conservará tu usuario administrador y la configuración de marca).\n\n` +
-                `¿Desea continuar?`
-            );
-            if (!confirm1) return;
-
-            await generarCopiaRespaldoTotal(`Respaldo_Previo_Reinicio_${new Date().toISOString().split('T')[0]}.xlsx`);
+            const nuevaConfig = {
+                id: 1,
+                nombre_entidad: nuevoNombre,
+                subtitulo: 'Sistema de Gestión Documental — Ley 594 de 2000',
+                nit: nuevoNit || '000.000.000-0',
+                ciudad: state.config.ciudad || 'Colombia',
+                color_primario: state.config.color_primario || '#0f172a',
+                color_secundario: state.config.color_secundario || '#2563eb',
+                logo_url: '',
+                firma_url: ''
+            };
 
             if (state.cloudOnline) {
                 try {
-                    await sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' });
-                    await sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' });
-                    await sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' });
-                    await sbRest('trd', { method: 'DELETE', query: 'id=gt.0' });
-                    await sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' });
+                    const existing = await sbRest('configuracion', { query: 'select=id&limit=1' });
+                    if (Array.isArray(existing) && existing.length > 0) {
+                        await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: nuevaConfig });
+                    } else {
+                        await sbRest('configuracion', { method: 'POST', body: nuevaConfig });
+                    }
                 } catch (_) {}
             }
 
+            Object.assign(state.config, nuevaConfig);
+            saveLocalCache();
+            applyBranding();
+            await logAudit('CONFIGURACIÓN INICIAL', `Sistema inicializado desde cero para nueva empresa: ${nuevoNombre}`);
+            closeModalNuevaEmpresa();
+            refreshAllViews();
+            notify(`Sistema inicializado desde cero para ${nuevoNombre}. Ya puede registrar sus áreas en Usuarios y Oficinas.`);
+        });
+
+        async function ejecutarCierreVigenciaAnual() {
+            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) { notify('Acción exclusiva del Administrador', 'error'); return; }
+            const anioActual = state.vigenciaActiva;
+            const anioNuevo = anioActual + 1;
+            if (!confirm(`¿Ejecutar Cierre Oficial de Vigencia a 31 de diciembre de ${anioActual} y abrir consecutivo al 1 de enero de ${anioNuevo}?\n\nSe descargará automáticamente el respaldo maestro del año ${anioActual}.`)) return;
+
+            generarCopiaRespaldoTotal(`Cierre_Oficial_31Dic_${anioActual}`);
+            state.vigenciaActiva = anioNuevo;
+            localStorage.setItem('sgd_vigencia_activa', String(anioNuevo));
+            saveLocalCache();
+            applyBranding();
+            await logAudit('CIERRE ANUAL', `Cierre 31-Dic-${anioActual} ejecutado. Apertura vigencia 01-Ene-${anioNuevo}`);
+            refreshAllViews();
+            notify(`Vigencia ${anioActual} cerrada. Apertura activa: 1 de enero de ${anioNuevo}`);
+        }
+
+        async function restablecerSistemaDesdeCeros() {
+            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) { notify('Acción exclusiva del Administrador', 'error'); return; }
+            if (!confirm('ADVERTENCIA: Esta acción eliminará todos los radicados, registros FUID, préstamos y TRD para dejar los registros operativos en cero.\n\nLas oficinas productoras, usuarios y marca se conservan. ¿Desea descargar copia de respaldo y continuar?')) return;
+
+            generarCopiaRespaldoTotal('Respaldo_Antes_De_Restablecer');
+            if (state.cloudOnline) {
+                try {
+                    await Promise.all([
+                        sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }),
+                        sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }),
+                        sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }),
+                        sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }),
+                        sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' })
+                    ]);
+                } catch (_) {}
+            }
             state.radicados = [];
             state.fuid = [];
             state.prestamos = [];
-            state.trd = [];
             trdDataJerarquica = [];
             state.auditoria = [];
-            state.vigenciaActiva = new Date().getFullYear();
-            localStorage.setItem('sgd_vigencia_activa', String(state.vigenciaActiva));
-
             saveLocalCache();
-            await logAudit('REINICIO DESDE CEROS', 'Sistema restablecido en ceros para inicio de producción');
-            applyBranding();
+            await logAudit('RESTABLECIMIENTO', 'Registros operativos del sistema restablecidos en cero');
             refreshAllViews();
-            notify('Sistema restablecido desde ceros. Listo para iniciar operación limpia.');
+            notify('Registros operativos restablecidos en cero');
         }
 
         function renderAuditoria() {
             document.getElementById('auditoria-tbody').innerHTML = state.auditoria.length ? state.auditoria.map(a => `
-                <tr>
-                    <td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">${a.fecha}</td>
-                    <td class="py-2 px-3 font-bold">${a.usuario}</td>
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${a.fecha}</td>
+                    <td class="py-2 px-3 font-bold text-slate-700">${a.usuario}</td>
                     <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${a.modulo}</span></td>
                     <td class="py-2 px-3 text-slate-600">${a.detalle}</td>
                 </tr>
-            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin eventos registrados</td></tr>`;
+            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin registros de auditoría aún</td></tr>`;
         }
 
         // =========================================================================
@@ -4620,8 +4728,7 @@ ON CONFLICT (username) DO NOTHING;`;
             initSupabaseClient();
             loadLocalCache();
             applyBranding();
-            resetInputsTiposDocumentales();
-            cambiarNivelTrd('SERIE_SIMPLE');
+            initTiposDocumentalesInputs();
             preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
             refreshAllViews();
             await verificarYConectarSupabase(false);
