@@ -188,6 +188,7 @@
 
                 <!-- 1. DASHBOARD ANALÍTICO EN TIEMPO REAL -->
                 <section id="view-dashboard" class="view-section space-y-6">
+                    <!-- BARRA SUPERIOR DE FILTRO DEL PANEL -->
                     <div class="bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 shadow-xs px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center border border-sky-200">
@@ -208,8 +209,9 @@
                         </div>
                     </div>
 
-                    <!-- FILA 1: 4 TARJETAS KPI -->
+                    <!-- FILA 1: 4 TARJETAS KPI EN TONOS PASTEL CON ANILLOS DE PORCENTAJE -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- KPI 1: TOTAL RADICADOS (AZUL CIELO PASTEL) -->
                         <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50/90 to-blue-50/60 border border-sky-200/80 shadow-xs flex items-center justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
@@ -229,6 +231,7 @@
                             </div>
                         </div>
 
+                        <!-- KPI 2: CUMPLIMIENTO LEY 594 (MENTA PASTEL) -->
                         <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-teal-50/60 border border-emerald-200/80 shadow-xs flex items-center justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
@@ -248,6 +251,7 @@
                             </div>
                         </div>
 
+                        <!-- KPI 3: TRÁMITES EN TIEMPO / RESUELTOS (DURAZNO PASTEL) -->
                         <div class="p-5 rounded-2xl bg-gradient-to-br from-orange-50/90 to-rose-50/60 border border-orange-200/80 shadow-xs flex flex-col justify-between">
                             <div>
                                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
@@ -265,6 +269,7 @@
                             </div>
                         </div>
 
+                        <!-- KPI 4: DIGITALIZACIÓN Y UNIDADES FUID (LAVANDA PASTEL) -->
                         <div class="p-5 rounded-2xl bg-gradient-to-br from-purple-50/90 to-indigo-50/60 border border-purple-200/80 shadow-xs flex items-center justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
@@ -284,7 +289,7 @@
                         </div>
                     </div>
 
-                    <!-- FILA 2 -->
+                    <!-- FILA 2: BARRAS HORIZONTALES POR DEPENDENCIA + CURVA DE TRAZABILIDAD MENSUAL -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
                             <div class="flex items-center justify-between mb-4">
@@ -306,18 +311,21 @@
                         </div>
                     </div>
 
-                    <!-- FILA 3 -->
+                    <!-- FILA 3: GRÁFICO PASTEL (DONA TRD) + PROGRESO FUID POR OFICINA + PRÉSTAMOS -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- DONA PASTEL DE SERIES / TIPOLOGÍAS TRD -->
                         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
                             <h3 class="font-bold text-slate-800 text-sm mb-4">Series / Tipologías Documentales (TRD)</h3>
                             <div id="dash-donut-trd" class="flex items-center justify-between gap-4"></div>
                         </div>
 
+                        <!-- BARRAS DE PROGRESO INVENTARIO FUID POR OFICINA -->
                         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
                             <h3 class="font-bold text-slate-800 text-sm mb-4">Progreso de Inventario FUID por Oficina</h3>
                             <div id="dash-fuid-oficinas" class="space-y-3"></div>
                         </div>
 
+                        <!-- PRÉSTAMOS Y CONSULTAS DE ARCHIVO -->
                         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
                             <div class="flex items-center justify-between mb-3">
                                 <h3 class="font-bold text-slate-800 text-sm">Préstamos y Consultas de Archivo</h3>
@@ -327,7 +335,7 @@
                         </div>
                     </div>
 
-                    <!-- FILA 4 -->
+                    <!-- FILA 4: ÚLTIMOS RADICADOS Y ESTADO DE TRAZABILIDAD -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-slate-800 text-sm">Últimos Radicados y Estado de Trazabilidad</h3>
@@ -371,7 +379,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia Destino Inicial *</label>
-                                <select id="rad-dependencia" onchange="actualizarSelectoresTrdEnModulos()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
+                                <select id="rad-dependencia" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Remitente / Destinatario *</label>
@@ -454,7 +462,7 @@
                     </div>
                 </section>
 
-                <!-- 4. FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID OFICIAL AGN) -->
+                <!-- 4. FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID OFICIAL AGN - CON ESCÁNER Y SUBIDA DE PDF/IMAGEN) -->
                 <section id="view-archivo" class="view-section hidden space-y-6">
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -463,22 +471,25 @@
                                 <h3 id="fuid-header-title" class="font-bold text-slate-800 text-base">Formato Único de Inventario Documental (FUID)</h3>
                                 <p id="fuid-header-sub" class="text-xs text-slate-500">Inventario documental exclusivo de su oficina productora</p>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="inline-flex items-center gap-2 bg-indigo-50/90 border border-indigo-200 rounded-xl p-1.5 shrink-0">
-                                    <select id="fuid-select-caja-rotulo" class="bg-transparent text-xs font-bold text-indigo-950 pl-2.5 pr-7 py-1.5 outline-none min-w-[115px] cursor-pointer">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl p-1 shrink-0">
+                                    <select id="fuid-select-caja-rotulo" class="bg-transparent text-indigo-950 text-xs font-bold pl-2.5 pr-6 py-1.5 outline-none min-w-[110px] cursor-pointer">
                                         <option value="">Caja #...</option>
                                     </select>
-                                    <button type="button" onclick="generarRotuloCajaSeleccionadaPDF()" class="px-3.5 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
+                                    <button type="button" onclick="generarRotuloCajaSeleccionadaPDF()" class="px-3.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
                                         <i class="fas fa-box"></i> Rótulo Caja (Carta)
                                     </button>
                                 </div>
+                                <button type="button" onclick="generarRotuloPDF(getVisibleFuid(), 'CARPETA')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
+                                    <i class="fas fa-folder"></i> Rótulo Carpeta
+                                </button>
                                 <button type="button" onclick="exportFuidExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
                                     <i class="fas fa-file-excel"></i> Exportar FUID (.xlsx)
                                 </button>
                             </div>
                         </div>
 
-                        <!-- ENCABEZADO OFICIAL DEL INVENTARIO -->
+                        <!-- ENCABEZADO OFICIAL DEL INVENTARIO DE LA DEPENDENCIA (METADATOS AGN) -->
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                             <p class="text-xs font-bold text-slate-700 uppercase"><i class="fas fa-building-columns text-blue-600 mr-1.5"></i>1. Encabezado Oficial del Inventario (Archivo General de la Nación)</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
@@ -488,7 +499,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Oficina Productora *</label>
-                                    <select id="fuid-dependencia" onchange="actualizarSelectoresTrdEnModulos(); renderFuid(); renderDashboard();" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-blue-900"></select>
+                                    <select id="fuid-dependencia" onchange="renderFuid(); renderDashboard();" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg font-semibold text-blue-900"></select>
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">Objeto del Inventario *</label>
@@ -511,9 +522,9 @@
                             </div>
                         </div>
 
-                        <!-- FORMULARIO COMPLETO DE UNIDAD DOCUMENTAL -->
-                        <form id="form-fuid" class="p-4 rounded-xl bg-blue-50/50 border border-blue-200 space-y-3">
-                            <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-folder-plus text-blue-600 mr-1.5"></i>2. Registro de Unidad Documental (Formato AGN)</p>
+                        <!-- FORMULARIO COMPLETO DE UNIDAD DOCUMENTAL (CON ESCÁNER EN VIVO Y SUBIDA PDF/IMAGEN) -->
+                        <form id="form-fuid" class="p-4 rounded-xl bg-blue-50/40 border border-blue-200 space-y-3">
+                            <p class="text-xs font-bold text-slate-800 uppercase"><i class="fas fa-folder-plus text-blue-600 mr-1.5"></i>2. Registrar Nueva Unidad Documental en el FUID</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Orden</label>
@@ -568,29 +579,29 @@
                                         <option value="Nula">Nula</option>
                                     </select>
                                 </div>
-                                <div class="lg:col-span-2">
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Notas (Estado de conservación, anexos, etc.)</label>
-                                    <input type="text" id="fuid-notas" placeholder="Observaciones archivísticas..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                                <div class="lg:col-span-1">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Notas</label>
+                                    <input type="text" id="fuid-notas" placeholder="Observaciones..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg">
                                 </div>
-                                <div class="lg:col-span-3">
+                                <div class="lg:col-span-2">
                                     <label class="block text-[11px] font-bold text-slate-600 mb-1">
                                         <i class="fas fa-file-arrow-up text-blue-600 mr-1"></i>Archivo Digital / Escáner (PDF o Imagen)
                                     </label>
-                                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                                        <input type="file" id="fuid-archivo" accept=".pdf,.png,.jpg,.jpeg,image/*" capture="environment" class="w-full sm:flex-1 min-w-0 text-[11px] text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-100 file:text-blue-800 hover:file:bg-blue-200 border border-slate-300 rounded-lg p-1 bg-white">
-                                        <button type="button" onclick="abrirEscanerFUID()" class="w-full sm:w-auto py-2 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition" title="Escanear documento con cámara o escáner">
-                                            <i class="fas fa-camera"></i> Escanear
-                                        </button>
-                                        <button type="submit" id="btn-submit-fuid" class="w-full sm:w-auto py-2 px-4 rounded-lg brand-btn text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition">
-                                            <i class="fas fa-plus"></i> Agregar al FUID
-                                        </button>
-                                    </div>
+                                    <input type="file" id="fuid-archivo" accept=".pdf,.png,.jpg,.jpeg,image/*" capture="environment" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-100 file:text-blue-800 hover:file:bg-blue-200 border border-slate-300 rounded-lg p-1 bg-white">
                                     <p id="fuid-archivo-estado" class="text-[10px] text-emerald-700 font-semibold mt-1 hidden"></p>
+                                </div>
+                                <div class="lg:col-span-2 flex flex-wrap sm:flex-nowrap items-end gap-2">
+                                    <button type="button" onclick="abrirEscanerFUID()" class="w-full sm:w-auto py-2.5 px-3.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition" title="Escanear documento con cámara o escáner">
+                                        <i class="fas fa-camera"></i> Escanear
+                                    </button>
+                                    <button type="submit" id="btn-submit-fuid" class="w-full flex-1 py-2.5 px-4 rounded-lg brand-btn text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                                        <i class="fas fa-plus"></i> Agregar al FUID
+                                    </button>
                                 </div>
                             </div>
                         </form>
 
-                        <!-- TABLA NORMATIVA DEL FUID -->
+                        <!-- TABLA NORMATIVA DEL FUID CON SUMATORIA DE UNIDADES Y FOLIOS -->
                         <div class="overflow-x-auto border border-slate-300 rounded-xl">
                             <table class="w-full text-left border-collapse text-[11px]">
                                 <thead>
@@ -622,7 +633,7 @@
                     </div>
                 </section>
 
-                <!-- 5. FORMATO OFICIAL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN -->
+                <!-- 5. FORMATO OFICIAL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS -->
                 <section id="view-prestamos" class="view-section hidden space-y-6">
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -651,8 +662,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del Expediente / Serie *</label>
-                                        <input type="text" id="prest-expediente" list="prest-series-datalist" required placeholder="Seleccione de la TRD o escriba el expediente..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                        <datalist id="prest-series-datalist"></datalist>
+                                        <input type="text" id="prest-expediente" required placeholder="Ej: Historias Laborales / Contratos" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Documento / Carpeta *</label>
@@ -1351,7 +1361,7 @@
             console.warn('Aviso inicializando cliente Supabase:', e);
         }
 
-        function withTimeout(promise, ms = 4500) {
+        function withTimeout(promise, ms = 4000) {
             return Promise.race([
                 promise,
                 new Promise((_, reject) => setTimeout(() => reject(new Error('Tiempo de espera agotado en Supabase')), ms))
@@ -1449,7 +1459,6 @@
                 const { currentUser, cloudOnline, activeTrazaRadId, ...persistable } = state;
                 localStorage.setItem('sgd_local_cache_v1', JSON.stringify(persistable));
                 localStorage.setItem('sgd_trd_initialized', '1');
-                localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
             } catch (_) {}
         }
 
@@ -1475,94 +1484,6 @@
         const isOficina = () => state.currentUser?.rol === 'jefe';
         const canRadicar = () => isAdmin() || isRadi();
         const canManageArchivo = () => isAdmin() || isArch();
-
-        // =========================================================================
-        // SINCRONIZACIÓN DE SERIES TRD ENTRE SUPABASE Y ESTRUCTURA JERÁRQUICA
-        // =========================================================================
-        function hidratarTrdJerarquicaDesdeTablaPlana(rowsTrd) {
-            if (!Array.isArray(rowsTrd) || rowsTrd.length === 0) return;
-            const nuevoMapa = [];
-            rowsTrd.forEach((r, idx) => {
-                const norm = normalizeTrdRecord(r);
-                const cod = String(norm.codigo || '').trim();
-                const dep = String(norm.dependencia || 'General').trim();
-                const nomSerie = String(norm.serie || '').trim().toUpperCase();
-                const nomSub = String(norm.subserie || '').trim();
-                if (!cod || !nomSerie) return;
-
-                let codSerie = cod;
-                let codSub = '';
-                if (nomSub && cod.includes('.')) {
-                    const partes = cod.split('.');
-                    if (partes.length > 2) {
-                        codSub = cod;
-                        codSerie = partes.slice(0, -1).join('.');
-                    } else {
-                        codSub = cod;
-                    }
-                }
-
-                let seriePadre = nuevoMapa.find(i => i.tipo === 'SERIE' && i.dependencia === dep && i.nombre === nomSerie);
-                if (!seriePadre) {
-                    seriePadre = {
-                        id: 'SER-DB-' + (r.id || idx),
-                        tipo: 'SERIE',
-                        dependencia: dep,
-                        codigo: codSerie,
-                        nombre: nomSerie,
-                        esSimple: !nomSub,
-                        tiposDocumentales: [],
-                        tradicion: !nomSub ? { original: true, copia: false, electronico: false } : null,
-                        gestion: !nomSub ? (Number(norm.gestion) || 0) : null,
-                        central: !nomSub ? (Number(norm.central) || 0) : null,
-                        disposicion: !nomSub ? (norm.disposicion || 'CT') : null,
-                        procedimientos: !nomSub ? (norm.procedimientos || '') : ''
-                    };
-                    nuevoMapa.push(seriePadre);
-                }
-
-                if (nomSub) {
-                    seriePadre.esSimple = false;
-                    nuevoMapa.push({
-                        id: 'SUB-DB-' + (r.id || idx),
-                        dbId: r.id,
-                        tipo: 'SUBSERIE',
-                        serieId: seriePadre.id,
-                        dependencia: dep,
-                        codigo: codSub || cod,
-                        nombre: nomSub,
-                        tiposDocumentales: [],
-                        tradicion: { original: true, copia: false, electronico: false },
-                        gestion: Number(norm.gestion) || 0,
-                        central: Number(norm.central) || 0,
-                        disposicion: norm.disposicion || 'CT',
-                        procedimientos: norm.procedimientos || ''
-                    });
-                }
-            });
-
-            if (nuevoMapa.length > 0 && trdDataJerarquica.length === 0) {
-                trdDataJerarquica = nuevoMapa;
-                localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
-            }
-        }
-
-        async function sincronizarItemTrdConNube(item, seriePadre = null) {
-            if (!state.cloudOnline || !sb) return;
-            try {
-                const payload = {
-                    dependencia: item.dependencia || 'General',
-                    codigo: item.codigo,
-                    serie: item.tipo === 'SUBSERIE' && seriePadre ? seriePadre.nombre : item.nombre,
-                    subserie: item.tipo === 'SUBSERIE' ? item.nombre : '',
-                    gestion: Number(item.gestion) || 0,
-                    central: Number(item.central) || 0,
-                    disposicion: item.disposicion || 'CT',
-                    procedimientos: item.procedimientos || ''
-                };
-                await sb.from('trd').insert([payload]);
-            } catch (_) {}
-        }
 
         // =========================================================================
         // UTILIDADES UI
@@ -1715,7 +1636,7 @@
             try {
                 const usrTest = await withTimeout(sb.from('usuarios').select('*').order('id', { ascending: true }), 4500);
                 if (usrTest.error) {
-                    setConnectionStatus(false, `Error SQL: ${usrTest.error.message}`);
+                    setConnectionStatus(false, 'Modo Local Activo (Sin enlace a tablas)');
                     applyBranding();
                     refreshAllViews();
                     return;
@@ -1734,10 +1655,7 @@
                 if (usrTest.data && usrTest.data.length) state.usuarios = usrTest.data;
                 if (cfgRes.data) state.config = { ...state.config, ...cfgRes.data };
                 if (depRes.data && depRes.data.length) state.dependencias = depRes.data.map(d => d.nombre);
-                if (!trdRes.error && Array.isArray(trdRes.data)) {
-                    state.trd = trdRes.data.map(normalizeTrdRecord);
-                    hidratarTrdJerarquicaDesdeTablaPlana(state.trd);
-                }
+                if (!trdRes.error && Array.isArray(trdRes.data)) state.trd = trdRes.data.map(normalizeTrdRecord);
                 if (radRes.data) state.radicados = radRes.data.map(r => ({ ...r, trazabilidad: ensureTraza(r) }));
                 if (fuidRes.data) state.fuid = fuidRes.data;
                 if (prestRes.data) state.prestamos = prestRes.data;
@@ -1888,15 +1806,119 @@
             };
             document.getElementById('page-title').textContent = titles[tab][0];
             document.getElementById('page-subtitle').textContent = titles[tab][1];
-
-            if (['ventanilla', 'archivo', 'prestamos', 'trd'].includes(tab)) {
-                actualizarSelectoresTrdEnModulos();
-            }
         }
 
         // =========================================================================
-        // RENDERIZADO DE DASHBOARD
+        // RENDERIZADO DE SELECTORES Y VISTAS
         // =========================================================================
+        function getVisibleRadicados() {
+            if (isOficina() && state.currentUser?.dependencia) {
+                return state.radicados.filter(r => r.dependencia === state.currentUser.dependencia);
+            }
+            return state.radicados;
+        }
+
+        function getVisibleFuid() {
+            const depFuid = document.getElementById('fuid-dependencia')?.value;
+            if (!canManageArchivo() && state.currentUser?.dependencia) {
+                return state.fuid.filter(u => u.dependencia === state.currentUser.dependencia);
+            }
+            return depFuid ? state.fuid.filter(u => u.dependencia === depFuid) : state.fuid;
+        }
+
+        function getVisiblePrestamos() {
+            if (isOficina() && state.currentUser?.dependencia) {
+                return state.prestamos.filter(p => p.dependencia === state.currentUser.dependencia);
+            }
+            return state.prestamos;
+        }
+
+        function populateSelects() {
+            const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
+            ['rad-dependencia', 'trd-dep', 'usr-dep', 'traza-nueva-dep'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = depOptions;
+            });
+
+            const fuidDepEl = document.getElementById('fuid-dependencia');
+            if (fuidDepEl) {
+                const prevFuidDep = fuidDepEl.value;
+                if (!canManageArchivo() && state.currentUser?.dependencia) {
+                    fuidDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    fuidDepEl.innerHTML = depOptions;
+                    if (prevFuidDep && state.dependencias.includes(prevFuidDep)) fuidDepEl.value = prevFuidDep;
+                }
+            }
+
+            const prestDepEl = document.getElementById('prest-dep');
+            if (prestDepEl) {
+                if (isOficina() && state.currentUser?.dependencia) {
+                    prestDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    prestDepEl.innerHTML = depOptions;
+                }
+            }
+
+            const filterDepEl = document.getElementById('filter-dep');
+            if (filterDepEl) {
+                if (isOficina() && state.currentUser?.dependencia) {
+                    filterDepEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    filterDepEl.innerHTML = `<option value="">Todas las dependencias</option>` + depOptions;
+                }
+            }
+
+            const trdFilterEl = document.getElementById('trd-filter-dep');
+            if (trdFilterEl) {
+                const prevTrdFilter = trdFilterEl.value;
+                if (!canManageArchivo() && state.currentUser?.dependencia) {
+                    trdFilterEl.innerHTML = `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`;
+                } else {
+                    trdFilterEl.innerHTML = `<option value="">Todas las Dependencias</option>` + depOptions;
+                    if (prevTrdFilter && state.dependencias.includes(prevTrdFilter)) trdFilterEl.value = prevTrdFilter;
+                }
+            }
+
+            const opcionesJer = [];
+            trdDataJerarquica.filter(i => i.tipo === 'SERIE').forEach(s => {
+                const hijas = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && sub.serieId === s.id);
+                if (hijas.length) {
+                    hijas.forEach(sub => opcionesJer.push(`${sub.codigo} - ${s.nombre} / ${sub.nombre}`));
+                } else {
+                    opcionesJer.push(`${s.codigo} - ${s.nombre}`);
+                }
+            });
+            const trdOptions = opcionesJer.length
+                ? opcionesJer.map(lbl => `<option value="${lbl}">${lbl}</option>`).join('')
+                : (state.trd.length
+                    ? state.trd.map(t => `<option value="${formatTrdFullLabel(t)}">${formatTrdFullLabel(t)}</option>`).join('')
+                    : `<option value="">Sin series TRD registradas</option>`);
+
+            ['rad-serie', 'fuid-serie'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = trdOptions;
+            });
+
+            const nextNum = String(state.radicados.length + 1).padStart(4, '0');
+            const prevCons = document.getElementById('preview-consecutivo');
+            if (prevCons) prevCons.textContent = `RAD-${new Date().getFullYear()}-${nextNum}`;
+
+            const prestOrden = document.getElementById('prest-orden');
+            if (prestOrden) prestOrden.value = String(state.prestamos.length + 1).padStart(3, '0');
+        }
+
+        function refreshAllViews() {
+            populateSelects();
+            renderDashboard();
+            renderBandeja();
+            renderFuid();
+            renderPrestamos();
+            renderTrd();
+            renderUsuariosYDeps();
+            renderAuditoria();
+        }
+
         function renderDashboard() {
             const dashFilterEl = document.getElementById('dash-filter-dep');
             if (dashFilterEl) {
@@ -1924,6 +1946,7 @@
             const prestBase = getVisiblePrestamos();
             const prestamos = filtroDep ? prestBase.filter(p => p.dependencia === filtroDep) : prestBase;
 
+            // 1. Cálculos de KPIs y Anillos SVG (circunferencia r=14 => ~88)
             const circ = 88;
             const pctGestionados = total ? Math.round((cerrados / total) * 100) : 0;
             const conSerieTrd = rads.filter(r => r.serie && !String(r.serie).includes('Sin series')).length;
@@ -1951,6 +1974,7 @@
             document.getElementById('ring-digital').setAttribute('stroke-dasharray', `${(pctDigital / 100) * circ} ${circ}`);
             document.getElementById('badge-pendientes').textContent = pendientes;
 
+            // 2. Barras horizontales en colores pastel por Dependencia
             const pastelBars = ['#86efac', '#fca5a5', '#c4b5fd', '#93c5fd', '#fde047'];
             const counts = {};
             radsBase.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
@@ -1971,6 +1995,7 @@
                 `;
             }).join('') : `<p class="text-xs text-slate-400 py-6 text-center">Registra radicados en Ventanilla Única para visualizar el porcentaje por dependencia.</p>`;
 
+            // 3. Curva mensual de Trazabilidad y Respuestas (Ene - Dic)
             const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
             const ingMes = new Array(12).fill(0);
             const resMes = new Array(12).fill(0);
@@ -2015,6 +2040,7 @@
                 </div>
             `;
 
+            // 4. Gráfico Pastel (Dona SVG) de Series / Tipologías Documentales
             const serieCounts = {};
             [...rads, ...fuidBase].forEach(item => {
                 const raw = String(item.serie || '').trim();
@@ -2053,6 +2079,7 @@
                 </div>
             ` : `<p class="text-xs text-slate-400 py-8 text-center w-full">Sin series clasificadas aún en radicados o FUID.</p>`;
 
+            // 5. Progreso de Inventario FUID por Oficina
             const fuidOfiCounts = {};
             state.fuid.forEach(u => fuidOfiCounts[u.dependencia] = (fuidOfiCounts[u.dependencia] || 0) + 1);
             const fuidEntries = Object.entries(fuidOfiCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -2072,6 +2099,7 @@
                 `;
             }).join('') : `<p class="text-xs text-slate-400 py-8 text-center">Aún no hay unidades inventariadas en el FUID.</p>`;
 
+            // 6. Préstamos y Consultas de Archivo
             const totalPrest = prestamos.length;
             const devueltos = prestamos.filter(p => p.estado === 'Devuelto').length;
             const enConsulta = totalPrest - devueltos;
@@ -2108,6 +2136,7 @@
                 </div>
             `;
 
+            // 7. Últimos Radicados
             const recent = rads.slice(0, 6);
             document.getElementById('dash-recent-table').innerHTML = recent.length ? recent.map(r => `
                 <tr class="hover:bg-slate-50">
@@ -2400,7 +2429,6 @@
                         <td class="py-3 px-4">
                             <p class="font-bold text-slate-800">${r.remitente}</p>
                             <p class="text-slate-500 truncate max-w-xs">${r.asunto}</p>
-                            ${r.serie ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono text-[10px]">${r.serie}</span>` : ''}
                         </td>
                         <td class="py-3 px-4">
                             <span class="font-semibold text-slate-700">${r.dependencia}</span>
@@ -3273,26 +3301,26 @@
                         .titulo-box { width: 78%; text-align: center; vertical-align: middle; padding: 2px; }
                         .titulo-box .t1 { font-size: 8.5px; font-weight: bold; letter-spacing: 0.2px; }
                         .titulo-box .t2 { font-size: 7.5px; font-weight: bold; margin-top: 2px; }
-                        .bloque-trd { display: flex; align-items: center; border-bottom: 1px solid #000; padding: 1.5px 4px; font-size: 7px; }
-                        .col-etiqueta { width: 28%; font-weight: bold; }
-                        .col-campos { width: 72%; }
-                        .linea-campo { display: flex; align-items: baseline; margin: 1px 0; }
-                        .linea-campo .lbl { font-weight: bold; margin-right: 3px; white-space: nowrap; }
-                        .linea-campo .val { flex: 1; border-bottom: 0.7px solid #333; min-height: 9px; padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-                        .bold-line { font-weight: bold; }
-                        .bloque-datos { padding: 2px 4px; font-size: 7px; border-bottom: 1px solid #000; }
-                        .fila-flex { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-bottom: 2px; }
-                        .campo-inline { display: flex; align-items: baseline; }
-                        .campo-inline .lbl { font-weight: bold; margin-right: 2px; white-space: nowrap; }
-                        .campo-inline .val { flex: 1; border-bottom: 0.7px solid #333; min-height: 9px; padding-left: 2px; }
-                        .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-                        .transf-header { text-align: center; background: #f1f5f9; border-bottom: 1px solid #000; padding: 1px 2px; }
-                        .transf-header .th1 { font-size: 6.5px; font-weight: bold; }
-                        .transf-header .th2 { font-size: 5.5px; color: #334155; }
-                        .tbl-transf { width: 100%; border-collapse: collapse; font-size: 6.5px; }
-                        .tbl-transf th, .tbl-transf td { border-top: 0; border-right: 1px solid #000; text-align: center; padding: 1px 2px; }
+                        .bloque-trd { display: flex; align-items: center; border-bottom: 1px solid #000; padding: 1.5px 4px; height: 9.2mm; }
+                        .col-etiqueta { width: 25%; font-size: 7.5px; font-weight: bold; }
+                        .col-campos { width: 75%; display: flex; flex-direction: column; gap: 2px; }
+                        .linea-campo { display: flex; align-items: baseline; font-size: 7px; }
+                        .linea-campo .lbl { width: 34px; flex-shrink: 0; }
+                        .linea-campo .val { flex: 1; border-bottom: 0.8px solid #000; min-height: 8.5px; padding-left: 3px; font-size: 7px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                        .linea-campo .val.bold-line { border-bottom: 1.4px solid #000; }
+                        .bloque-datos { padding: 2px 4px; border-bottom: 1px solid #000; display: flex; flex-direction: column; justify-content: space-between; height: 13.5mm; }
+                        .fila-flex { display: flex; align-items: baseline; gap: 4px; margin-bottom: 1.5px; }
+                        .campo-inline { display: flex; align-items: baseline; font-size: 7px; }
+                        .campo-inline .lbl { white-space: nowrap; margin-right: 3px; }
+                        .campo-inline .val { flex: 1; border-bottom: 0.8px solid #000; min-height: 8.5px; padding-left: 2px; font-weight: bold; font-size: 7px; text-align: center; }
+                        .campo-inline .val.truncate { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                        .transf-header { background-color: #e2e8f0; border-bottom: 1px solid #000; text-align: center; padding: 1px 2px; }
+                        .transf-header .th1 { font-size: 7px; font-weight: bold; }
+                        .transf-header .th2 { font-size: 5.5px; color: #1e293b; }
+                        .tbl-transf { width: 100%; border-collapse: collapse; flex: 1; }
+                        .tbl-transf th { font-size: 6.5px; font-weight: normal; border-bottom: 0.8px solid #000; border-right: 1px solid #000; padding: 1px; text-align: center; }
+                        .tbl-transf td { border-right: 1px solid #000; height: 4.5mm; }
                         .tbl-transf th:last-child, .tbl-transf td:last-child { border-right: none; }
-                        .tbl-transf td { height: 11px; }
                         @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
                     </style>
                 </head>
@@ -3306,104 +3334,62 @@
         }
 
         // =========================================================================
-        // CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS
+        // PRÉSTAMOS Y CONSULTA DE DOCUMENTOS
         // =========================================================================
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const btn = document.getElementById('btn-submit-prestamo');
-            btn.disabled = true;
+            const isArchUser = canManageArchivo();
+            const numOrden = document.getElementById('prest-orden').value;
+            const exp = document.getElementById('prest-expediente').value.trim();
+            const docNum = document.getElementById('prest-documento').value.trim();
 
-            try {
-                const orden = (state.prestamos.length + 1);
-                const esArchivo = canManageArchivo();
-                const item = {
-                    num_orden: orden,
-                    expediente: document.getElementById('prest-expediente').value.trim(),
-                    documento: document.getElementById('prest-documento').value.trim(),
-                    dependencia: document.getElementById('prest-dep').value,
-                    solicitante: document.getElementById('prest-solicitante').value.trim(),
-                    fecha_solicitud: document.getElementById('prest-fecha-sol').value,
-                    folio_desde: parseInt(document.getElementById('prest-folio-desde').value) || 1,
-                    folio_hasta: parseInt(document.getElementById('prest-folio-hasta').value) || 1,
-                    tomos: parseInt(document.getElementById('prest-tomos').value) || 1,
-                    fecha_prevista_dev: document.getElementById('prest-devolucion').value,
-                    servicio: esArchivo ? document.getElementById('prest-servicio').value : 'Préstamo Físico',
-                    entrega_funcionario: esArchivo ? document.getElementById('prest-entrega-func').value.trim() : '',
-                    fecha_entrega: esArchivo ? document.getElementById('prest-fecha-entrega').value : '',
-                    bodega: esArchivo ? document.getElementById('prest-bodega').value.trim() : '',
-                    cuerpo: esArchivo ? document.getElementById('prest-cuerpo').value.trim() : '',
-                    torre: esArchivo ? document.getElementById('prest-torre').value.trim() : '',
-                    piso: esArchivo ? document.getElementById('prest-piso').value.trim() : '',
-                    caja: esArchivo ? document.getElementById('prest-caja').value.trim() : '',
-                    observaciones: esArchivo ? document.getElementById('prest-obs').value.trim() : '',
-                    estado: esArchivo && document.getElementById('prest-fecha-entrega').value ? 'Prestado' : 'Solicitado',
-                    fecha_devolucion_real: '',
-                    recibido_por: ''
-                };
+            const prest = {
+                num_orden: numOrden,
+                nombre_expediente: exp,
+                num_documento: docNum,
+                codigo_unidad: `${exp} / ${docNum}`,
+                dependencia: document.getElementById('prest-dep').value,
+                solicitante: document.getElementById('prest-solicitante').value.trim(),
+                fecha_solicitud: document.getElementById('prest-fecha-sol').value,
+                fecha_prestamo: document.getElementById('prest-fecha-sol').value,
+                folio_desde: parseInt(document.getElementById('prest-folio-desde').value) || 1,
+                folio_hasta: parseInt(document.getElementById('prest-folio-hasta').value) || 1,
+                tomos: parseInt(document.getElementById('prest-tomos').value) || 1,
+                fecha_devolucion: document.getElementById('prest-devolucion').value,
+                servicio_prestado: isArchUser ? document.getElementById('prest-servicio').value : 'Pendiente Asignación',
+                funcionario_entrega: isArchUser ? document.getElementById('prest-entrega-func').value.trim() : '',
+                fecha_entrega: isArchUser ? (document.getElementById('prest-fecha-entrega').value || null) : null,
+                bodega: isArchUser ? document.getElementById('prest-bodega').value.trim() : '',
+                cuerpo: isArchUser ? document.getElementById('prest-cuerpo').value.trim() : '',
+                torre: isArchUser ? document.getElementById('prest-torre').value.trim() : '',
+                piso: isArchUser ? document.getElementById('prest-piso').value.trim() : '',
+                caja_num: isArchUser ? document.getElementById('prest-caja').value.trim() : '',
+                observaciones: isArchUser ? document.getElementById('prest-obs').value.trim() : '',
+                estado: isArchUser ? 'Prestado' : 'Solicitado'
+            };
 
-                let saved = { ...item, id: Date.now() };
-                if (state.cloudOnline && sb) {
-                    const { data, error } = await sb.from('prestamos_archivo').insert([item]).select().single();
-                    if (error) { notify(`Error Préstamo: ${error.message}`, 'error'); return; }
-                    if (data) saved = data;
-                }
-
-                state.prestamos.unshift(saved);
-                saveLocalCache();
-                await logAudit('PRÉSTAMO ARCHIVO', `Orden #${orden}: ${item.expediente} (${item.documento}) solicitado por ${item.solicitante}`);
-                e.target.reset();
-                refreshAllViews();
-                notify(`Solicitud de préstamo #${orden} registrada`);
-            } finally {
-                btn.disabled = false;
+            let saved = { ...prest, id: Date.now() };
+            if (state.cloudOnline && sb) {
+                const { data, error } = await sb.from('prestamos_archivo').insert([prest]).select().single();
+                if (error) { notify(`Error al registrar préstamo: ${error.message}`, 'error'); return; }
+                if (data) saved = data;
             }
+            state.prestamos.unshift(saved);
+            saveLocalCache();
+            await logAudit('PRÉSTAMO DOCUMENTAL', `Orden #${numOrden}: ${exp} (${docNum}) - ${prest.estado}`);
+            e.target.reset();
+            refreshAllViews();
+            notify(isArchUser ? 'Préstamo registrado con ubicación topográfica' : 'Solicitud de préstamo enviada a Archivo');
         });
-
-        function renderPrestamos() {
-            const lista = getVisiblePrestamos();
-            const tbody = document.getElementById('prestamos-tbody');
-            if (!tbody) return;
-
-            tbody.innerHTML = lista.length ? lista.map((p, idx) => {
-                const ubic = [p.bodega, p.cuerpo, p.torre, p.piso, p.caja].filter(Boolean).join('-') || 'Pendiente';
-                const badgeEst = p.estado === 'Devuelto'
-                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Devuelto</span>`
-                    : (p.estado === 'Prestado'
-                        ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">Prestado</span>`
-                        : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Solicitado</span>`);
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${p.num_orden || idx + 1}</td>
-                        <td class="py-2.5 px-3">
-                            <p class="font-bold text-slate-800">${p.expediente}</p>
-                            <p class="text-[10px] text-slate-500">${p.documento}</p>
-                        </td>
-                        <td class="py-2.5 px-3">
-                            <p class="font-semibold text-slate-700">${p.dependencia}</p>
-                            <p class="text-[10px] text-slate-500">${p.solicitante}</p>
-                        </td>
-                        <td class="py-2.5 px-3 text-slate-600">Fol. ${p.folio_desde || 1}-${p.folio_hasta || 1} • ${p.tomos || 1} tomo(s)</td>
-                        <td class="py-2.5 px-3 text-slate-600">${p.servicio || 'Préstamo Físico'}<br><span class="text-[10px] text-slate-400">${p.fecha_entrega || p.fecha_solicitud || ''}</span></td>
-                        <td class="py-2.5 px-3 font-mono text-[10px] text-slate-700">${ubic}</td>
-                        <td class="py-2.5 px-3 text-[10px] text-slate-600">Prev: ${p.fecha_prevista_dev || '-'}<br>${p.fecha_devolucion_real ? 'Real: ' + p.fecha_devolucion_real : ''}</td>
-                        <td class="py-2.5 px-3">${badgeEst}</td>
-                        <td class="py-2.5 px-3 text-right">
-                            ${canManageArchivo() ? `<button onclick="openModalPrestamo(${p.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold"><i class="fas fa-pen"></i> Gestionar</button>` : '<span class="text-[10px] text-slate-400">En control archivo</span>'}
-                        </td>
-                    </tr>
-                `;
-            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">No hay registros de consulta o préstamo</td></tr>`;
-        }
 
         function openModalPrestamo(id) {
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
-            document.getElementById('gp-id').value = p.id;
-            document.getElementById('gp-sub').textContent = `Orden #${p.num_orden || ''} • ${p.expediente}`;
+            document.getElementById('gp-id').value = id;
+            document.getElementById('gp-sub').textContent = `Orden #${p.num_orden || p.id} • ${p.nombre_expediente || p.codigo_unidad}`;
             document.getElementById('gp-estado').value = p.estado || 'Solicitado';
-            document.getElementById('gp-servicio').value = p.servicio || 'Préstamo Físico';
-            document.getElementById('gp-entrega-func').value = p.entrega_funcionario || state.currentUser?.nombre || '';
+            document.getElementById('gp-servicio').value = p.servicio_prestado || 'Préstamo Físico';
+            document.getElementById('gp-entrega-func').value = p.funcionario_entrega || state.currentUser?.nombre || '';
             document.getElementById('gp-fecha-entrega').value = p.fecha_entrega || new Date().toISOString().split('T')[0];
             document.getElementById('gp-fecha-dev').value = p.fecha_devolucion_real || '';
             document.getElementById('gp-recibido-por').value = p.recibido_por || '';
@@ -3411,7 +3397,7 @@
             document.getElementById('gp-cuerpo').value = p.cuerpo || '';
             document.getElementById('gp-torre').value = p.torre || '';
             document.getElementById('gp-piso').value = p.piso || '';
-            document.getElementById('gp-caja').value = p.caja || '';
+            document.getElementById('gp-caja').value = p.caja_num || '';
             document.getElementById('gp-obs').value = p.observaciones || '';
 
             const m = document.getElementById('modal-prestamo-gestion');
@@ -3433,254 +3419,258 @@
 
             const updates = {
                 estado: document.getElementById('gp-estado').value,
-                servicio: document.getElementById('gp-servicio').value,
-                entrega_funcionario: document.getElementById('gp-entrega-func').value.trim(),
-                fecha_entrega: document.getElementById('gp-fecha-entrega').value,
-                fecha_devolucion_real: document.getElementById('gp-fecha-dev').value,
+                servicio_prestado: document.getElementById('gp-servicio').value,
+                funcionario_entrega: document.getElementById('gp-entrega-func').value.trim(),
+                fecha_entrega: document.getElementById('gp-fecha-entrega').value || null,
+                fecha_devolucion_real: document.getElementById('gp-fecha-dev').value || null,
                 recibido_por: document.getElementById('gp-recibido-por').value.trim(),
                 bodega: document.getElementById('gp-bodega').value.trim(),
                 cuerpo: document.getElementById('gp-cuerpo').value.trim(),
                 torre: document.getElementById('gp-torre').value.trim(),
                 piso: document.getElementById('gp-piso').value.trim(),
-                caja: document.getElementById('gp-caja').value.trim(),
+                caja_num: document.getElementById('gp-caja').value.trim(),
                 observaciones: document.getElementById('gp-obs').value.trim()
             };
 
             if (state.cloudOnline && sb) {
-                const { error } = await sb.from('prestamos_archivo').update(updates).eq('id', id);
-                if (error) { notify(`Error actualizando préstamo: ${error.message}`, 'error'); return; }
+                await sb.from('prestamos_archivo').update(updates).eq('id', id);
             }
-
             Object.assign(p, updates);
             saveLocalCache();
-            await logAudit('GESTIÓN PRÉSTAMO', `Orden #${p.num_orden} actualizada a estado ${updates.estado}`);
+            await logAudit('GESTIÓN PRÉSTAMO', `Orden #${p.num_orden || id} actualizada a ${updates.estado}`);
             closeModalPrestamo();
-            refreshAllViews();
-            notify('Préstamo actualizado correctamente');
+            renderPrestamos();
+            notify('Registro de préstamo y ubicación topográfica actualizado');
         });
 
+        function renderPrestamos() {
+            const lista = getVisiblePrestamos();
+            document.getElementById('prestamos-tbody').innerHTML = lista.length ? lista.map(p => {
+                const ubic = [p.bodega && `B:${p.bodega}`, p.cuerpo && `C:${p.cuerpo}`, p.torre && `T:${p.torre}`, p.piso && `P:${p.piso}`, p.caja_num && `Caja:${p.caja_num}`].filter(Boolean).join(' ') || 'Sin asignar';
+                const badgeColor = p.estado === 'Devuelto' ? 'bg-emerald-100 text-emerald-800' : (p.estado === 'Prestado' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-bold text-slate-700">#${p.num_orden || p.id}</td>
+                        <td class="py-2.5 px-3">
+                            <p class="font-bold text-slate-800">${p.nombre_expediente || p.codigo_unidad}</p>
+                            <p class="text-slate-500">Doc: ${p.num_documento || 'N/A'}</p>
+                        </td>
+                        <td class="py-2.5 px-3">
+                            <p class="font-semibold text-slate-700">${p.dependencia}</p>
+                            <p class="text-slate-500">${p.solicitante} (${p.fecha_solicitud || p.fecha_prestamo || ''})</p>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-600">Folios: ${p.folio_desde || 1} a ${p.folio_hasta || 1}<br>Tomos: ${p.tomos || 1}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${p.servicio_prestado || 'Pendiente'}<br><span class="text-slate-400">${p.funcionario_entrega || ''}</span></td>
+                        <td class="py-2.5 px-3 font-mono text-slate-700">${ubic}</td>
+                        <td class="py-2.5 px-3 text-slate-600">Prev: ${p.fecha_devolucion}<br>${p.fecha_devolucion_real ? `<span class="text-emerald-700 font-bold">Real: ${p.fecha_devolucion_real}</span>` : ''}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${p.estado}</span></td>
+                        <td class="py-2.5 px-3 text-right">
+                            ${canManageArchivo() ? `<button onclick="openModalPrestamo(${p.id})" class="px-2.5 py-1 rounded-lg brand-btn text-[10px] font-bold">Gestionar</button>` : '<span class="text-slate-400">En trámite</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">No hay solicitudes ni préstamos registrados</td></tr>`;
+        }
+
         // =========================================================================
-        // TABLAS DE RETENCIÓN DOCUMENTAL (TRD JERÁRQUICA: SERIE -> SUBSERIE)
+        // TRD JERÁRQUICA (SERIE -> SUBSERIE -> TIPOS DOCUMENTALES)
         // =========================================================================
         function cambiarNivelTrd(nivel) {
             document.getElementById('trd-nivel-actual').value = nivel;
-            const esSerie = nivel === 'SERIE';
-
-            document.getElementById('bloque-form-serie').classList.toggle('hidden', !esSerie);
-            document.getElementById('bloque-form-subserie').classList.toggle('hidden', esSerie);
-
-            const tabS = document.getElementById('tab-nivel-serie');
+            const tabSerie = document.getElementById('tab-nivel-serie');
             const tabSub = document.getElementById('tab-nivel-subserie');
-            if (esSerie) {
-                tabS.className = 'px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition';
+            const bloqueSerie = document.getElementById('bloque-form-serie');
+            const bloqueSub = document.getElementById('bloque-form-subserie');
+            const bloqueDetalles = document.getElementById('bloque-detalles-retencion');
+            const btnText = document.getElementById('btn-submit-trd-text');
+
+            if (nivel === 'SERIE') {
+                tabSerie.className = 'px-3 py-1 rounded-md bg-blue-600 text-white shadow-xs transition';
                 tabSub.className = 'px-3 py-1 rounded-md text-slate-700 hover:text-slate-900 transition';
-                document.getElementById('btn-submit-trd-text').textContent = 'Guardar Serie Documental';
+                bloqueSerie.classList.remove('hidden');
+                bloqueSub.classList.add('hidden');
                 toggleRetencionSerieSimple();
+                btnText.textContent = 'Guardar Serie Documental';
             } else {
                 tabSub.className = 'px-3 py-1 rounded-md bg-emerald-600 text-white shadow-xs transition';
-                tabS.className = 'px-3 py-1 rounded-md text-slate-700 hover:text-slate-900 transition';
-                document.getElementById('btn-submit-trd-text').textContent = 'Guardar Subserie y Tipos Doc.';
-                document.getElementById('bloque-detalles-retencion').classList.remove('hidden');
+                tabSerie.className = 'px-3 py-1 rounded-md text-slate-700 hover:text-slate-900 transition';
+                bloqueSerie.classList.add('hidden');
+                bloqueSub.classList.remove('hidden');
+                bloqueDetalles.classList.remove('hidden');
                 actualizarSelectSeriesPadre();
+                btnText.textContent = 'Guardar Subserie y Tipos Documentales';
             }
         }
 
         function toggleRetencionSerieSimple() {
-            const simple = document.getElementById('trd-serie-sin-subserie')?.checked;
-            document.getElementById('bloque-detalles-retencion').classList.toggle('hidden', !simple);
-        }
-
-        function actualizarSelectSeriesPadre() {
-            const sel = document.getElementById('trd-serie-padre-select');
-            if (!sel) return;
-            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
-            const prev = sel.value;
-            sel.innerHTML = `<option value="">-- Seleccione una Serie creada --</option>` +
-                series.map(s => `<option value="${s.id}">${s.codigo} - ${s.nombre} (${s.dependencia})</option>`).join('');
-            if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-        }
-
-        function autocompletarPrefijoSubserie() {
-            const idPadre = document.getElementById('trd-serie-padre-select')?.value;
-            const serie = trdDataJerarquica.find(i => i.id === idPadre);
-            const codInput = document.getElementById('trd-codigo-subserie');
-            if (serie && codInput && !codInput.value) {
-                const hijas = trdDataJerarquica.filter(i => i.tipo === 'SUBSERIE' && i.serieId === serie.id);
-                codInput.value = `${serie.codigo}.${String(hijas.length + 1).padStart(2, '0')}`;
+            const esSimple = document.getElementById('trd-serie-sin-subserie').checked;
+            const bloqueDetalles = document.getElementById('bloque-detalles-retencion');
+            if (esSimple) {
+                bloqueDetalles.classList.remove('hidden');
+            } else {
+                bloqueDetalles.classList.add('hidden');
             }
         }
 
+        function actualizarSelectSeriesPadre() {
+            const select = document.getElementById('trd-serie-padre-select');
+            if (!select) return;
+            const depFiltro = document.getElementById('trd-dep')?.value;
+            const series = trdDataJerarquica.filter(item => item.tipo === 'SERIE' && (!depFiltro || depFiltro === 'Todas las Dependencias' || item.dependencia === depFiltro));
+
+            select.innerHTML = '<option value="">-- Seleccione una Serie creada --</option>';
+            series.forEach(s => {
+                select.innerHTML += `<option value="${s.id}" data-codigo="${s.codigo}" data-dep="${s.dependencia}">[${s.codigo}] ${s.nombre} (${s.dependencia})</option>`;
+            });
+        }
+
+        function autocompletarPrefijoSubserie() {
+            const select = document.getElementById('trd-serie-padre-select');
+            const opt = select.options[select.selectedIndex];
+            if (!opt || !opt.value) return;
+            const codSerie = opt.getAttribute('data-codigo');
+            const subseriesExistentes = trdDataJerarquica.filter(i => i.tipo === 'SUBSERIE' && i.serieId === opt.value);
+            const siguienteNum = String(subseriesExistentes.length + 1).padStart(2, '0');
+            document.getElementById('trd-codigo-subserie').value = `${codSerie}.${siguienteNum}`;
+        }
+
         function agregarTipoDocLista() {
-            const inp = document.getElementById('trd-nuevo-tipo-doc');
-            const val = (inp?.value || '').trim();
+            const input = document.getElementById('trd-nuevo-tipo-doc');
+            const val = input.value.trim();
             if (!val) return;
             tiposDocumentalesTemp.push(val);
-            inp.value = '';
-            renderChipsTiposDoc();
+            input.value = '';
+            input.focus();
+            renderTiposDocTemp();
         }
 
-        function eliminarTipoDocLista(idx) {
-            tiposDocumentalesTemp.splice(idx, 1);
-            renderChipsTiposDoc();
+        function eliminarTipoDocTemp(index) {
+            tiposDocumentalesTemp.splice(index, 1);
+            renderTiposDocTemp();
         }
 
-        function renderChipsTiposDoc() {
+        function renderTiposDocTemp() {
             const cont = document.getElementById('trd-lista-tipos-doc');
-            if (!cont) return;
-            cont.innerHTML = tiposDocumentalesTemp.length
-                ? tiposDocumentalesTemp.map((t, i) => `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-semibold">
-                        ${t}
-                        <button type="button" onclick="eliminarTipoDocLista(${i})" class="text-blue-500 hover:text-red-600"><i class="fas fa-times"></i></button>
-                    </span>
-                `).join('')
-                : `<span class="text-[11px] text-slate-400 italic">Aún no se han agregado tipos documentales...</span>`;
+            if (tiposDocumentalesTemp.length === 0) {
+                cont.innerHTML = '<span class="text-[11px] text-slate-400 italic">Aún no se han agregado tipos documentales...</span>';
+                return;
+            }
+            cont.innerHTML = tiposDocumentalesTemp.map((td, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-semibold">
+                    - ${td}
+                    <button type="button" onclick="eliminarTipoDocTemp(${idx})" class="text-red-500 hover:text-red-700 font-bold ml-1">&times;</button>
+                </span>
+            `).join('');
         }
 
-        async function guardarItemTrdJerarquico(e) {
+        function guardarItemTrdJerarquico(e) {
             e.preventDefault();
-            if (!canManageArchivo()) return;
-
             const nivel = document.getElementById('trd-nivel-actual').value;
             const editId = document.getElementById('trd-edit-id').value;
 
-            const tradicion = {
+            const trad = {
                 original: document.getElementById('trd-trad-original').checked,
                 copia: document.getElementById('trd-trad-copia').checked,
                 electronico: document.getElementById('trd-trad-electronico').checked
             };
-            const gestion = parseInt(document.getElementById('trd-gestion').value) || 0;
-            const central = parseInt(document.getElementById('trd-central').value) || 0;
+            const gestion = parseInt(document.getElementById('trd-gestion').value || 0, 10);
+            const central = parseInt(document.getElementById('trd-central').value || 0, 10);
             const disposicion = document.getElementById('trd-disposicion').value;
             const procedimientos = document.getElementById('trd-procedimientos').value.trim();
 
             if (nivel === 'SERIE') {
-                const dep = document.getElementById('trd-dep').value;
+                const dep = document.getElementById('trd-dep').value || 'GENERAL';
                 const codigo = document.getElementById('trd-codigo-serie').value.trim();
                 const nombre = document.getElementById('trd-nombre-serie').value.trim().toUpperCase();
                 const esSimple = document.getElementById('trd-serie-sin-subserie').checked;
 
-                if (!codigo || !nombre) {
-                    notify('Ingresa el código y nombre de la Serie Documental', 'error');
-                    return;
-                }
+                if (!codigo || !nombre) return notify('Ingrese el código único y el nombre de la Serie.', 'error');
+
+                const existeCodigo = trdDataJerarquica.some(i => i.codigo.toLowerCase() === codigo.toLowerCase() && i.id !== editId);
+                if (existeCodigo) return notify(`El código "${codigo}" ya existe en la TRD.`, 'error');
+
+                const registro = {
+                    id: editId || 'SER-' + Date.now(),
+                    tipo: 'SERIE',
+                    dependencia: dep,
+                    codigo,
+                    nombre,
+                    esSimple,
+                    tiposDocumentales: esSimple ? [...tiposDocumentalesTemp] : [],
+                    tradicion: esSimple ? trad : null,
+                    gestion: esSimple ? gestion : null,
+                    central: esSimple ? central : null,
+                    disposicion: esSimple ? disposicion : null,
+                    procedimientos: esSimple ? procedimientos : ''
+                };
 
                 if (editId) {
                     const idx = trdDataJerarquica.findIndex(i => i.id === editId);
-                    if (idx >= 0) {
-                        trdDataJerarquica[idx] = {
-                            ...trdDataJerarquica[idx],
-                            dependencia: dep,
-                            codigo,
-                            nombre,
-                            esSimple,
-                            tiposDocumentales: esSimple ? [...tiposDocumentalesTemp] : [],
-                            tradicion: esSimple ? tradicion : null,
-                            gestion: esSimple ? gestion : null,
-                            central: esSimple ? central : null,
-                            disposicion: esSimple ? disposicion : null,
-                            procedimientos: esSimple ? procedimientos : ''
-                        };
-                    }
+                    if (idx > -1) trdDataJerarquica[idx] = registro;
                 } else {
-                    const nuevaSerie = {
-                        id: 'SER-' + Date.now(),
-                        tipo: 'SERIE',
-                        dependencia: dep,
-                        codigo,
-                        nombre,
-                        esSimple,
-                        tiposDocumentales: esSimple ? [...tiposDocumentalesTemp] : [],
-                        tradicion: esSimple ? tradicion : null,
-                        gestion: esSimple ? gestion : null,
-                        central: esSimple ? central : null,
-                        disposicion: esSimple ? disposicion : null,
-                        procedimientos: esSimple ? procedimientos : ''
-                    };
-                    trdDataJerarquica.push(nuevaSerie);
-                    if (esSimple) await sincronizarItemTrdConNube(nuevaSerie);
+                    trdDataJerarquica.push(registro);
                 }
-
-                await logAudit('TRD SERIE', `Serie ${codigo} - ${nombre} (${dep})`);
-                notify(`Serie "${codigo} - ${nombre}" guardada`);
             } else {
                 const serieId = document.getElementById('trd-serie-padre-select').value;
-                const seriePadre = trdDataJerarquica.find(i => i.id === serieId);
                 const codigo = document.getElementById('trd-codigo-subserie').value.trim();
                 const nombre = document.getElementById('trd-nombre-subserie').value.trim();
 
-                if (!seriePadre || !codigo || !nombre) {
-                    notify('Selecciona la Serie padre e ingresa código y nombre de Subserie', 'error');
-                    return;
-                }
+                if (!serieId) return notify('Seleccione la Serie Documental padre.', 'error');
+                if (!codigo || !nombre) return notify('Ingrese el código único y el nombre de la Subserie.', 'error');
 
-                seriePadre.esSimple = false;
+                const existeCodigo = trdDataJerarquica.some(i => i.codigo.toLowerCase() === codigo.toLowerCase() && i.id !== editId);
+                if (existeCodigo) return notify(`El código "${codigo}" ya existe en la TRD.`, 'error');
+
+                const seriePadre = trdDataJerarquica.find(s => s.id === serieId);
+
+                const registro = {
+                    id: editId || 'SUB-' + Date.now(),
+                    tipo: 'SUBSERIE',
+                    serieId,
+                    dependencia: seriePadre ? seriePadre.dependencia : 'GENERAL',
+                    codigo,
+                    nombre,
+                    tiposDocumentales: [...tiposDocumentalesTemp],
+                    tradicion: trad,
+                    gestion,
+                    central,
+                    disposicion,
+                    procedimientos
+                };
 
                 if (editId) {
                     const idx = trdDataJerarquica.findIndex(i => i.id === editId);
-                    if (idx >= 0) {
-                        trdDataJerarquica[idx] = {
-                            ...trdDataJerarquica[idx],
-                            serieId: seriePadre.id,
-                            dependencia: seriePadre.dependencia,
-                            codigo,
-                            nombre,
-                            tiposDocumentales: [...tiposDocumentalesTemp],
-                            tradicion,
-                            gestion,
-                            central,
-                            disposicion,
-                            procedimientos
-                        };
-                    }
+                    if (idx > -1) trdDataJerarquica[idx] = registro;
                 } else {
-                    const nuevaSub = {
-                        id: 'SUB-' + Date.now(),
-                        tipo: 'SUBSERIE',
-                        serieId: seriePadre.id,
-                        dependencia: seriePadre.dependencia,
-                        codigo,
-                        nombre,
-                        tiposDocumentales: [...tiposDocumentalesTemp],
-                        tradicion,
-                        gestion,
-                        central,
-                        disposicion,
-                        procedimientos
-                    };
-                    trdDataJerarquica.push(nuevaSub);
-                    await sincronizarItemTrdConNube(nuevaSub, seriePadre);
+                    trdDataJerarquica.push(registro);
                 }
-
-                await logAudit('TRD SUBSERIE', `Subserie ${codigo} - ${nombre} en ${seriePadre.nombre}`);
-                notify(`Subserie "${codigo} - ${nombre}" guardada`);
             }
 
+            localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
             cancelEditTrd();
-            saveLocalCache();
-            refreshAllViews();
+            populateSelects();
+            renderTrdJerarquica();
+            notify('Estructura TRD guardada correctamente.');
         }
 
-        function editItemTrd(id) {
+        function editarItemTrdJerarquico(id) {
             const item = trdDataJerarquica.find(i => i.id === id);
             if (!item) return;
+
             document.getElementById('trd-edit-id').value = item.id;
             document.getElementById('btn-cancel-edit-trd').classList.remove('hidden');
+            tiposDocumentalesTemp = [...(item.tiposDocumentales || [])];
+            renderTiposDocTemp();
 
             if (item.tipo === 'SERIE') {
                 cambiarNivelTrd('SERIE');
                 document.getElementById('trd-dep').value = item.dependencia;
                 document.getElementById('trd-codigo-serie').value = item.codigo;
                 document.getElementById('trd-nombre-serie').value = item.nombre;
-                document.getElementById('trd-serie-sin-subserie').checked = Boolean(item.esSimple);
+                document.getElementById('trd-serie-sin-subserie').checked = !!item.esSimple;
                 toggleRetencionSerieSimple();
-                tiposDocumentalesTemp = [...(item.tiposDocumentales || [])];
-                renderChipsTiposDoc();
                 if (item.esSimple) {
-                    document.getElementById('trd-gestion').value = item.gestion ?? 2;
-                    document.getElementById('trd-central').value = item.central ?? 8;
-                    document.getElementById('trd-disposicion').value = item.disposicion || 'CT';
-                    document.getElementById('trd-procedimientos').value = item.procedimientos || '';
+                    cargarCamposRetencionForm(item);
                 }
             } else {
                 cambiarNivelTrd('SUBSERIE');
@@ -3688,14 +3678,19 @@
                 document.getElementById('trd-serie-padre-select').value = item.serieId;
                 document.getElementById('trd-codigo-subserie').value = item.codigo;
                 document.getElementById('trd-nombre-subserie').value = item.nombre;
-                tiposDocumentalesTemp = [...(item.tiposDocumentales || [])];
-                renderChipsTiposDoc();
-                document.getElementById('trd-gestion').value = item.gestion ?? 2;
-                document.getElementById('trd-central').value = item.central ?? 8;
-                document.getElementById('trd-disposicion').value = item.disposicion || 'CT';
-                document.getElementById('trd-procedimientos').value = item.procedimientos || '';
+                cargarCamposRetencionForm(item);
             }
-            document.getElementById('form-trd').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('form-trd').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cargarCamposRetencionForm(item) {
+            document.getElementById('trd-trad-original').checked = !!item.tradicion?.original;
+            document.getElementById('trd-trad-copia').checked = !!item.tradicion?.copia;
+            document.getElementById('trd-trad-electronico').checked = !!item.tradicion?.electronico;
+            document.getElementById('trd-gestion').value = item.gestion ?? 2;
+            document.getElementById('trd-central').value = item.central ?? 8;
+            document.getElementById('trd-disposicion').value = item.disposicion || 'CT';
+            document.getElementById('trd-procedimientos').value = item.procedimientos || '';
         }
 
         function cancelEditTrd() {
@@ -3708,534 +3703,661 @@
             document.getElementById('trd-nombre-subserie').value = '';
             document.getElementById('trd-procedimientos').value = '';
             tiposDocumentalesTemp = [];
-            renderChipsTiposDoc();
+            renderTiposDocTemp();
             toggleRetencionSerieSimple();
         }
 
-        function deleteItemTrd(id) {
+        function eliminarItemTrdJerarquico(id) {
             const item = trdDataJerarquica.find(i => i.id === id);
             if (!item) return;
-            if (!confirm(`¿Eliminar "${item.codigo} - ${item.nombre}" de la TRD?`)) return;
+            const msg = item.tipo === 'SERIE'
+                ? `¿Eliminar la Serie "${item.nombre}" y todas sus subseries asociadas?`
+                : `¿Eliminar la Subserie "${item.nombre}"?`;
+            if (!confirm(msg)) return;
 
             if (item.tipo === 'SERIE') {
                 trdDataJerarquica = trdDataJerarquica.filter(i => i.id !== id && i.serieId !== id);
             } else {
                 trdDataJerarquica = trdDataJerarquica.filter(i => i.id !== id);
             }
-            saveLocalCache();
-            refreshAllViews();
-            notify('Elemento eliminado de la TRD');
+            localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
+            actualizarSelectSeriesPadre();
+            populateSelects();
+            renderTrdJerarquica();
+            notify('Registro eliminado de la TRD.');
         }
-
-        function renderTrd() { renderTrdJerarquica(); }
 
         function renderTrdJerarquica() {
             const tbody = document.getElementById('trd-tbody');
             if (!tbody) return;
 
-            const depFiltro = document.getElementById('trd-filter-dep')?.value || '';
-            const q = (document.getElementById('trd-search-input')?.value || '').toLowerCase();
+            const filtroDep = document.getElementById('trd-filter-dep')?.value || '';
+            const busqueda = (document.getElementById('trd-search-input')?.value || '').toLowerCase().trim();
 
-            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE' && (!depFiltro || i.dependencia === depFiltro));
-            const subseries = trdDataJerarquica.filter(i => i.tipo === 'SUBSERIE');
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
+            let totalSeries = 0;
+            let totalSubseries = 0;
+            let html = '';
 
-            let countSeries = 0;
-            let countSubs = 0;
-            const rows = [];
+            series.forEach(serie => {
+                if (filtroDep && serie.dependencia !== filtroDep) return;
 
-            const checkDisp = (disp, code) => String(disp || '').toUpperCase().split('/').includes(code) ? 'X' : '';
+                const subseries = trdDataJerarquica.filter(i => i.tipo === 'SUBSERIE' && i.serieId === serie.id);
 
-            series.forEach(s => {
-                const hijas = subseries.filter(sub => sub.serieId === s.id);
-                const matchSerie = !q || s.codigo.toLowerCase().includes(q) || s.nombre.toLowerCase().includes(q) ||
-                    hijas.some(h => h.codigo.toLowerCase().includes(q) || h.nombre.toLowerCase().includes(q));
-                if (!matchSerie) return;
+                const coincideSerie = !busqueda ||
+                    serie.codigo.toLowerCase().includes(busqueda) ||
+                    serie.nombre.toLowerCase().includes(busqueda) ||
+                    (serie.tiposDocumentales || []).some(td => td.toLowerCase().includes(busqueda));
 
-                countSeries++;
-                const tiposHtmlS = (s.tiposDocumentales || []).map(t => `<div class="text-[11px] text-slate-600 pl-3">• ${t}</div>`).join('');
+                const subseriesFiltradas = busqueda && !coincideSerie
+                    ? subseries.filter(sub =>
+                        sub.codigo.toLowerCase().includes(busqueda) ||
+                        sub.nombre.toLowerCase().includes(busqueda) ||
+                        (sub.tiposDocumentales || []).some(td => td.toLowerCase().includes(busqueda))
+                    )
+                    : subseries;
 
-                rows.push(`
-                    <tr class="bg-blue-50/40 font-semibold">
-                        <td class="py-2.5 px-3 border-r border-slate-200 text-slate-700">${s.dependencia}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center font-mono font-bold text-blue-800">${s.codigo}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center font-mono">-</td>
-                        <td class="py-2.5 px-4 border-r border-slate-200 text-slate-900 font-bold">
-                            ${s.nombre}
-                            ${s.esSimple ? tiposHtmlS : ''}
+                if (busqueda && !coincideSerie && subseriesFiltradas.length === 0) return;
+
+                totalSeries++;
+                totalSubseries += subseriesFiltradas.length;
+
+                const listaTiposSerie = (serie.tiposDocumentales || []).map(td =>
+                    `<div class="pl-4 text-[11px] text-slate-600 font-normal flex items-center gap-1.5 mt-0.5"><span class="text-slate-400">—</span><span>${td}</span></div>`
+                ).join('');
+
+                const dispSerie = serie.disposicion || '';
+                html += `
+                    <tr class="bg-blue-50/50 border-t-2 border-slate-300 font-bold text-slate-900">
+                        <td class="py-2.5 px-3 border-r border-slate-200 text-[11px] text-slate-600">${serie.dependencia}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center font-mono text-blue-800">${serie.codigo}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center text-slate-400">—</td>
+                        <td class="py-2.5 px-4 border-r border-slate-200">
+                            <div class="uppercase tracking-wide text-slate-900">${serie.nombre}</div>
+                            ${serie.esSimple ? listaTiposSerie : ''}
                         </td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${s.esSimple && s.tradicion?.original ? 'X' : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${s.esSimple && s.tradicion?.copia ? 'X' : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${s.esSimple && s.tradicion?.electronico ? 'X' : ''}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${s.esSimple ? (s.gestion ?? '') : ''}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${s.esSimple ? (s.central ?? '') : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center font-bold">${s.esSimple ? checkDisp(s.disposicion, 'CT') : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center font-bold">${s.esSimple ? checkDisp(s.disposicion, 'E') : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center font-bold">${s.esSimple ? checkDisp(s.disposicion, 'M') : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center font-bold">${s.esSimple ? checkDisp(s.disposicion, 'D') : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center font-bold">${s.esSimple ? checkDisp(s.disposicion, 'S') : ''}</td>
-                        <td class="py-2.5 px-4 border-r border-slate-200 text-[11px] font-normal text-slate-600">${s.esSimple ? (s.procedimientos || '') : ''}</td>
-                        ${canManageArchivo() ? `
-                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                            <button onclick="editItemTrd('${s.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold"><i class="fas fa-pen"></i></button>
-                            <button onclick="deleteItemTrd('${s.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold"><i class="fas fa-trash"></i></button>
-                        </td>` : ''}
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${serie.esSimple && serie.tradicion?.original ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${serie.esSimple && serie.tradicion?.copia ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${serie.esSimple && serie.tradicion?.electronico ? 'X' : ''}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${serie.esSimple ? serie.gestion : ''}</td>
+                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${serie.esSimple ? serie.central : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center text-emerald-700">${serie.esSimple && dispSerie.includes('CT') ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center text-red-600">${serie.esSimple && dispSerie === 'E' ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${serie.esSimple && dispSerie.includes('M') ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${serie.esSimple && dispSerie.includes('D') ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${serie.esSimple && dispSerie === 'S' ? 'X' : ''}</td>
+                        <td class="py-2.5 px-4 border-r border-slate-200 font-normal text-[11px] text-slate-600">${serie.esSimple ? (serie.procedimientos || '') : '<span class="italic text-slate-400">Ver subseries</span>'}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            ${canManageArchivo() ? `
+                                <button type="button" onclick="editarItemTrdJerarquico('${serie.id}')" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar Serie"><i class="fas fa-pen-to-square"></i></button>
+                                <button type="button" onclick="eliminarItemTrdJerarquico('${serie.id}')" class="text-red-500 hover:text-red-700" title="Eliminar Serie"><i class="fas fa-trash-can"></i></button>
+                            ` : ''}
+                        </td>
                     </tr>
-                `);
+                `;
 
-                hijas.forEach(sub => {
-                    countSubs++;
-                    const tiposHtml = (sub.tiposDocumentales || []).map(t => `<div class="text-[11px] text-slate-500 pl-4">• ${t}</div>`).join('');
-                    rows.push(`
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-2 px-3 border-r border-slate-200 text-slate-500 text-[11px]">${sub.dependencia}</td>
-                            <td class="py-2 px-2 border-r border-slate-200 text-center font-mono text-slate-400">${s.codigo}</td>
+                subseriesFiltradas.forEach(sub => {
+                    const disp = sub.disposicion || '';
+                    const listaTiposSub = (sub.tiposDocumentales || []).map(td =>
+                        `<div class="pl-5 text-[11px] text-slate-600 font-normal flex items-center gap-1.5 mt-0.5"><span class="text-slate-400">—</span><span>${td}</span></div>`
+                    ).join('');
+
+                    html += `
+                        <tr class="hover:bg-slate-50/90 bg-white">
+                            <td class="py-2 px-3 border-r border-slate-200 text-[11px] text-slate-400">↳ ${sub.dependencia}</td>
+                            <td class="py-2 px-2 border-r border-slate-200 text-center text-slate-400">—</td>
                             <td class="py-2 px-2 border-r border-slate-200 text-center font-mono font-bold text-emerald-700">${sub.codigo}</td>
                             <td class="py-2 px-4 border-r border-slate-200">
-                                <div class="font-semibold text-slate-800 pl-2">↳ ${sub.nombre}</div>
-                                ${tiposHtml}
+                                <div class="font-bold text-slate-800 pl-2">${sub.nombre}</div>
+                                ${listaTiposSub}
                             </td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center">${sub.tradicion?.original ? 'X' : ''}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center">${sub.tradicion?.copia ? 'X' : ''}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center">${sub.tradicion?.electronico ? 'X' : ''}</td>
-                            <td class="py-2 px-2 border-r border-slate-200 text-center font-bold">${sub.gestion ?? 0}</td>
-                            <td class="py-2 px-2 border-r border-slate-200 text-center font-bold">${sub.central ?? 0}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${checkDisp(sub.disposicion, 'CT')}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${checkDisp(sub.disposicion, 'E')}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${checkDisp(sub.disposicion, 'M')}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${checkDisp(sub.disposicion, 'D')}</td>
-                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${checkDisp(sub.disposicion, 'S')}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${sub.tradicion?.original ? 'X' : ''}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${sub.tradicion?.copia ? 'X' : ''}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${sub.tradicion?.electronico ? 'X' : ''}</td>
+                            <td class="py-2 px-2 border-r border-slate-200 text-center font-bold text-slate-800">${sub.gestion}</td>
+                            <td class="py-2 px-2 border-r border-slate-200 text-center font-bold text-slate-800">${sub.central}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold text-emerald-700">${disp.includes('CT') ? 'X' : ''}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold text-red-600">${disp === 'E' ? 'X' : ''}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${disp.includes('M') ? 'X' : ''}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${disp.includes('D') ? 'X' : ''}</td>
+                            <td class="py-2 px-1.5 border-r border-slate-200 text-center font-bold">${disp === 'S' ? 'X' : ''}</td>
                             <td class="py-2 px-4 border-r border-slate-200 text-[11px] text-slate-600">${sub.procedimientos || ''}</td>
-                            ${canManageArchivo() ? `
-                            <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
-                                <button onclick="editItemTrd('${sub.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold"><i class="fas fa-pen"></i></button>
-                                <button onclick="deleteItemTrd('${sub.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold"><i class="fas fa-trash"></i></button>
-                            </td>` : ''}
+                            <td class="py-2 px-3 text-right whitespace-nowrap">
+                                ${canManageArchivo() ? `
+                                    <button type="button" onclick="editarItemTrdJerarquico('${sub.id}')" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar Subserie"><i class="fas fa-pen-to-square"></i></button>
+                                    <button type="button" onclick="eliminarItemTrdJerarquico('${sub.id}')" class="text-red-500 hover:text-red-700" title="Eliminar Subserie"><i class="fas fa-trash-can"></i></button>
+                                ` : ''}
+                            </td>
                         </tr>
-                    `);
+                    `;
                 });
             });
 
-            const badge = document.getElementById('trd-count-badge');
-            if (badge) badge.textContent = `${countSeries} series • ${countSubs} subseries`;
+            if (!html) {
+                html = `<tr><td colspan="16" class="py-8 text-center text-slate-400 text-xs">No hay series ni subseries registradas. Cree primero una <b>Serie Padre</b> y luego anexe sus <b>Subseries y Tipos Documentales</b>.</td></tr>`;
+            }
 
-            tbody.innerHTML = rows.length
-                ? rows.join('')
-                : `<tr><td colspan="16" class="py-8 text-center text-slate-400">No hay series o subseries registradas en la TRD</td></tr>`;
+            tbody.innerHTML = html;
+            const badge = document.getElementById('trd-count-badge');
+            if (badge) badge.textContent = `${totalSeries} series • ${totalSubseries} subseries`;
+        }
+
+        function renderTrd() {
+            actualizarSelectSeriesPadre();
+            renderTrdJerarquica();
         }
 
         function descargarPlantillaTrdExcel() {
+            const filas = [
+                {
+                    'Oficina Productora': 'Talento Humano',
+                    'Codigo Serie': '300.12',
+                    'Nombre Serie': 'HISTORIAS',
+                    'Codigo Subserie': '300.12.01',
+                    'Nombre Subserie': 'Historias Laborales',
+                    'Tipos Documentales (separados por ;)': 'Contrato laboral; Afiliación EPS y AFP; Certificados laborales; Evaluaciones de desempeño',
+                    'Original (X)': 'X',
+                    'Copia (X)': '',
+                    'Electronico (X)': 'X',
+                    'Archivo Gestion (Años)': 2,
+                    'Archivo Central (Años)': 80,
+                    'Disposicion Final (CT/E/M/D/S)': 'CT',
+                    'Procedimientos': 'Cumplido el tiempo en gestión desde el retiro del funcionario, se transfiere al archivo central.'
+                },
+                {
+                    'Oficina Productora': 'Dirección General',
+                    'Codigo Serie': '100.01',
+                    'Nombre Serie': 'ACTAS',
+                    'Codigo Subserie': '100.01.01',
+                    'Nombre Subserie': 'Actas de Comité Directivo',
+                    'Tipos Documentales (separados por ;)': 'Convocatoria; Orden del día; Acta aprobada; Listado de asistencia',
+                    'Original (X)': 'X',
+                    'Copia (X)': '',
+                    'Electronico (X)': '',
+                    'Archivo Gestion (Años)': 2,
+                    'Archivo Central (Años)': 8,
+                    'Disposicion Final (CT/E/M/D/S)': 'CT',
+                    'Procedimientos': 'Conservación total por valor histórico y administrativo.'
+                }
+            ];
+            const ws = XLSX.utils.json_to_sheet(filas);
             const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet([
-                { Dependencia: 'Talento Humano', Codigo_Serie: '300.12', Nombre_Serie: 'HISTORIAS', Codigo_Subserie: '300.12.01', Nombre_Subserie: 'Historias Laborales', Tipos_Documentales: 'Contrato; Afiliación EPS; Certificados', Gestion: 2, Central: 80, Disposicion: 'CT', Procedimientos: 'Conservación total en archivo central' }
-            ]);
-            XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD');
-            XLSX.writeFile(wb, 'Plantilla_TRD_AGN.xlsx');
+            XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD_AGN');
+            XLSX.writeFile(wb, 'Plantilla_TRD_Jerarquica_AGN.xlsx');
+            notify('Plantilla Excel descargada correctamente');
         }
 
-        function importarTrdArchivo(e) {
-            const file = e.target.files[0];
+        function importarTrdArchivo(event) {
+            const file = event.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
-            reader.onload = async (evt) => {
-                const wb = XLSX.read(evt.target.result, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                let importados = 0;
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-                for (const r of rows) {
-                    const dep = String(r.Dependencia || r.Oficina || 'General').trim();
-                    const codS = String(r.Codigo_Serie || r.Codigo || '').trim();
-                    const nomS = String(r.Nombre_Serie || r.Serie || '').trim().toUpperCase();
-                    const codSub = String(r.Codigo_Subserie || '').trim();
-                    const nomSub = String(r.Nombre_Subserie || r.Subserie || '').trim();
-                    if (!codS || !nomS) continue;
+                    let creadasSeries = 0;
+                    let creadasSubseries = 0;
 
-                    let seriePadre = trdDataJerarquica.find(i => i.tipo === 'SERIE' && i.dependencia === dep && i.codigo === codS);
-                    if (!seriePadre) {
-                        seriePadre = {
-                            id: 'SER-IMP-' + Date.now() + '-' + importados,
-                            tipo: 'SERIE',
-                            dependencia: dep,
-                            codigo: codS,
-                            nombre: nomS,
-                            esSimple: !nomSub,
-                            tiposDocumentales: !nomSub ? String(r.Tipos_Documentales || '').split(';').map(x => x.trim()).filter(Boolean) : [],
-                            tradicion: { original: true, copia: false, electronico: false },
-                            gestion: Number(r.Gestion) || 2,
-                            central: Number(r.Central) || 8,
-                            disposicion: String(r.Disposicion || 'CT').trim(),
-                            procedimientos: String(r.Procedimientos || '').trim()
+                    rows.forEach((row, idx) => {
+                        const dep = String(row['Oficina Productora'] || row['Dependencia'] || 'Dirección General').trim();
+                        const codSerie = String(row['Codigo Serie'] || row['Código Serie'] || '').trim();
+                        const nomSerie = String(row['Nombre Serie'] || row['Serie'] || '').trim().toUpperCase();
+                        const codSub = String(row['Codigo Subserie'] || row['Código Subserie'] || '').trim();
+                        const nomSub = String(row['Nombre Subserie'] || row['Subserie'] || '').trim();
+                        const tiposRaw = String(row['Tipos Documentales (separados por ;)'] || row['Tipos Documentales'] || '').trim();
+                        const tiposLista = tiposRaw ? tiposRaw.split(';').map(t => t.trim()).filter(Boolean) : [];
+
+                        const trad = {
+                            original: String(row['Original (X)'] || '').toUpperCase() === 'X',
+                            copia: String(row['Copia (X)'] || '').toUpperCase() === 'X',
+                            electronico: String(row['Electronico (X)'] || row['Electrónico (X)'] || '').toUpperCase() === 'X'
                         };
-                        trdDataJerarquica.push(seriePadre);
-                    }
+                        const gestion = parseInt(row['Archivo Gestion (Años)'] || row['Gestión'] || 2, 10) || 0;
+                        const central = parseInt(row['Archivo Central (Años)'] || row['Central'] || 8, 10) || 0;
+                        const disp = String(row['Disposicion Final (CT/E/M/D/S)'] || row['Disposición Final'] || 'CT').trim().toUpperCase();
+                        const proc = String(row['Procedimientos'] || '').trim();
 
-                    if (nomSub) {
-                        seriePadre.esSimple = false;
-                        const subObj = {
-                            id: 'SUB-IMP-' + Date.now() + '-' + importados,
-                            tipo: 'SUBSERIE',
-                            serieId: seriePadre.id,
-                            dependencia: dep,
-                            codigo: codSub || `${codS}.01`,
-                            nombre: nomSub,
-                            tiposDocumentales: String(r.Tipos_Documentales || '').split(';').map(x => x.trim()).filter(Boolean),
-                            tradicion: { original: true, copia: false, electronico: false },
-                            gestion: Number(r.Gestion) || 2,
-                            central: Number(r.Central) || 8,
-                            disposicion: String(r.Disposicion || 'CT').trim(),
-                            procedimientos: String(r.Procedimientos || '').trim()
-                        };
-                        trdDataJerarquica.push(subObj);
-                        await sincronizarItemTrdConNube(subObj, seriePadre);
-                    }
-                    importados++;
+                        if (!codSerie || !nomSerie) return;
+
+                        let serieObj = trdDataJerarquica.find(i => i.tipo === 'SERIE' && i.codigo === codSerie);
+                        if (!serieObj) {
+                            serieObj = {
+                                id: 'SER-' + Date.now() + '-' + idx,
+                                tipo: 'SERIE',
+                                dependencia: dep,
+                                codigo: codSerie,
+                                nombre: nomSerie,
+                                esSimple: !codSub,
+                                tiposDocumentales: !codSub ? tiposLista : [],
+                                tradicion: !codSub ? trad : null,
+                                gestion: !codSub ? gestion : null,
+                                central: !codSub ? central : null,
+                                disposicion: !codSub ? disp : null,
+                                procedimientos: !codSub ? proc : ''
+                            };
+                            trdDataJerarquica.push(serieObj);
+                            creadasSeries++;
+                        }
+
+                        if (codSub && nomSub) {
+                            const existeSub = trdDataJerarquica.some(i => i.tipo === 'SUBSERIE' && i.codigo === codSub);
+                            if (!existeSub) {
+                                trdDataJerarquica.push({
+                                    id: 'SUB-' + Date.now() + '-' + idx,
+                                    tipo: 'SUBSERIE',
+                                    serieId: serieObj.id,
+                                    dependencia: dep,
+                                    codigo: codSub,
+                                    nombre: nomSub,
+                                    tiposDocumentales: tiposLista,
+                                    tradicion: trad,
+                                    gestion,
+                                    central,
+                                    disposicion: disp,
+                                    procedimientos: proc
+                                });
+                                creadasSubseries++;
+                            }
+                        }
+                    });
+
+                    localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
+                    populateSelects();
+                    renderTrdJerarquica();
+                    notify(`Importación completada: ${creadasSeries} series y ${creadasSubseries} subseries cargadas.`);
+                } catch (err) {
+                    notify('Error leyendo el archivo TRD: ' + err.message, 'error');
+                } finally {
+                    event.target.value = '';
                 }
-
-                saveLocalCache();
-                refreshAllViews();
-                notify(`${importados} registros TRD importados y conectados a todos los módulos`);
             };
-            reader.readAsBinaryString(file);
+            reader.readAsArrayBuffer(file);
         }
 
         function exportTrdFormatoOficialPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            const c = state.config || {};
+            const filtroDep = document.getElementById('trd-filter-dep')?.value || '';
+
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text(`${(state.config.nombre_entidad || 'ENTIDAD').toUpperCase()} — TABLA DE RETENCIÓN DOCUMENTAL (TRD)`, 140, 14, { align: 'center' });
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 13, { align: 'center' });
+            doc.setFontSize(9);
+            doc.text('FORMATO DE TABLA DE RETENCIÓN DOCUMENTAL (TRD — ACUERDO 004 DE 2019 AGN)', 140, 18, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text(`Oficina Productora: ${filtroDep || 'TODAS LAS DEPENDENCIAS'}   |   Fecha: ${new Date().toISOString().split('T')[0]}`, 14, 24);
 
-            const body = trdDataJerarquica.map(i => [
-                i.dependencia,
-                i.tipo === 'SERIE' ? i.codigo : '',
-                i.tipo === 'SUBSERIE' ? i.codigo : '',
-                i.tipo === 'SUBSERIE' ? `  ↳ ${i.nombre}` : i.nombre,
-                i.gestion ?? '',
-                i.central ?? '',
-                i.disposicion ?? '',
-                i.procedimientos ?? ''
-            ]);
+            const bodyRows = [];
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE' && (!filtroDep || i.dependencia === filtroDep));
+
+            series.forEach(s => {
+                const tiposS = (s.tiposDocumentales || []).map(t => `   - ${t}`).join('\n');
+                const dispS = s.disposicion || '';
+                bodyRows.push([
+                    s.dependencia,
+                    s.codigo,
+                    '',
+                    `${s.nombre}${s.esSimple && tiposS ? '\n' + tiposS : ''}`,
+                    s.esSimple && s.tradicion?.original ? 'X' : '',
+                    s.esSimple && s.tradicion?.copia ? 'X' : '',
+                    s.esSimple && s.tradicion?.electronico ? 'X' : '',
+                    s.esSimple ? s.gestion : '',
+                    s.esSimple ? s.central : '',
+                    s.esSimple && dispS.includes('CT') ? 'X' : '',
+                    s.esSimple && dispS === 'E' ? 'X' : '',
+                    s.esSimple && dispS.includes('M') ? 'X' : '',
+                    s.esSimple && dispS.includes('D') ? 'X' : '',
+                    s.esSimple && dispS === 'S' ? 'X' : '',
+                    s.esSimple ? (s.procedimientos || '') : ''
+                ]);
+
+                const subs = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && sub.serieId === s.id);
+                subs.forEach(sub => {
+                    const tiposSub = (sub.tiposDocumentales || []).map(t => `     - ${t}`).join('\n');
+                    const disp = sub.disposicion || '';
+                    bodyRows.push([
+                        '',
+                        '',
+                        sub.codigo,
+                        `  ${sub.nombre}${tiposSub ? '\n' + tiposSub : ''}`,
+                        sub.tradicion?.original ? 'X' : '',
+                        sub.tradicion?.copia ? 'X' : '',
+                        sub.tradicion?.electronico ? 'X' : '',
+                        sub.gestion,
+                        sub.central,
+                        disp.includes('CT') ? 'X' : '',
+                        disp === 'E' ? 'X' : '',
+                        disp.includes('M') ? 'X' : '',
+                        disp.includes('D') ? 'X' : '',
+                        disp === 'S' ? 'X' : '',
+                        sub.procedimientos || ''
+                    ]);
+                });
+            });
 
             doc.autoTable({
-                startY: 20,
-                styles: { fontSize: 7.5 },
-                headStyles: { fillColor: [15, 23, 42] },
-                head: [['Oficina Productora', 'Cód. Serie', 'Cód. Subserie', 'Serie / Subserie', 'Gestión', 'Central', 'Disposición', 'Procedimientos']],
-                body
+                startY: 28,
+                styles: { fontSize: 6.5, cellPadding: 1.5, lineColor: [51, 65, 85], lineWidth: 0.15 },
+                headStyles: { fillColor: [15, 23, 42], textColor: 255, halign: 'center' },
+                head: [[
+                    'Oficina Productora', 'Cód. Serie', 'Cód. Subserie', 'Series, Subseries y Tipos Documentales',
+                    'Orig.', 'Copia', 'Elect.', 'A. Gest.', 'A. Cent.', 'CT', 'E', 'M', 'D', 'S', 'Procedimientos'
+                ]],
+                body: bodyRows
             });
-            doc.save('Formato_Oficial_TRD.pdf');
+
+            doc.save(`TRD_Oficial_AGN_${filtroDep || 'General'}.pdf`);
+            notify('Formato Oficial TRD en PDF generado');
         }
 
         // =========================================================================
         // USUARIOS, DEPENDENCIAS, MARCA Y AUDITORÍA
         // =========================================================================
+        function renderUsuariosYDeps() {
+            const ulDeps = document.getElementById('lista-dependencias');
+            if (ulDeps) {
+                ulDeps.innerHTML = state.dependencias.map((d, idx) => `
+                    <li class="py-2.5 flex items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-700"><i class="fas fa-building text-slate-400 mr-2"></i>${d}</span>
+                        <button type="button" onclick="eliminarDependencia(${idx})" class="text-red-500 hover:text-red-700 text-xs" title="Eliminar dependencia">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </li>
+                `).join('');
+            }
+
+            const tbodyUsr = document.getElementById('lista-usuarios');
+            if (tbodyUsr) {
+                tbodyUsr.innerHTML = state.usuarios.map((u, idx) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 pr-2 font-bold text-slate-800">${u.nombre}</td>
+                        <td class="py-2.5 px-2 font-mono text-slate-600">${u.usuario}</td>
+                        <td class="py-2.5 px-2">
+                            <select onchange="actualizarRolUsuario(${idx}, this.value)" class="px-2 py-1 bg-slate-50 border border-slate-300 rounded text-[11px] font-semibold">
+                                <option value="jefe" ${u.rol === 'jefe' ? 'selected' : ''}>Jefe / Oficina</option>
+                                <option value="radi" ${u.rol === 'radi' ? 'selected' : ''}>Ventanilla Única</option>
+                                <option value="arch" ${u.rol === 'arch' ? 'selected' : ''}>Archivista</option>
+                                <option value="admin" ${u.rol === 'admin' ? 'selected' : ''}>Administrador</option>
+                            </select>
+                        </td>
+                        <td class="py-2.5 px-2">
+                            <select onchange="actualizarDepUsuario(${idx}, this.value)" class="px-2 py-1 bg-slate-50 border border-slate-300 rounded text-[11px]">
+                                ${state.dependencias.map(d => `<option value="${d}" ${u.dependencia === d ? 'selected' : ''}>${d}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="py-2.5 pl-2 text-right">
+                            ${u.usuario !== 'etintinago' ? `<button type="button" onclick="eliminarUsuario(${idx})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-can"></i></button>` : '<span class="text-[10px] text-slate-400">Principal</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
         document.getElementById('form-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nombre = document.getElementById('dep-nombre').value.trim();
             if (!nombre || state.dependencias.includes(nombre)) return;
-
-            if (state.cloudOnline && sb) {
-                await sb.from('dependencias').insert([{ nombre }]);
-            }
             state.dependencias.push(nombre);
             saveLocalCache();
+            if (state.cloudOnline && sb) {
+                try { await sb.from('dependencias').insert([{ nombre }]); } catch (_) {}
+            }
+            await logAudit('DEPENDENCIA', `Nueva dependencia creada: ${nombre}`);
             e.target.reset();
             refreshAllViews();
             notify(`Dependencia "${nombre}" agregada`);
         });
 
+        async function eliminarDependencia(idx) {
+            const nombre = state.dependencias[idx];
+            if (!nombre || !confirm(`¿Eliminar la dependencia "${nombre}"?`)) return;
+            state.dependencias.splice(idx, 1);
+            saveLocalCache();
+            if (state.cloudOnline && sb) {
+                try { await sb.from('dependencias').delete().eq('nombre', nombre); } catch (_) {}
+            }
+            await logAudit('DEPENDENCIA', `Dependencia eliminada: ${nombre}`);
+            refreshAllViews();
+            notify('Dependencia eliminada');
+        }
+
         document.getElementById('form-usuario').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nuevo = {
+            const nuevoUsr = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
                 usuario: document.getElementById('usr-login').value.trim().toLowerCase(),
                 pass: document.getElementById('usr-pass').value.trim(),
                 rol: document.getElementById('usr-rol').value,
                 dependencia: document.getElementById('usr-dep').value
             };
-
-            let saved = { ...nuevo, id: Date.now() };
+            if (state.usuarios.some(u => u.usuario === nuevoUsr.usuario)) {
+                notify('Ese nombre de usuario ya existe', 'error');
+                return;
+            }
+            let saved = { ...nuevoUsr, id: Date.now() };
             if (state.cloudOnline && sb) {
-                const { data, error } = await sb.from('usuarios').insert([nuevo]).select().single();
-                if (error) { notify(`Error usuario: ${error.message}`, 'error'); return; }
-                if (data) saved = data;
+                try {
+                    const { data } = await sb.from('usuarios').insert([nuevoUsr]).select().single();
+                    if (data) saved = data;
+                } catch (_) {}
             }
             state.usuarios.push(saved);
             saveLocalCache();
+            await logAudit('USUARIOS', `Usuario creado: ${nuevoUsr.usuario} (${nuevoUsr.rol})`);
             e.target.reset();
-            refreshAllViews();
-            notify(`Usuario "${nuevo.usuario}" creado`);
+            renderUsuariosYDeps();
+            notify(`Usuario "${nuevoUsr.usuario}" creado`);
         });
 
-        function renderUsuariosYDeps() {
-            const ulDeps = document.getElementById('lista-dependencias');
-            if (ulDeps) {
-                ulDeps.innerHTML = state.dependencias.map(d => `
-                    <li class="py-2 flex items-center justify-between">
-                        <span class="font-semibold text-slate-700">${d}</span>
-                    </li>
-                `).join('');
+        async function actualizarRolUsuario(idx, nuevoRol) {
+            const u = state.usuarios[idx];
+            if (!u) return;
+            u.rol = nuevoRol;
+            saveLocalCache();
+            if (state.cloudOnline && sb && u.id) {
+                try { await sb.from('usuarios').update({ rol: nuevoRol }).eq('id', u.id); } catch (_) {}
             }
+            await logAudit('USUARIOS', `Rol actualizado para ${u.usuario} -> ${nuevoRol}`);
+            notify('Rol de usuario actualizado');
+        }
 
-            const tbUsr = document.getElementById('lista-usuarios');
-            if (tbUsr) {
-                tbUsr.innerHTML = state.usuarios.map(u => `
-                    <tr>
-                        <td class="py-2 pr-2 font-semibold text-slate-800">${u.nombre}</td>
-                        <td class="py-2 px-2 font-mono text-blue-700">${u.usuario}</td>
-                        <td class="py-2 px-2 uppercase text-[10px] font-bold">${u.rol}</td>
-                        <td class="py-2 px-2 text-slate-600">${u.dependencia}</td>
-                        <td class="py-2 pl-2 text-right text-[10px] text-slate-400">Activo</td>
-                    </tr>
-                `).join('');
+        async function actualizarDepUsuario(idx, nuevaDep) {
+            const u = state.usuarios[idx];
+            if (!u) return;
+            u.dependencia = nuevaDep;
+            saveLocalCache();
+            if (state.cloudOnline && sb && u.id) {
+                try { await sb.from('usuarios').update({ dependencia: nuevaDep }).eq('id', u.id); } catch (_) {}
             }
+            await logAudit('USUARIOS', `Oficina actualizada para ${u.usuario} -> ${nuevaDep}`);
+            notify('Oficina del usuario actualizada');
+        }
+
+        async function eliminarUsuario(idx) {
+            const u = state.usuarios[idx];
+            if (!u || !confirm(`¿Eliminar al usuario "${u.usuario}"?`)) return;
+            state.usuarios.splice(idx, 1);
+            saveLocalCache();
+            if (state.cloudOnline && sb && u.id) {
+                try { await sb.from('usuarios').delete().eq('id', u.id); } catch (_) {}
+            }
+            await logAudit('USUARIOS', `Usuario eliminado: ${u.usuario}`);
+            renderUsuariosYDeps();
+            notify('Usuario eliminado');
         }
 
         document.getElementById('form-branding').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const logoFile = document.getElementById('cfg-logo-file').files[0];
-            const firmaFile = document.getElementById('cfg-firma-file').files[0];
+            const btn = document.getElementById('btn-save-branding');
+            btn.disabled = true;
 
-            let logoUrl = state.config.logo_url || '';
-            let firmaUrl = state.config.firma_url || '';
-            if (logoFile) logoUrl = await uploadFileToStorage(logoFile, 'branding') || logoUrl;
-            if (firmaFile) firmaUrl = await uploadFileToStorage(firmaFile, 'branding') || firmaUrl;
+            try {
+                const logoFile = document.getElementById('cfg-logo-file').files[0];
+                const firmaFile = document.getElementById('cfg-firma-file').files[0];
 
-            const updates = {
-                nombre_entidad: document.getElementById('cfg-entidad').value.trim(),
-                subtitulo: document.getElementById('cfg-subtitulo').value.trim(),
-                nit: document.getElementById('cfg-nit').value.trim(),
-                ciudad: document.getElementById('cfg-ciudad').value.trim(),
-                direccion: document.getElementById('cfg-direccion').value.trim(),
-                telefono: document.getElementById('cfg-telefono').value.trim(),
-                color_primario: document.getElementById('cfg-color1').value,
-                color_secundario: document.getElementById('cfg-color2').value,
-                logo_url: logoUrl,
-                firma_url: firmaUrl
-            };
+                let logoUrl = state.config.logo_url || '';
+                let firmaUrl = state.config.firma_url || '';
 
-            if (state.cloudOnline && sb) {
-                await sb.from('configuracion').upsert([{ id: 1, ...updates }]);
+                if (logoFile) logoUrl = await uploadFileToStorage(logoFile, 'branding') || logoUrl;
+                if (firmaFile) firmaUrl = await uploadFileToStorage(firmaFile, 'branding') || firmaUrl;
+
+                const nuevaCfg = {
+                    ...state.config,
+                    nombre_entidad: document.getElementById('cfg-entidad').value.trim(),
+                    subtitulo: document.getElementById('cfg-subtitulo').value.trim(),
+                    nit: document.getElementById('cfg-nit').value.trim(),
+                    ciudad: document.getElementById('cfg-ciudad').value.trim(),
+                    direccion: document.getElementById('cfg-direccion').value.trim(),
+                    telefono: document.getElementById('cfg-telefono').value.trim(),
+                    color_primario: document.getElementById('cfg-color1').value,
+                    color_secundario: document.getElementById('cfg-color2').value,
+                    logo_url: logoUrl,
+                    firma_url: firmaUrl
+                };
+
+                state.config = nuevaCfg;
+                saveLocalCache();
+                if (state.cloudOnline && sb) {
+                    try { await sb.from('configuracion').upsert([nuevaCfg]); } catch (_) {}
+                }
+                applyBranding();
+                await logAudit('BRANDING', `Identidad institucional actualizada (${nuevaCfg.nombre_entidad})`);
+                notify('Configuración institucional guardada');
+            } finally {
+                btn.disabled = false;
             }
-            state.config = { ...state.config, ...updates };
-            saveLocalCache();
-            applyBranding();
-            notify('Configuración institucional guardada');
         });
 
         function renderAuditoria() {
-            const tb = document.getElementById('auditoria-tbody');
-            if (!tb) return;
-            tb.innerHTML = state.auditoria.map(a => `
-                <tr>
-                    <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500">${String(a.fecha || '').replace('T', ' ').slice(0, 19)}</td>
-                    <td class="py-2.5 px-4 font-semibold text-slate-700">${a.usuario}</td>
-                    <td class="py-2.5 px-4 font-bold text-blue-700">${a.accion}</td>
+            const tbody = document.getElementById('auditoria-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = state.auditoria.length ? state.auditoria.map(a => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-4 font-mono text-slate-500 whitespace-nowrap">${String(a.fecha || '').replace('T', ' ').slice(0, 19)}</td>
+                    <td class="py-2.5 px-4 font-bold text-slate-800">${a.usuario || 'Sistema'}</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${a.accion}</span></td>
                     <td class="py-2.5 px-4 text-slate-600">${a.detalle}</td>
                 </tr>
-            `).join('');
+            `).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin eventos registrados en la bitácora</td></tr>`;
         }
 
         // =========================================================================
         // EXPORTACIONES EXCEL Y PDF
         // =========================================================================
         function exportRadicadosExcel() {
+            const rows = getVisibleRadicados().map(r => ({
+                Radicado: r.numero,
+                Fecha: r.fecha,
+                Hora: r.hora || '',
+                Tipo: r.tipo,
+                Remitente: r.remitente,
+                Contacto: r.contacto || '',
+                Asunto: r.asunto,
+                Dependencia: r.dependencia,
+                Serie_TRD: r.serie || '',
+                Folios: r.folios,
+                Estado: r.estado,
+                Destino_Final: r.destino_final || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet(getVisibleRadicados());
             XLSX.utils.book_append_sheet(wb, ws, 'Radicados');
-            XLSX.writeFile(wb, 'Reporte_Radicados_SGD.xlsx');
+            XLSX.writeFile(wb, `Radicados_SGD_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         function exportFuidExcel() {
+            const lista = getVisibleFuid();
+            const rows = lista.map((u, i) => ({
+                Num_Orden: i + 1,
+                Unidad_Administrativa: u.unidad_administrativa || '',
+                Oficina_Productora: u.dependencia || '',
+                Codigo: u.codigo_serie || '',
+                Serie_Subserie: u.serie || '',
+                Asunto: u.asunto || '',
+                Fecha_Inicial: u.fecha_inicial || '',
+                Fecha_Final: u.fecha_final || '',
+                Caja: u.caja || '',
+                Carpeta: u.carpeta || '',
+                Tomo: u.tomo || '',
+                Otro: u.otro || '',
+                Folios: u.folios || 1,
+                Soporte: u.soporte || 'Papel',
+                Frecuencia_Consulta: u.frecuencia_consulta || 'Baja',
+                Notas: u.notas || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet(getVisibleFuid());
             XLSX.utils.book_append_sheet(wb, ws, 'FUID_AGN');
-            XLSX.writeFile(wb, 'FUID_Oficial_AGN.xlsx');
+            XLSX.writeFile(wb, `FUID_AGN_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         function exportPrestamosExcel() {
+            const rows = getVisiblePrestamos().map(p => ({
+                Orden: p.num_orden || p.id,
+                Expediente: p.nombre_expediente || p.codigo_unidad,
+                Documento: p.num_documento || '',
+                Dependencia: p.dependencia,
+                Solicitante: p.solicitante,
+                Fecha_Solicitud: p.fecha_solicitud || '',
+                Fecha_Devolucion: p.fecha_devolucion || '',
+                Servicio: p.servicio_prestado || '',
+                Estado: p.estado
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.json_to_sheet(getVisiblePrestamos());
-            XLSX.utils.book_append_sheet(wb, ws, 'Prestamos');
-            XLSX.writeFile(wb, 'Control_Prestamos_Archivo.xlsx');
+            XLSX.utils.book_append_sheet(wb, ws, 'Prestamos_Archivo');
+            XLSX.writeFile(wb, `Prestamos_Archivo_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         function exportPrestamosPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            const c = state.config || {};
             doc.setFont('helvetica', 'bold');
-            doc.text('CONTROL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS', 140, 15, { align: 'center' });
+            doc.setFontSize(11);
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 14, { align: 'center' });
+            doc.setFontSize(9);
+            doc.text('FORMATO DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS', 140, 20, { align: 'center' });
+
             doc.autoTable({
-                startY: 22,
-                styles: { fontSize: 7.5 },
-                head: [['Orden', 'Expediente', 'Documento', 'Dependencia', 'Solicitante', 'Fecha Sol.', 'Devolución', 'Estado']],
-                body: getVisiblePrestamos().map((p, i) => [p.num_orden || i + 1, p.expediente, p.documento, p.dependencia, p.solicitante, p.fecha_solicitud, p.fecha_prevista_dev, p.estado])
+                startY: 25,
+                styles: { fontSize: 7 },
+                headStyles: { fillColor: [15, 23, 42] },
+                head: [['Orden', 'Expediente', 'Documento', 'Dependencia', 'Solicitante', 'F. Solicitud', 'F. Devolución', 'Servicio', 'Estado']],
+                body: getVisiblePrestamos().map(p => [
+                    p.num_orden || p.id,
+                    p.nombre_expediente || p.codigo_unidad,
+                    p.num_documento || '',
+                    p.dependencia,
+                    p.solicitante,
+                    p.fecha_solicitud || '',
+                    p.fecha_devolucion || '',
+                    p.servicio_prestado || '',
+                    p.estado
+                ])
             });
-            doc.save('Planilla_Prestamos_Archivo.pdf');
+            doc.save(`Planilla_Prestamos_${new Date().toISOString().split('T')[0]}.pdf`);
         }
 
         function exportAuditoriaExcel() {
-            const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.json_to_sheet(state.auditoria);
-            XLSX.utils.book_append_sheet(wb, ws, 'Auditoria');
-            XLSX.writeFile(wb, 'Auditoria_Ley594.xlsx');
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Auditoria_Ley594');
+            XLSX.writeFile(wb, `Auditoria_SGD_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
         // =========================================================================
-        // CONEXIÓN GLOBAL ENTRE TRD, VENTANILLA, FUID Y PRÉSTAMOS + INICIO SUPABASE
+        // INICIALIZACIÓN
         // =========================================================================
-        function getVisibleRadicados() {
-            if (!state.currentUser || isAdmin() || isRadi() || isArch()) return state.radicados;
-            return state.radicados.filter(r => r.dependencia === state.currentUser.dependencia);
-        }
-
-        function getVisibleFuid() {
-            const depActiva = document.getElementById('fuid-dependencia')?.value || state.currentUser?.dependencia || '';
-            if (!canManageArchivo() && state.currentUser?.dependencia) {
-                return state.fuid.filter(u => u.dependencia === state.currentUser.dependencia);
-            }
-            return depActiva ? state.fuid.filter(u => u.dependencia === depActiva) : state.fuid;
-        }
-
-        function getVisiblePrestamos() {
-            if (!state.currentUser || isAdmin() || isArch()) return state.prestamos;
-            return state.prestamos.filter(p => p.dependencia === state.currentUser.dependencia);
-        }
-
-        function actualizarSelectoresTrdEnModulos() {
-            const jer = Array.isArray(trdDataJerarquica) ? trdDataJerarquica : [];
-            const obtenerOpciones = (dep = '') => {
-                const series = jer.filter(i => i.tipo === 'SERIE' && (!dep || i.dependencia === dep));
-                const subs = jer.filter(i => i.tipo === 'SUBSERIE');
-                const lista = [];
-                series.forEach(s => {
-                    const hijas = subs.filter(sub => sub.serieId === s.id);
-                    if (hijas.length) {
-                        hijas.forEach(sub => lista.push({
-                            val: `${sub.codigo} - ${s.nombre} / ${sub.nombre}`,
-                            txt: `${sub.codigo} - ${s.nombre} / ${sub.nombre} (${s.dependencia})`,
-                            dep: s.dependencia
-                        }));
-                    } else {
-                        lista.push({
-                            val: `${s.codigo} - ${s.nombre}`,
-                            txt: `${s.codigo} - ${s.nombre} (${s.dependencia})`,
-                            dep: s.dependencia
-                        });
-                    }
-                });
-                if (!lista.length && Array.isArray(state.trd)) {
-                    state.trd.filter(t => !dep || t.dependencia === dep).forEach(t => {
-                        const lbl = formatTrdFullLabel(t);
-                        lista.push({ val: lbl, txt: `${lbl} (${t.dependencia})`, dep: t.dependencia });
-                    });
-                }
-                return lista;
-            };
-
-            const radSerie = document.getElementById('rad-serie');
-            const radDep = document.getElementById('rad-dependencia')?.value || '';
-            if (radSerie) {
-                const prev = radSerie.value;
-                const opts = obtenerOpciones(radDep).length ? obtenerOpciones(radDep) : obtenerOpciones('');
-                radSerie.innerHTML = opts.length
-                    ? opts.map(o => `<option value="${o.val}">${o.txt}</option>`).join('')
-                    : `<option value="">Sin series TRD registradas</option>`;
-                if ([...radSerie.options].some(o => o.value === prev)) radSerie.value = prev;
-            }
-
-            const fuidSerie = document.getElementById('fuid-serie');
-            const fuidDep = document.getElementById('fuid-dependencia')?.value || '';
-            if (fuidSerie) {
-                const prev = fuidSerie.value;
-                const opts = obtenerOpciones(fuidDep);
-                fuidSerie.innerHTML = opts.length
-                    ? opts.map(o => `<option value="${o.val}">${o.val}</option>`).join('')
-                    : `<option value="">Sin series TRD para ${fuidDep || 'esta oficina'}</option>`;
-                if ([...fuidSerie.options].some(o => o.value === prev)) fuidSerie.value = prev;
-            }
-
-            const prestList = document.getElementById('prest-series-datalist');
-            if (prestList) {
-                const trdOpts = obtenerOpciones('').map(o => `<option value="${o.val}">TRD • ${o.dep}</option>`);
-                const fuidOpts = (state.fuid || []).map(u => `<option value="${u.asunto} (${u.serie || 'FUID'})">FUID • ${u.dependencia} • Carp. ${u.carpeta || '-'}</option>`);
-                prestList.innerHTML = [...trdOpts, ...fuidOpts].join('');
-            }
-        }
-
-        function refreshAllViews() {
-            const deps = Array.isArray(state.dependencias) ? state.dependencias : [];
-            const depHtml = deps.map(d => `<option value="${d}">${d}</option>`).join('');
-
-            ['rad-dependencia', 'traza-nueva-dep', 'usr-dep', 'trd-dep', 'prest-dep'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value;
-                el.innerHTML = depHtml;
-                if (prev && deps.includes(prev)) el.value = prev;
-            });
-
-            ['filter-dep', 'trd-filter-dep'].forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const prev = el.value;
-                el.innerHTML = `<option value="">Todas las Dependencias</option>` + depHtml;
-                if (prev && deps.includes(prev)) el.value = prev;
-            });
-
-            const fuidDepEl = document.getElementById('fuid-dependencia');
-            if (fuidDepEl) {
-                const prev = fuidDepEl.value;
-                fuidDepEl.innerHTML = (!canManageArchivo() && state.currentUser?.dependencia)
-                    ? `<option value="${state.currentUser.dependencia}">${state.currentUser.dependencia}</option>`
-                    : depHtml;
-                if (prev && deps.includes(prev)) fuidDepEl.value = prev;
-            }
-
-            const prevConsec = document.getElementById('preview-consecutivo');
-            if (prevConsec) prevConsec.textContent = `RAD-${new Date().getFullYear()}-${String((state.radicados?.length || 0) + 1).padStart(4, '0')}`;
-            const prestOrdenEl = document.getElementById('prest-orden');
-            if (prestOrdenEl) prestOrdenEl.value = (state.prestamos?.length || 0) + 1;
-
-            actualizarSelectoresTrdEnModulos();
-            actualizarSelectSeriesPadre();
-
-            try { renderDashboard(); } catch (e) {}
-            try { renderBandeja(); } catch (e) {}
-            try { renderFuid(); } catch (e) {}
-            try { renderPrestamos(); } catch (e) {}
-            try { renderTrdJerarquica(); } catch (e) {}
-            try { renderUsuariosYDeps(); } catch (e) {}
-            try { renderAuditoria(); } catch (e) {}
-        }
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            try { loadLocalCache(); } catch (e) {}
-            try { applyBranding(); } catch (e) {}
-            try { refreshAllViews(); } catch (e) {}
-            try { cambiarNivelTrd('SERIE'); } catch (e) {}
-
-            document.getElementById('rad-dependencia')?.addEventListener('change', actualizarSelectoresTrdEnModulos);
-            await verificarYConectarSupabase();
-        });
-
-        async function verificarYConectarSupabase() {
-            const txt = document.getElementById('db-text-login');
-            if (!sb) {
-                setConnectionStatus(false, 'Librería Supabase no cargada (Modo Local)');
-                return;
-            }
-            try {
-                if (txt) txt.textContent = 'Conectando con Supabase...';
-                const res = await withTimeout(Promise.resolve(sb.from('usuarios').select('id').limit(1)), 5000);
-                if (res?.error) {
-                    setConnectionStatus(false, `Error SQL: ${res.error.message}`);
-                    return;
-                }
-                await syncFromSupabase(false);
-            } catch (err) {
-                setConnectionStatus(false, err.message || 'Sin conexión a Supabase');
-            }
-        }
+        loadLocalCache();
+        applyBranding();
+        syncFromSupabase(false);
     </script>
 </body>
 </html>
