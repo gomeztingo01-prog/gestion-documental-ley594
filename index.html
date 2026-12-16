@@ -710,12 +710,179 @@
                 </section>
 
                 // =========================================================================
-// TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — ESTRUCTURA OFICIAL AGN (ACUERDO 004)
-// Soporta:
-// 1. Oficina (100.05) -> Serie (20) -> Subseries (01, 02...) -> Tipos Doc (•)
-// 2. Oficina (100.05) -> Serie Directa (sin subseries) -> Tipos Doc (•)
-// =========================================================================
+<!-- 6. TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — FORMATO OFICIAL AGN (ACUERDO 004) -->
+<section id="view-trd" class="view-section hidden space-y-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <!-- Encabezado y Acciones -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-base font-extrabold text-slate-800">Tablas de Retención Documental (TRD) — Acuerdo 004</h2>
+                <p class="text-xs text-slate-500">Estructura oficial AGN: Oficina (<span class="font-mono">100.05</span>) → Serie (<span class="font-mono">20</span>) → Subserie (<span class="font-mono">01</span>) → Tipos Documentales (<span class="font-mono">•</span>)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="descargarPlantillaTRDExcel()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
+                    <i class="fas fa-file-arrow-down"></i> Plantilla Excel TRD
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i class="fas fa-file-upload"></i> Importar Excel TRD
+                    <input type="file" accept=".xlsx,.xls,.csv" onchange="importarTRDExcel(event)" class="hidden">
+                </label>
+                <button type="button" onclick="exportTrdPDF()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i class="fas fa-file-pdf"></i> Formato Oficial TRD (PDF)
+                </button>
+            </div>
+        </div>
 
+        <!-- Formulario Jerárquico AGN -->
+        <form id="form-trd-jerarquica" class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <!-- Selector de Nivel y Vista Previa de Código -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-700 mr-1">Nivel a Registrar:</span>
+                    <button type="button" id="btn-nivel-serie" onclick="cambiarNivelTrd('SERIE')" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition">
+                        1. Serie Documental (Con o sin subseries)
+                    </button>
+                    <button type="button" id="btn-nivel-subserie" onclick="cambiarNivelTrd('SUBSERIE')" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition">
+                        2. Subserie Documental
+                    </button>
+                </div>
+                <div class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-mono flex items-center gap-2">
+                    <span class="text-slate-300 font-sans text-[11px]">Código Jerárquico:</span>
+                    <strong id="trd-preview-codigo" class="text-amber-300">100.05-20</strong>
+                </div>
+            </div>
+
+            <!-- Fila 1: Oficina, Código Oficina, Serie Padre (si es subserie), Código y Nombre -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                <div class="md:col-span-4">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Oficina Productora *</label>
+                    <select id="trd-dep" onchange="actualizarPreviewCodigoTrd()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none"></select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Cód. Oficina *</label>
+                    <input type="text" id="trd-cod-oficina" oninput="actualizarPreviewCodigoTrd()" placeholder="Ej: 100.05" value="100.05" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
+                </div>
+                <div id="wrap-serie-padre" class="hidden md:col-span-6">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Serie Padre *</label>
+                    <select id="trd-serie-padre" onchange="actualizarPreviewCodigoTrd()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none"></select>
+                </div>
+                <div class="md:col-span-2">
+                    <label id="lbl-trd-codigo" class="block text-[11px] font-bold text-slate-600 mb-1">Cód. Serie *</label>
+                    <input type="text" id="trd-codigo" oninput="actualizarPreviewCodigoTrd()" required placeholder="Ej: 20" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
+                </div>
+                <div class="md:col-span-4">
+                    <label id="lbl-trd-nombre" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre Serie *</label>
+                    <input type="text" id="trd-nombre" required placeholder="Ej: HISTORIAS" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                </div>
+            </div>
+
+            <!-- Fila 2: Tradición Documental, Retención (Años) y Disposición Final -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+                <div class="md:col-span-5 bg-white p-3 rounded-xl border border-slate-200">
+                    <span class="block text-[10px] font-extrabold text-slate-500 uppercase mb-2">Tradición Documental (Soporte)</span>
+                    <div class="flex flex-wrap items-center gap-4 text-xs">
+                        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="trd-sop-original" checked class="rounded text-blue-600"> Original (Físico)
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="trd-sop-copia" class="rounded text-blue-600"> Copia
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="trd-sop-electronico" class="rounded text-blue-600"> Electrónico
+                        </label>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Archivo Gestión (Años)</label>
+                    <input type="number" id="trd-ag" min="0" value="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Archivo Central (Años)</label>
+                    <input type="number" id="trd-ac" min="0" value="8" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Disposición Final</label>
+                    <select id="trd-disposicion" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                        <option value="CT">CT — Conservación Total</option>
+                        <option value="E">E — Eliminación</option>
+                        <option value="M/D">M/D — Digitalización / Microfilmación</option>
+                        <option value="S">S — Selección</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fila 3: Tipos Documentales (•) y Procedimiento Archivístico -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-7 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-extrabold text-slate-700 uppercase">
+                            <i class="fas fa-list-ul text-blue-600 mr-1"></i> Tipos Documentales que conforman la Serie / Subserie
+                        </label>
+                        <button type="button" onclick="agregarInputTipoDocumental()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold flex items-center gap-1">
+                            <i class="fas fa-plus"></i> Agregar Tipo
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Nota: Si crea una Serie que tendrá Subseries (ej: 100.05-20 HISTORIAS), puede dejar los tipos documentales en blanco y agregarlos dentro de cada Subserie (100.05-20.01 Historias Laborales).</p>
+                    <div id="trd-tipos-doc-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-2">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-700 uppercase mb-1">
+                            <i class="fas fa-file-lines text-slate-600 mr-1"></i> Procedimiento (Disposición / Conservación)
+                        </label>
+                        <textarea id="trd-procedimiento" rows="4" placeholder="Ej: Cumplido el tiempo de retención en Archivo Central se procede a conservación total o eliminación según Acuerdo 039..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl brand-btn text-xs font-bold flex items-center gap-1.5 shadow-xs">
+                            <i class="fas fa-save"></i> Guardar en TRD
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Barra de Filtro -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="trd-filter-dep" onchange="renderTrd()" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold outline-none"></select>
+            <span id="trd-count-badge" class="text-xs font-bold text-slate-500">0 registros TRD</span>
+        </div>
+
+        <!-- Tabla Jerárquica Estilo Formato Oficial AGN -->
+        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-900 text-white text-[10px] uppercase">
+                        <th rowspan="2" class="py-2 px-2.5 border-r border-slate-700">Dependencia</th>
+                        <th colspan="2" class="py-1.5 px-2 text-center border-r border-slate-700">Código</th>
+                        <th rowspan="2" class="py-2 px-3 border-r border-slate-700">Series, Subseries y Tipos Documentales</th>
+                        <th colspan="3" class="py-1.5 px-2 text-center border-r border-slate-700">Tradición Doc.</th>
+                        <th colspan="2" class="py-1.5 px-2 text-center border-r border-slate-700">Retención (Años)</th>
+                        <th rowspan="2" class="py-2 px-2 text-center border-r border-slate-700">Disp. Final</th>
+                        <th rowspan="2" class="py-2 px-3 border-r border-slate-700">Procedimiento</th>
+                        <th rowspan="2" class="py-2 px-2 text-right">Acción</th>
+                    </tr>
+                    <tr class="bg-slate-800 text-slate-200 text-[9px] uppercase">
+                        <th class="py-1 px-2 text-center border-r border-slate-700">Serie</th>
+                        <th class="py-1 px-2 text-center border-r border-slate-700">Subserie</th>
+                        <th class="py-1 px-1.5 text-center border-r border-slate-700" title="Original">Orig.</th>
+                        <th class="py-1 px-1.5 text-center border-r border-slate-700" title="Copia">Copia</th>
+                        <th class="py-1 px-1.5 text-center border-r border-slate-700" title="Electrónico">Elect.</th>
+                        <th class="py-1 px-2 text-center border-r border-slate-700">Gestión</th>
+                        <th class="py-1 px-2 text-center border-r border-slate-700">Central</th>
+                    </tr>
+                </thead>
+                <tbody id="trd-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script>
+// =========================================================================
+// TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — ESTRUCTURA OFICIAL AGN (ACUERDO 004)
+// =========================================================================
 function agregarInputTipoDocumental(valorInicial = '') {
     const cont = document.getElementById('trd-tipos-doc-container');
     if (!cont) return;
@@ -917,8 +1084,6 @@ function renderTrd() {
         const codSerieCol = isSerie ? (i.codigoCompleto || i.codigo) : '';
         const codSubCol = !isSerie ? (i.codigoCompleto || i.codigo) : '';
         const tiposList = Array.isArray(i.tiposDocumentales) ? i.tiposDocumentales : [];
-
-        // Si es una Serie contenedora con subseries y no tiene retención propia definida, no muestra números vacíos innecesarios
         const mostrarRetencion = !isSerie || !i.tieneSubseries || tiposList.length > 0;
 
         let html = `
@@ -946,7 +1111,6 @@ function renderTrd() {
             </tr>
         `;
 
-        // Filas hijas con viñetas (•) para cada Tipo Documental (igual al formato AGN)
         if (tiposList.length > 0) {
             tiposList.forEach(tipoDoc => {
                 html += `
@@ -1152,6 +1316,9 @@ function exportTrdPDF() {
     doc.save('Tabla_Retencion_Documental_TRD_AGN.pdf');
 }
 
+resetInputsTiposDocumentales();
+renderTrd();
+</script>
 
                 <!-- 7. USUARIOS Y OFICINAS -->
                 <section id="view-usuarios" class="view-section hidden space-y-5">
