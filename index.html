@@ -628,7 +628,7 @@
                     </div>
                 </section>
 
-                <!-- 5. CONSULTA Y PRÉSTAMOS (FORMULARIO ORIGINAL RESTAURADO) -->
+                <!-- 5. CONSULTA Y PRÉSTAMOS -->
                 <section id="view-prestamos" class="view-section hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -648,7 +648,6 @@
                         </div>
 
                         <form id="form-prestamo" class="space-y-4">
-                            <!-- BLOQUE 1: DATOS DE SOLICITUD DEL EXPEDIENTE / DOCUMENTO -->
                             <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200 space-y-3.5">
                                 <p class="text-[11px] font-extrabold text-slate-700 uppercase flex items-center gap-1.5">
                                     <i class="fas fa-file-signature text-blue-600"></i> 1. DATOS DE SOLICITUD DEL EXPEDIENTE / DOCUMENTO
@@ -702,7 +701,6 @@
                                 </div>
                             </div>
 
-                            <!-- BLOQUE 2: USO EXCLUSIVO GESTIÓN ADMINISTRATIVA Y DOCUMENTAL -->
                             <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200 space-y-3.5">
                                 <p class="text-[11px] font-extrabold text-slate-700 uppercase flex items-center gap-1.5">
                                     <i class="fas fa-lock text-slate-500"></i> 2. USO EXCLUSIVO GESTIÓN ADMINISTRATIVA Y DOCUMENTAL (ENTREGA Y UBICACIÓN TOPOGRÁFICA)
@@ -951,7 +949,7 @@
                     </div>
                 </section>
 
-                <!-- 7. USUARIOS Y OFICINAS -->
+                <!-- 7. USUARIOS Y OFICINAS (CON ASIGNACIÓN DE MÓDULOS Y PERMISOS) -->
                 <section id="view-usuarios" class="view-section hidden space-y-5">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
@@ -965,21 +963,45 @@
 
                         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
                             <h3 class="text-sm font-extrabold text-slate-800">Usuarios y Perfiles de Acceso</h3>
-                            <form id="form-add-user" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                                <input type="text" id="usr-nombre" required placeholder="Nombre completo" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                <input type="text" id="usr-username" required placeholder="Usuario" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                <input type="password" id="usr-pass" required placeholder="Contraseña" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                <select id="usr-rol" class="px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                                    <option value="ADMIN">Administrador</option>
-                                    <option value="VENTANILLA">Ventanilla Única</option>
-                                    <option value="ARCHIVO">Archivo Central</option>
-                                    <option value="OFICINA">Jefe Oficina</option>
-                                </select>
-                                <div class="flex gap-1.5">
-                                    <select id="usr-dep" class="flex-1 px-2 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
-                                    <button type="submit" class="px-3 py-2 rounded-lg brand-btn text-xs font-bold"><i class="fas fa-user-plus"></i></button>
+                            <form id="form-add-user" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+                                    <input type="text" id="usr-nombre" required placeholder="Nombre completo" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    <input type="text" id="usr-username" required placeholder="Usuario" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    <input type="password" id="usr-pass" required placeholder="Contraseña" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                    <select id="usr-rol" onchange="preseleccionarModulosPorRol(this.value, 'create-modulos-grid')" class="px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                                        <option value="ADMIN">Administrador</option>
+                                        <option value="VENTANILLA">Ventanilla Única</option>
+                                        <option value="ARCHIVO">Archivo Central</option>
+                                        <option value="OFICINA">Jefe Oficina</option>
+                                    </select>
+                                    <select id="usr-dep" class="px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs"></select>
+                                </div>
+
+                                <!-- SECCIÓN: ASIGNACIÓN DE MÓDULOS Y PERMISOS -->
+                                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                        <span class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                                            <i class="fas fa-key text-blue-600"></i> ASIGNACIÓN DE MÓDULOS Y PERMISOS
+                                        </span>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" onclick="toggleAllModuleCheckboxes('create-modulos-grid', true)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition">
+                                                Seleccionar todos
+                                            </button>
+                                            <button type="button" onclick="toggleAllModuleCheckboxes('create-modulos-grid', false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[11px] font-bold transition">
+                                                Desmarcar todos
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="create-modulos-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+                                </div>
+
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-4 py-2 rounded-xl brand-btn text-xs font-bold flex items-center gap-1.5 shadow-xs">
+                                        <i class="fas fa-user-plus"></i> Crear Usuario y Guardar Permisos
+                                    </button>
                                 </div>
                             </form>
+
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
@@ -988,6 +1010,7 @@
                                             <th class="py-2 px-3">Usuario</th>
                                             <th class="py-2 px-3">Rol</th>
                                             <th class="py-2 px-3">Dependencia</th>
+                                            <th class="py-2 px-3">Módulos Autorizados</th>
                                             <th class="py-2 px-3 text-right">Acción</th>
                                         </tr>
                                     </thead>
@@ -1113,6 +1136,55 @@
 
             </div>
         </main>
+    </div>
+
+    <!-- MODAL EDITAR ASIGNACIÓN DE MÓDULOS Y PERMISOS DE USUARIO -->
+    <div id="modal-editar-permisos" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">ASIGNACIÓN DE MÓDULOS Y PERMISOS</h3>
+                    <p id="modal-perm-sub" class="text-[11px] text-slate-300"></p>
+                </div>
+                <button type="button" onclick="closeModalEditarPermisos()" class="text-slate-300 hover:text-white text-lg">&times;</button>
+            </div>
+            <form id="form-editar-permisos" class="p-6 space-y-4">
+                <input type="hidden" id="edit-perm-user-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Rol Base</label>
+                        <select id="edit-perm-rol" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                            <option value="ADMIN">Administrador</option>
+                            <option value="VENTANILLA">Ventanilla Única</option>
+                            <option value="ARCHIVO">Archivo Central</option>
+                            <option value="OFICINA">Jefe Oficina</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia</label>
+                        <select id="edit-perm-dep" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs"></select>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="text-[11px] font-extrabold text-slate-800 uppercase">Módulos Autorizados</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="toggleAllModuleCheckboxes('edit-modulos-grid', true)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold">
+                                Seleccionar todos
+                            </button>
+                            <button type="button" onclick="toggleAllModuleCheckboxes('edit-modulos-grid', false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold">
+                                Desmarcar todos
+                            </button>
+                        </div>
+                    </div>
+                    <div id="edit-modulos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalEditarPermisos()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl brand-btn text-xs font-bold">Guardar Permisos</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL GESTIÓN DE PRÉSTAMO Y DEVOLUCIÓN -->
@@ -1283,10 +1355,22 @@
 
     <script>
         // =========================================================================
-        // ESTADO GLOBAL Y CONEXIÓN DIRECTA REST/SQL SUPABASE
+        // ESTADO GLOBAL Y CATÁLOGO DE MÓDULOS DEL SISTEMA
         // =========================================================================
         const DEFAULT_SB_URL = '';
         const DEFAULT_SB_KEY = '';
+
+        const SYSTEM_MODULES = [
+            { id: 'dashboard', label: 'Panel de Control', icon: 'fa-chart-pie', group: 'Operación' },
+            { id: 'ventanilla', label: 'Ventanilla Única', icon: 'fa-inbox', group: 'Operación' },
+            { id: 'bandeja', label: 'Bandeja y Trazabilidad', icon: 'fa-route', group: 'Operación' },
+            { id: 'archivo', label: 'Inventario FUID (AGN)', icon: 'fa-boxes-stacked', group: 'Operación' },
+            { id: 'prestamos', label: 'Consulta y Préstamos', icon: 'fa-hand-holding-file', group: 'Operación' },
+            { id: 'trd', label: 'Tablas TRD', icon: 'fa-table-list', group: 'Operación' },
+            { id: 'usuarios', label: 'Usuarios y Oficinas', icon: 'fa-users-gear', group: 'Administración' },
+            { id: 'marca', label: 'Marca, Logo y Firma', icon: 'fa-building-shield', group: 'Administración' },
+            { id: 'auditoria', label: 'Auditoría Ley 594', icon: 'fa-shield-halved', group: 'Administración' }
+        ];
 
         let sb = null;
         let sbConfig = { url: '', key: '' };
@@ -1312,7 +1396,7 @@
             },
             dependencias: ['Dirección General', 'Ventanilla Única', 'Archivo Central', 'Gestión Financiera', 'Talento Humano', 'Jurídica'],
             usuarios: [
-                { id: 1, nombre: 'Administrador Sistema', username: 'admin', password: '123', rol: 'ADMIN', dependencia: 'Dirección General' }
+                { id: 1, nombre: 'Administrador Sistema', username: 'admin', password: '123', rol: 'ADMIN', dependencia: 'Dirección General', modulos: SYSTEM_MODULES.map(m => m.id) }
             ],
             radicados: [],
             fuid: [],
@@ -1320,6 +1404,80 @@
             trd: [],
             auditoria: []
         };
+
+        // =========================================================================
+        // MOTOR DE PERMISOS INDIVIDUALES POR MÓDULO (RETROCOMPATIBLE)
+        // =========================================================================
+        function getLegacyModulesByRole(rol) {
+            const r = String(rol || 'ADMIN').toUpperCase();
+            if (r === 'ADMIN') return SYSTEM_MODULES.map(m => m.id);
+            if (r === 'VENTANILLA') return ['dashboard', 'ventanilla', 'bandeja', 'archivo', 'prestamos', 'trd'];
+            return ['dashboard', 'bandeja', 'archivo', 'prestamos', 'trd'];
+        }
+
+        function getUserAllowedModules(user) {
+            if (!user) return [];
+            if (String(user.username || '').toLowerCase() === 'admin') {
+                return SYSTEM_MODULES.map(m => m.id);
+            }
+            if (Array.isArray(user.modulos)) {
+                const validIds = new Set(SYSTEM_MODULES.map(m => m.id));
+                return user.modulos.filter(id => validIds.has(id));
+            }
+            return getLegacyModulesByRole(user.rol);
+        }
+
+        function hasModuleAccess(moduleId) {
+            if (!state.currentUser) return false;
+            return getUserAllowedModules(state.currentUser).includes(moduleId);
+        }
+
+        function renderModuleCheckboxes(containerId, selectedIds = []) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const selectedSet = new Set(selectedIds);
+            container.innerHTML = SYSTEM_MODULES.map(mod => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs select-none">
+                    <input type="checkbox" value="${mod.id}" ${selectedSet.has(mod.id) ? 'checked' : ''} class="mod-perm-checkbox rounded text-blue-600 focus:ring-blue-500">
+                    <i class="fas ${mod.icon} text-slate-500 w-4 text-center"></i>
+                    <span class="font-semibold text-slate-700 truncate">${mod.label}</span>
+                </label>
+            `).join('');
+        }
+
+        function toggleAllModuleCheckboxes(containerId, checked) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.querySelectorAll('.mod-perm-checkbox').forEach(cb => { cb.checked = checked; });
+        }
+
+        function getSelectedModulesFromContainer(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return [];
+            return Array.from(container.querySelectorAll('.mod-perm-checkbox:checked')).map(cb => cb.value);
+        }
+
+        function preseleccionarModulosPorRol(rol, containerId) {
+            renderModuleCheckboxes(containerId, getLegacyModulesByRole(rol));
+        }
+
+        function applyUserModulePermissions() {
+            const allowed = getUserAllowedModules(state.currentUser);
+            const allowedSet = new Set(allowed);
+
+            document.querySelectorAll('#main-nav .nav-btn[data-tab]').forEach(btn => {
+                const tab = btn.getAttribute('data-tab');
+                btn.classList.toggle('hidden', !allowedSet.has(tab));
+            });
+
+            const adminTabs = ['usuarios', 'marca', 'auditoria'];
+            const hasAnyAdmin = adminTabs.some(t => allowedSet.has(t));
+            const adminGroup = document.getElementById('admin-menu-group');
+            if (adminGroup) adminGroup.classList.toggle('hidden', !hasAnyAdmin);
+
+            const headerNuevoRad = document.getElementById('header-btn-nuevo-rad');
+            if (headerNuevoRad) headerNuevoRad.classList.toggle('hidden', !allowedSet.has('ventanilla'));
+        }
 
         async function sbRest(table, { method = 'GET', query = '', body = null, timeoutMs = 20000 } = {}) {
             if (!sbConfig.url || !sbConfig.key) throw new Error('Sin credenciales Supabase');
@@ -1369,13 +1527,26 @@
         }
 
         function normalizeUserRow(row, idx = 0) {
+            const username = String(row.username || row.usuario || row.user || row.email || '').trim();
+            const cachedUser = state.usuarios.find(u => String(u.username || '').toLowerCase() === username.toLowerCase());
+            let parsedModulos = null;
+
+            if (Array.isArray(row.modulos)) {
+                parsedModulos = row.modulos;
+            } else if (typeof row.modulos === 'string' && row.modulos.trim().startsWith('[')) {
+                try { parsedModulos = JSON.parse(row.modulos); } catch (_) {}
+            } else if (cachedUser && Array.isArray(cachedUser.modulos)) {
+                parsedModulos = cachedUser.modulos;
+            }
+
             return {
                 id: row.id ?? (Date.now() + idx),
                 nombre: row.nombre || row.name || row.full_name || row.username || row.usuario || 'Usuario',
-                username: String(row.username || row.usuario || row.user || row.email || '').trim(),
+                username,
                 password: String(row.password ?? row.clave ?? row.pass ?? row.contrasena ?? '').trim(),
                 rol: String(row.rol || row.role || row.perfil || 'ADMIN').toUpperCase(),
-                dependencia: row.dependencia || row.oficina || row.area || 'Dirección General'
+                dependencia: row.dependencia || row.oficina || row.area || 'Dirección General',
+                modulos: parsedModulos
             };
         }
 
@@ -1515,8 +1686,11 @@ CREATE TABLE IF NOT EXISTS public.usuarios (
     username TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     rol TEXT DEFAULT 'ADMIN',
-    dependencia TEXT
+    dependencia TEXT,
+    modulos JSONB DEFAULT NULL
 );
+
+ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS modulos JSONB DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS public.radicados (
     id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
@@ -1749,8 +1923,8 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function isOficina() { return state.currentUser?.rol === 'OFICINA'; }
-        function canRadicar() { return ['ADMIN', 'VENTANILLA'].includes(state.currentUser?.rol); }
-        function canManageArchivo() { return ['ADMIN', 'ARCHIVO'].includes(state.currentUser?.rol); }
+        function canRadicar() { return hasModuleAccess('ventanilla'); }
+        function canManageArchivo() { return ['ADMIN', 'ARCHIVO'].includes(state.currentUser?.rol) || hasModuleAccess('usuarios'); }
 
         function getVisibleRadicados() {
             if (isOficina() && state.currentUser?.dependencia) {
@@ -1820,6 +1994,18 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function switchTab(tabId) {
+            if (state.currentUser && !hasModuleAccess(tabId)) {
+                const allowed = getUserAllowedModules(state.currentUser);
+                if (!allowed.length) {
+                    notify('Su usuario no tiene módulos asignados. Contacte al administrador.', 'error');
+                    return;
+                }
+                if (tabId !== allowed[0]) {
+                    notify('No tiene permisos asignados para acceder a este módulo', 'error');
+                    tabId = allowed[0];
+                }
+            }
+
             document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
             const target = document.getElementById(`view-${tabId}`);
             if (target) target.classList.remove('hidden');
@@ -1835,7 +2021,7 @@ ON CONFLICT (username) DO NOTHING;`;
                 archivo: ['Inventario Documental Oficial — FUID', 'Formato Único de Inventario Documental (AGN) y rótulos'],
                 prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfico de préstamos y devoluciones'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Series y subseries documentales bajo Acuerdo 004 de 2019'],
-                usuarios: ['Usuarios y Oficinas Productoras', 'Gestión de dependencias y roles operativos'],
+                usuarios: ['Usuarios y Oficinas Productoras', 'Gestión de dependencias, roles y asignación de permisos por módulo'],
                 marca: ['Marca Blanca y Gobernanza Anual', 'Identidad institucional, respaldo, cierre 31 Dic y reinicio'],
                 auditoria: ['Auditoría Ley 594 de 2000', 'Trazabilidad histórica de acciones del sistema']
             };
@@ -1847,7 +2033,7 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         // =========================================================================
-        // LOGIN FLEXIBLE CON SQL REST + RESPALDO MAESTRO GARANTIZADO
+        // LOGIN FLEXIBLE CON SQL REST + VALIDACIÓN DE MÓDULOS AUTORIZADOS
         // =========================================================================
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1882,12 +2068,19 @@ ON CONFLICT (username) DO NOTHING;`;
                         username: 'admin',
                         password: '123',
                         rol: 'ADMIN',
-                        dependencia: state.dependencias[0] || 'Dirección General'
+                        dependencia: state.dependencias[0] || 'Dirección General',
+                        modulos: SYSTEM_MODULES.map(m => m.id)
                     };
                 }
 
                 if (!found) {
                     notify('Usuario o contraseña incorrectos. Verifique sus datos o use admin / 123', 'error');
+                    return;
+                }
+
+                const allowedModules = getUserAllowedModules(found);
+                if (!allowedModules.length) {
+                    notify('Este usuario no tiene módulos habilitados para ingresar. Contacte al Administrador.', 'error');
                     return;
                 }
 
@@ -1898,12 +2091,10 @@ ON CONFLICT (username) DO NOTHING;`;
                 document.getElementById('user-display-role').textContent = `${found.rol} • ${found.dependencia}`;
                 document.getElementById('user-avatar').textContent = found.nombre.slice(0, 2).toUpperCase();
 
-                document.getElementById('admin-menu-group').classList.toggle('hidden', found.rol !== 'ADMIN');
-                document.getElementById('nav-ventanilla').classList.toggle('hidden', !canRadicar());
-                document.getElementById('header-btn-nuevo-rad').classList.toggle('hidden', !canRadicar());
-
+                applyUserModulePermissions();
                 if (state.cloudOnline) await syncFromSupabase(false);
-                refreshAllViews();
+                applyUserModulePermissions();
+                switchTab(allowedModules[0]);
                 notify(`Bienvenido, ${found.nombre}`);
             } finally {
                 btn.disabled = false;
@@ -1922,7 +2113,7 @@ ON CONFLICT (username) DO NOTHING;`;
         // =========================================================================
         function populateSelects() {
             const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
-            ['rad-dependencia', 'usr-dep', 'traza-nueva-dep'].forEach(id => {
+            ['rad-dependencia', 'usr-dep', 'traza-nueva-dep', 'edit-perm-dep'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = depOptions;
             });
@@ -2265,7 +2456,7 @@ ON CONFLICT (username) DO NOTHING;`;
         // =========================================================================
         document.getElementById('form-radicado').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!canRadicar()) { notify('No tiene permisos de Ventanilla Única', 'error'); return; }
+            if (!hasModuleAccess('ventanilla')) { notify('No tiene permisos asignados para Ventanilla Única', 'error'); return; }
 
             const btn = document.getElementById('btn-submit-radicado');
             btn.disabled = true;
@@ -2489,6 +2680,7 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function openModalTrazabilidad(id) {
+            if (!hasModuleAccess('bandeja')) { notify('No tiene permisos para acceder a Trazabilidad', 'error'); return; }
             const rad = state.radicados.find(r => r.id === id);
             if (!rad) return;
             state.activeTrazaRadId = id;
@@ -2543,6 +2735,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-traza-evento').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!hasModuleAccess('bandeja')) { notify('No tiene permisos para registrar trazabilidad', 'error'); return; }
             const id = Number(document.getElementById('traza-rad-id').value);
             const rad = state.radicados.find(r => r.id === id);
             if (!rad) return;
@@ -2630,6 +2823,7 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function openModalRespuesta(id) {
+            if (!hasModuleAccess('bandeja')) { notify('No tiene permisos para responder radicados', 'error'); return; }
             const rad = state.radicados.find(r => r.id === id);
             if (!rad) return;
             document.getElementById('resp-rad-id').value = id;
@@ -2665,6 +2859,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-respuesta').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!hasModuleAccess('bandeja')) { notify('No tiene permisos para emitir respuestas', 'error'); return; }
             const id = Number(document.getElementById('resp-rad-id').value);
             const rad = state.radicados.find(r => r.id === id);
             if (!rad) return;
@@ -2765,6 +2960,7 @@ ON CONFLICT (username) DO NOTHING;`;
         let streamEscanerFUID = null;
 
         async function abrirEscanerFUID() {
+            if (!hasModuleAccess('archivo')) { notify('No tiene permisos para Inventario FUID', 'error'); return; }
             const modal = document.getElementById('modal-escaner-fuid');
             const video = document.getElementById('video-escaner-fuid');
             const canvas = document.getElementById('canvas-escaner-fuid');
@@ -2824,6 +3020,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-fuid').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!hasModuleAccess('archivo')) { notify('No tiene permisos para Inventario FUID', 'error'); return; }
             const dep = document.getElementById('fuid-dependencia').value;
             const serieVal = document.getElementById('fuid-serie').value;
             if (!serieVal || serieVal.includes('Sin series')) {
@@ -2923,6 +3120,7 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         async function eliminarFuidItem(id) {
+            if (!hasModuleAccess('archivo')) { notify('No tiene permisos para eliminar unidades del FUID', 'error'); return; }
             if (!confirm('¿Eliminar esta unidad del FUID?')) return;
             if (state.cloudOnline) {
                 try { await sbRest('fuid', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
@@ -2964,7 +3162,6 @@ ON CONFLICT (username) DO NOTHING;`;
             return { codOfi, nomOfi, codSerie, nomSerie, codSub, nomSub };
         }
 
-        // B. RÓTULOS PARA CARPETA DE ARCHIVO (8 POR HOJA CARTA — FORMATO OFICIAL CON LOGO DE EMPRESA)
         async function generarRotulosCarpetaFUID() {
             const dep = document.getElementById('fuid-dependencia')?.value || '';
             const items = dep ? state.fuid.filter(u => u.dependencia === dep) : state.fuid;
@@ -2991,7 +3188,6 @@ ON CONFLICT (username) DO NOTHING;`;
                 doc.setLineWidth(0.3);
                 doc.rect(x, y, w, h);
 
-                // Encabezado: Caja Logo Oficial + Título
                 const logoBoxW = 18, headerH = 12;
                 doc.rect(x, y, logoBoxW, headerH);
                 doc.rect(x + logoBoxW, y, w - logoBoxW, headerH);
@@ -3010,7 +3206,6 @@ ON CONFLICT (username) DO NOTHING;`;
 
                 let cy = y + headerH;
 
-                // Fila Oficina productora (9.5 mm)
                 doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(6.2);
@@ -3026,7 +3221,6 @@ ON CONFLICT (username) DO NOTHING;`;
                 doc.text(String(info.nomOfi || '').slice(0, 34), x + 35, cy + 7.9);
                 cy += 9.5;
 
-                // Fila Serie (9.5 mm)
                 doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
                 doc.text('Serie', x + 1.5, cy + 5.5);
@@ -3041,7 +3235,6 @@ ON CONFLICT (username) DO NOTHING;`;
                 doc.text(String(info.nomSerie || '').slice(0, 34), x + 35, cy + 7.9);
                 cy += 9.5;
 
-                // Fila Subserie (9.5 mm)
                 doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
                 doc.text('Subserie', x + 1.5, cy + 5.5);
@@ -3056,7 +3249,6 @@ ON CONFLICT (username) DO NOTHING;`;
                 doc.text(String(info.nomSub || '').slice(0, 34), x + 35, cy + 7.9);
                 cy += 9.5;
 
-                // Bloque Identificador / Fechas Extremas / Caja-Carpeta-Folios (12 mm)
                 doc.rect(x, cy, w, 12);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(5.8);
@@ -3103,7 +3295,6 @@ ON CONFLICT (username) DO NOTHING;`;
                 doc.text(String(u.folios || ''), x + 83, cy + 10.8);
                 cy += 12;
 
-                // DATOS DE LA TRANSFERENCIA (9.5 mm)
                 const remH = (y + h) - cy;
                 doc.setFillColor(232, 234, 237);
                 doc.rect(x, cy, w, 4.5, 'FD');
@@ -3130,7 +3321,6 @@ ON CONFLICT (username) DO NOTHING;`;
             notify('Rótulos de carpeta (8 por hoja carta) generados con el logo oficial');
         }
 
-        // C. RÓTULO DE CAJA (FORMATO OFICIAL CON RELACIÓN DE CARPETAS Y TOTALES)
         function generarRotulosCajaFUID() {
             const dep = document.getElementById('fuid-dependencia')?.value || '';
             const caja = document.getElementById('fuid-select-caja')?.value || '';
@@ -3150,7 +3340,6 @@ ON CONFLICT (username) DO NOTHING;`;
             doc.setDrawColor(15, 15, 15);
             doc.setLineWidth(0.35);
 
-            // BLOQUE 1: ENTIDAD Y DEPENDENCIA
             doc.rect(x, y, w, 10);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(13);
@@ -3175,7 +3364,6 @@ ON CONFLICT (username) DO NOTHING;`;
             doc.text((infoBase.nomOfi || dep || items[0].dependencia || '').toUpperCase(), x + col1W + col2W / 2, y + 6.5, { align: 'center' });
             y += 16;
 
-            // BLOQUE 2: No. CAJA
             doc.rect(x, y, col1W, 14);
             doc.rect(x + col1W, y, col2W, 14);
             doc.setFont('helvetica', 'bold');
@@ -3185,7 +3373,6 @@ ON CONFLICT (username) DO NOTHING;`;
             doc.text(String(caja), x + col1W + col2W / 2, y + 10, { align: 'center' });
             y += 20;
 
-            // BLOQUE 3: TABLA SERIE/SUBSERIE Y UNIDADES (CARPETAS)
             doc.rect(x, y, col1W, 11);
             doc.rect(x + col1W, y, col2W, 11);
             doc.setFont('helvetica', 'normal');
@@ -3223,7 +3410,6 @@ ON CONFLICT (username) DO NOTHING;`;
             }
             y += 6;
 
-            // BLOQUE 4: TOTALES Y FECHAS EXTREMAS
             const halfW = w / 2;
             const subLabelW = 46;
             const subValW = halfW - subLabelW;
@@ -3237,7 +3423,6 @@ ON CONFLICT (username) DO NOTHING;`;
             const fechaMin = fechasIni[0] || '---';
             const fechaMax = fechasFin[fechasFin.length - 1] || '---';
 
-            // Fila 1: No. TOTAL UNIDADES
             doc.rect(x, y, halfW, 8);
             doc.rect(x + halfW, y, halfW, 8);
             doc.setFont('helvetica', 'normal');
@@ -3247,7 +3432,6 @@ ON CONFLICT (username) DO NOTHING;`;
             doc.text(String(items.length), x + halfW + halfW / 2, y + 5.5, { align: 'center' });
             y += 8;
 
-            // Fila 2: 1° No. Unid. | Últ. No. Unid.
             doc.rect(x, y, subLabelW, 8);
             doc.rect(x + subLabelW, y, subValW, 8);
             doc.rect(x + halfW, y, subLabelW, 8);
@@ -3262,7 +3446,6 @@ ON CONFLICT (username) DO NOTHING;`;
             doc.text(String(ultimaUnid), x + halfW + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
             y += 8;
 
-            // Fila 3: Fecha Inicial | Fecha Final
             doc.rect(x, y, subLabelW, 8);
             doc.rect(x + subLabelW, y, subValW, 8);
             doc.rect(x + halfW, y, subLabelW, 8);
@@ -3311,10 +3494,11 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         // =========================================================================
-        // A. MÓDULO DE CONSULTA Y PRÉSTAMOS (FORMULARIO Y GESTIÓN ORIGINAL)
+        // MÓDULO DE CONSULTA Y PRÉSTAMOS
         // =========================================================================
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para Consulta y Préstamos', 'error'); return; }
             const asuntoVal = document.getElementById('prest-asunto').value.trim();
             const docCarpeta = document.getElementById('prest-doc-carpeta').value.trim();
             const fDesde = parseInt(document.getElementById('prest-folio-desde').value) || 1;
@@ -3436,6 +3620,7 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function openModalGestionPrestamo(id) {
+            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para gestionar préstamos', 'error'); return; }
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
             const meta = parsePrestamoMeta(p);
@@ -3461,6 +3646,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-gestion-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para actualizar préstamos', 'error'); return; }
             const id = Number(document.getElementById('edit-prest-id').value);
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
@@ -3589,257 +3775,255 @@ ON CONFLICT (username) DO NOTHING;`;
             if (btnCompleja) btnCompleja.className = modo === 'SERIE_COMPLEJA' ? activeClass : inactiveClass;
             if (btnSub) btnSub.className = modo === 'SUBSERIE' ? activeClass : inactiveClass;
 
-            document.getElementById('wrap-serie-padre').classList.toggle('hidden', modo !== 'SUBSERIE');
-            document.getElementById('trd-bloque-acciones').classList.toggle('hidden', modo === 'SERIE_COMPLEJA');
-
-            const ayuda = document.getElementById('trd-modo-ayuda');
+            const wrapPadre = document.getElementById('wrap-serie-padre');
+            const bloqueAcciones = document.getElementById('trd-bloque-acciones');
+            const ayudaBox = document.getElementById('trd-modo-ayuda');
+            const lblCodigo = document.getElementById('lbl-trd-codigo');
+            const lblNombre = document.getElementById('lbl-trd-nombre');
             const btnGuardar = document.getElementById('btn-guardar-trd');
 
             if (modo === 'SERIE_SIMPLE') {
-                document.getElementById('lbl-trd-codigo').textContent = 'Cód. Serie Simple *';
-                document.getElementById('trd-codigo').placeholder = 'Ej: 05';
-                document.getElementById('lbl-trd-nombre').textContent = 'Nombre Serie Simple *';
-                document.getElementById('trd-nombre').placeholder = 'Ej: CIRCULARES';
-                if (ayuda) ayuda.innerHTML = '<strong>Serie Simple:</strong> No tiene subseries. Las acciones (retención, disposición final, procedimiento y tipos documentales •) se aplican directamente a esta serie.';
-                if (btnGuardar) btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar Serie Simple en TRD';
+                wrapPadre?.classList.add('hidden');
+                bloqueAcciones?.classList.remove('hidden');
+                if (lblCodigo) lblCodigo.textContent = 'Cód. Serie Simple *';
+                if (lblNombre) lblNombre.textContent = 'Nombre Serie Simple *';
+                if (btnGuardar) btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Serie Simple en TRD`;
+                if (ayudaBox) {
+                    ayudaBox.innerHTML = `<strong>Serie Simple:</strong> No tiene subseries. Las acciones (tradición documental, retención, disposición final, procedimiento y tipos documentales •) se aplican directamente a esta serie.`;
+                }
             } else if (modo === 'SERIE_COMPLEJA') {
-                document.getElementById('lbl-trd-codigo').textContent = 'Cód. Serie Compleja *';
-                document.getElementById('trd-codigo').placeholder = 'Ej: 20';
-                document.getElementById('lbl-trd-nombre').textContent = 'Nombre Serie Compleja *';
-                document.getElementById('trd-nombre').placeholder = 'Ej: HISTORIAS';
-                if (ayuda) ayuda.innerHTML = '<strong>Serie Compleja (Contenedora):</strong> Solo lleva Código y Nombre (ej. <code>100.05-20 HISTORIAS</code>). Sus columnas de retención y disposición quedan vacías porque las acciones se registran en cada una de sus <strong>Subseries</strong>.';
-                if (btnGuardar) btnGuardar.innerHTML = '<i class="fas fa-folder-plus"></i> Guardar Serie Compleja (Luego agregue sus Subseries)';
+                wrapPadre?.classList.add('hidden');
+                bloqueAcciones?.classList.add('hidden');
+                if (lblCodigo) lblCodigo.textContent = 'Cód. Serie Compleja *';
+                if (lblNombre) lblNombre.textContent = 'Nombre Serie Compleja (Contenedora) *';
+                if (btnGuardar) btnGuardar.innerHTML = `<i class="fas fa-folder-plus"></i> Guardar Serie Compleja (Luego agregue sus Subseries)`;
+                if (ayudaBox) {
+                    ayudaBox.innerHTML = `<strong>Serie Compleja (Contenedora):</strong> Solo agrupa subseries (ej. <em>CONTRATOS</em>, <em>INFORMES</em>). Según norma AGN, no lleva retención ni disposición directa; las acciones se definen en cada una de sus subseries.`;
+                }
             } else {
-                document.getElementById('lbl-trd-codigo').textContent = 'Cód. Subserie *';
-                document.getElementById('trd-codigo').placeholder = 'Ej: 01';
-                document.getElementById('lbl-trd-nombre').textContent = 'Nombre Subserie *';
-                document.getElementById('trd-nombre').placeholder = 'Ej: Historias Laborales';
-                if (ayuda) ayuda.innerHTML = '<strong>Subserie Documental:</strong> Pertenece a una Serie Compleja y lleva todas las acciones archivísticas (tradición documental, retención, disposición final, procedimiento y tipos documentales •).';
-                if (btnGuardar) btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar Subserie en TRD';
+                wrapPadre?.classList.remove('hidden');
+                bloqueAcciones?.classList.remove('hidden');
+                if (lblCodigo) lblCodigo.textContent = 'Cód. Subserie *';
+                if (lblNombre) lblNombre.textContent = 'Nombre Subserie *';
+                if (btnGuardar) btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Subserie en TRD`;
+                if (ayudaBox) {
+                    ayudaBox.innerHTML = `<strong>Subserie Documental:</strong> Pertenece a una Serie Compleja. Aquí se registran sus tiempos de retención (Gestión/Central), disposición final, procedimiento y tipos documentales (•).`;
+                }
+                actualizarSelectSeriesPadre();
             }
-
-            actualizarSelectSeriesPadre();
             actualizarPreviewCodigoTrd();
         }
 
         function actualizarSelectSeriesPadre() {
             const sel = document.getElementById('trd-serie-padre');
             if (!sel) return;
-            const seriesComplejas = trdDataJerarquica.filter(i => i.tipo === 'SERIE' && i.esCompleja !== false);
-            sel.innerHTML = seriesComplejas.length
-                ? seriesComplejas.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre} (${s.dependencia})</option>`).join('')
+            const series = (trdDataJerarquica || []).filter(i => i.tipo === 'SERIE');
+            const complejas = series.filter(s => s.esCompleja !== false);
+            const lista = complejas.length ? complejas : series;
+            sel.innerHTML = lista.length
+                ? lista.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre} (${s.dependencia})</option>`).join('')
                 : `<option value="">-- Cree primero una Serie Compleja --</option>`;
         }
 
-        function calcularCodigoCompletoTrd() {
-            const codOfi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
-            const codNivel = (document.getElementById('trd-codigo')?.value || '').trim();
-
+        function actualizarPreviewCodigoTrd() {
+            const prev = document.getElementById('trd-preview-codigo');
+            if (!prev) return;
+            const ofi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
+            const cod = (document.getElementById('trd-codigo')?.value || '').trim() || '00';
             if (trdModoRegistro !== 'SUBSERIE') {
-                if (codOfi && codNivel) return `${codOfi}-${codNivel}`;
-                return codNivel || codOfi || '100.05-20';
+                prev.textContent = ofi ? `${ofi}-${cod}` : cod;
             } else {
                 const padreId = document.getElementById('trd-serie-padre')?.value;
-                const padre = trdDataJerarquica.find(s => String(s.id) === String(padreId));
-                const baseSerie = padre
-                    ? (padre.codigoCompleto || (codOfi ? `${codOfi}-${padre.codigo}` : padre.codigo))
-                    : (codOfi || '100.05-20');
-                return codNivel ? `${baseSerie}.${codNivel}` : `${baseSerie}.01`;
-            }
-        }
-
-        function actualizarPreviewCodigoTrd() {
-            const prevEl = document.getElementById('trd-preview-codigo');
-            if (prevEl) prevEl.textContent = calcularCodigoCompletoTrd();
-
-            if (trdModoRegistro === 'SUBSERIE') {
-                const padreId = document.getElementById('trd-serie-padre')?.value;
-                const padre = trdDataJerarquica.find(s => String(s.id) === String(padreId));
-                if (padre) {
-                    const depEl = document.getElementById('trd-dep');
-                    const codOfiEl = document.getElementById('trd-cod-oficina');
-                    if (depEl && padre.dependencia) depEl.value = padre.dependencia;
-                    if (codOfiEl && padre.codOficina) codOfiEl.value = padre.codOficina;
-                }
+                const padre = (trdDataJerarquica || []).find(s => String(s.id) === String(padreId));
+                const base = padre ? (padre.codigoCompleto || padre.codigo) : (ofi ? `${ofi}-00` : '00');
+                prev.textContent = `${base}.${cod}`;
             }
         }
 
         document.getElementById('form-trd-jerarquica').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const esSubserie = trdModoRegistro === 'SUBSERIE';
+            if (!hasModuleAccess('trd')) { notify('No tiene permisos para modificar las Tablas TRD', 'error'); return; }
+            const dep = document.getElementById('trd-dep').value;
+            const codOfi = document.getElementById('trd-cod-oficina').value.trim();
+            const cod = document.getElementById('trd-codigo').value.trim();
+            const nombre = document.getElementById('trd-nombre').value.trim().toUpperCase();
             const esCompleja = trdModoRegistro === 'SERIE_COMPLEJA';
-            const seriePadreId = esSubserie ? document.getElementById('trd-serie-padre').value : null;
+            const esSubserie = trdModoRegistro === 'SUBSERIE';
 
-            if (esSubserie && !seriePadreId) {
-                notify('Debe seleccionar una Serie Compleja Padre válida', 'error');
-                return;
-            }
-
-            const codOficina = document.getElementById('trd-cod-oficina').value.trim();
-            const codigoCorto = document.getElementById('trd-codigo').value.trim();
-            const codigoCompleto = calcularCodigoCompletoTrd();
-
+            const sopOrig = Boolean(document.getElementById('trd-sop-original')?.checked);
+            const sopCopia = Boolean(document.getElementById('trd-sop-copia')?.checked);
+            const sopElec = Boolean(document.getElementById('trd-sop-electronico')?.checked);
             const tiposDoc = esCompleja ? [] : obtenerTiposDocumentalesFormulario();
-            const procedimientoTexto = esCompleja ? '' : document.getElementById('trd-procedimiento').value.trim();
+            const ag = esCompleja ? 0 : (parseInt(document.getElementById('trd-ag').value) || 0);
+            const ac = esCompleja ? 0 : (parseInt(document.getElementById('trd-ac').value) || 0);
+            const disposicion = esCompleja ? '' : document.getElementById('trd-disposicion').value;
+            const procedimiento = esCompleja ? '' : document.getElementById('trd-procedimiento').value.trim();
 
-            const duplicado = trdDataJerarquica.some(x =>
-                String(x.codigoCompleto).toLowerCase() === codigoCompleto.toLowerCase() &&
-                x.dependencia === document.getElementById('trd-dep').value
-            );
-            if (duplicado) {
-                notify(`Ya existe un registro con el código ${codigoCompleto} en esta dependencia`, 'error');
-                return;
+            let serieId = null;
+            let codigoCompleto = codOfi ? `${codOfi}-${cod}` : cod;
+
+            if (esSubserie) {
+                serieId = document.getElementById('trd-serie-padre').value;
+                const padre = trdDataJerarquica.find(s => String(s.id) === String(serieId));
+                if (!padre) { notify('Seleccione una Serie Compleja padre válida', 'error'); return; }
+                padre.esCompleja = true;
+                codigoCompleto = `${padre.codigoCompleto || padre.codigo}.${cod}`;
             }
 
-            const item = {
-                id: Date.now(),
+            const dbPayload = {
                 tipo: esSubserie ? 'SUBSERIE' : 'SERIE',
-                esCompleja: esCompleja,
-                serieId: seriePadreId,
-                dependencia: document.getElementById('trd-dep').value,
-                codOficina,
-                codigo: codigoCorto,
+                serie_id: serieId ? Number(serieId) : null,
+                dependencia: dep,
+                cod_oficina: codOfi,
+                codigo: cod,
+                codigo_completo: codigoCompleto,
+                nombre,
+                ag,
+                ac,
+                disposicion,
+                tipos_documentales: tiposDoc,
+                procedimiento
+            };
+
+            let item = {
+                id: Date.now(),
+                tipo: dbPayload.tipo,
+                esCompleja,
+                serieId: dbPayload.serie_id,
+                dependencia: dep,
+                codOficina: codOfi,
+                codigo: cod,
                 codigoCompleto,
-                nombre: document.getElementById('trd-nombre').value.trim(),
-                sopOriginal: esCompleja ? false : document.getElementById('trd-sop-original').checked,
-                sopCopia: esCompleja ? false : document.getElementById('trd-sop-copia').checked,
-                sopElectronico: esCompleja ? false : document.getElementById('trd-sop-electronico').checked,
-                ag: esCompleja ? '' : (parseInt(document.getElementById('trd-ag').value) || 0),
-                ac: esCompleja ? '' : (parseInt(document.getElementById('trd-ac').value) || 0),
-                disposicion: esCompleja ? '' : document.getElementById('trd-disposicion').value,
+                nombre,
+                sopOriginal: sopOrig,
+                sopCopia: sopCopia,
+                sopElectronico: sopElec,
+                ag,
+                ac,
+                disposicion,
                 tiposDocumentales: tiposDoc,
-                procedimiento: procedimientoTexto
+                procedimiento
             };
 
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('trd', {
-                        method: 'POST',
-                        body: {
-                            tipo: item.tipo,
-                            serie_id: item.serieId,
-                            dependencia: item.dependencia,
-                            cod_oficina: item.codOficina,
-                            codigo: item.codigo,
-                            codigo_completo: item.codigoCompleto,
-                            nombre: item.nombre,
-                            ag: esCompleja ? 0 : item.ag,
-                            ac: esCompleja ? 0 : item.ac,
-                            disposicion: item.disposicion,
-                            tipos_documentales: item.tiposDocumentales,
-                            procedimiento: item.procedimiento
-                        }
-                    });
+                    const rows = await sbRest('trd', { method: 'POST', body: dbPayload });
                     if (Array.isArray(rows) && rows[0]) item.id = rows[0].id;
                 } catch (_) {}
             }
 
             trdDataJerarquica.push(item);
             saveLocalCache();
-            await logAudit('TABLAS TRD', `${esCompleja ? 'SERIE COMPLEJA' : (esSubserie ? 'SUBSERIE' : 'SERIE SIMPLE')}: ${item.codigoCompleto} - ${item.nombre}`);
+            await logAudit('TABLAS TRD', `${trdModoRegistro} ${codigoCompleto} - ${nombre} agregada`);
 
             document.getElementById('trd-codigo').value = '';
             document.getElementById('trd-nombre').value = '';
             document.getElementById('trd-procedimiento').value = '';
             resetInputsTiposDocumentales();
             refreshAllViews();
-
-            if (esCompleja) {
-                cambiarNivelTrd('SUBSERIE');
-                const selPadre = document.getElementById('trd-serie-padre');
-                if (selPadre) selPadre.value = String(item.id);
-                actualizarPreviewCodigoTrd();
-                notify(`Serie Compleja (${item.codigoCompleto}) creada. Ahora registre sus Subseries.`);
-            } else {
-                notify(`${esSubserie ? 'Subserie' : 'Serie Simple'} (${item.codigoCompleto}) guardada en la TRD`);
-            }
+            notify(`${esCompleja ? 'Serie Compleja' : (esSubserie ? 'Subserie' : 'Serie Simple')} guardada en TRD`);
         });
 
         function renderTrd() {
             const depFilter = document.getElementById('trd-filter-dep')?.value || '';
-            const items = depFilter
-                ? trdDataJerarquica.filter(i => i.dependencia === depFilter || i.dependencia === 'Todas las Dependencias')
-                : trdDataJerarquica;
+            const all = Array.isArray(trdDataJerarquica) ? trdDataJerarquica : [];
+            const series = all.filter(i => i.tipo === 'SERIE' && (!depFilter || i.dependencia === depFilter));
 
-            const ordenados = [];
-            items.filter(i => i.tipo === 'SERIE').forEach(serie => {
-                const subseriesHijas = items.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(serie.id));
-                const esCompleja = serie.esCompleja === true || subseriesHijas.length > 0;
-                ordenados.push({ ...serie, esCompleja });
-                subseriesHijas.forEach(sub => ordenados.push({ ...sub, esCompleja: false }));
-            });
-            items.filter(i => i.tipo === 'SUBSERIE' && !ordenados.some(o => String(o.id) === String(i.id)))
-                 .forEach(sub => ordenados.push({ ...sub, esCompleja: false }));
+            let html = '';
+            let totalCount = 0;
 
-            const badge = document.getElementById('trd-count-badge');
-            if (badge) badge.textContent = `${ordenados.length} registro(s) TRD`;
+            const renderTiposDocBullets = (tipos) => {
+                if (!Array.isArray(tipos) || !tipos.length) return '';
+                return `<ul class="mt-1 space-y-0.5 pl-1 text-[11px] font-normal text-slate-700">
+                    ${tipos.map(t => `<li>• ${t}</li>`).join('')}
+                </ul>`;
+            };
 
-            const tbody = document.getElementById('trd-tbody');
-            if (!tbody) return;
+            const renderCheck = (val) => val ? '<strong>X</strong>' : '';
 
-            if (!ordenados.length) {
-                tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series TRD cargadas. Registre una Serie Simple o Serie Compleja arriba.</td></tr>`;
-                return;
-            }
+            series.forEach(s => {
+                totalCount++;
+                const hijas = all.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
+                const esCompleja = hijas.length > 0 || s.esCompleja === true;
 
-            tbody.innerHTML = ordenados.map(i => {
-                const isSerie = i.tipo === 'SERIE';
-                const codSerieCol = isSerie ? (i.codigoCompleto || i.codigo) : '';
-                const codSubCol = !isSerie ? (i.codigoCompleto || i.codigo) : '';
-                const tiposList = Array.isArray(i.tiposDocumentales) ? i.tiposDocumentales : [];
-                const tieneAcciones = !isSerie || !i.esCompleja;
-
-                let html = `
-                    <tr class="${isSerie ? 'bg-slate-100/95 font-bold text-slate-900' : 'bg-white hover:bg-slate-50 font-semibold text-slate-800'}">
-                        <td class="py-2.5 px-2.5 border-r border-slate-200 text-[11px]">
-                            ${isSerie ? `<span class="font-mono text-slate-500 block">${i.codOficina || ''}</span>${i.dependencia}` : ''}
-                        </td>
-                        <td class="py-2.5 px-2 text-center font-mono border-r border-slate-200 text-slate-900">${codSerieCol}</td>
-                        <td class="py-2.5 px-2 text-center font-mono border-r border-slate-200 text-blue-700">${codSubCol}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-200">
-                            ${isSerie
-                                ? `<div class="flex items-center gap-2">
-                                     <span class="uppercase">${i.nombre}</span>
-                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${i.esCompleja ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${i.esCompleja ? 'Serie Compleja' : 'Serie Simple'}</span>
-                                   </div>`
-                                : `<span class="pl-3">${i.nombre}</span>`}
-                        </td>
-                        <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${tieneAcciones && i.sopOriginal !== false ? 'X' : ''}</td>
-                        <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${tieneAcciones && i.sopCopia ? 'X' : ''}</td>
-                        <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${tieneAcciones && i.sopElectronico ? 'X' : ''}</td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200">${tieneAcciones ? i.ag : ''}</td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200">${tieneAcciones ? i.ac : ''}</td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200 font-extrabold text-blue-800">${tieneAcciones ? (i.disposicion || '') : ''}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-200 text-[11px] font-normal text-slate-600 max-w-xs">${tieneAcciones ? (i.procedimiento || '') : ''}</td>
-                        <td class="py-2.5 px-2 text-right">
-                            <button onclick="eliminarTrdItem(${i.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-
-                if (tieneAcciones && tiposList.length) {
-                    html += tiposList.map(tipoDoc => `
-                        <tr class="bg-white text-slate-600 text-[11px]">
-                            <td class="py-1 px-2.5 border-r border-slate-200"></td>
-                            <td class="py-1 px-2 border-r border-slate-200"></td>
-                            <td class="py-1 px-2 border-r border-slate-200"></td>
-                            <td class="py-1 px-3 border-r border-slate-200 pl-7">• ${tipoDoc}</td>
-                            <td class="py-1 px-1.5 border-r border-slate-200"></td>
-                            <td class="py-1 px-1.5 border-r border-slate-200"></td>
-                            <td class="py-1 px-1.5 border-r border-slate-200"></td>
-                            <td class="py-1 px-2 border-r border-slate-200"></td>
-                            <td class="py-1 px-2 border-r border-slate-200"></td>
-                            <td class="py-1 px-2 border-r border-slate-200"></td>
-                            <td class="py-1 px-3 border-r border-slate-200"></td>
-                            <td class="py-1 px-2"></td>
+                if (esCompleja) {
+                    html += `
+                        <tr class="bg-slate-100/90 font-bold text-slate-900 border-t border-slate-300">
+                            <td class="py-2 px-2.5 border-r border-slate-300 text-[11px] font-normal text-slate-700">${s.dependencia}</td>
+                            <td class="py-2 px-2 text-center font-mono text-blue-900 border-r border-slate-300">${s.codigoCompleto || s.codigo}</td>
+                            <td class="py-2 px-2 text-center border-r border-slate-300 text-slate-400">—</td>
+                            <td class="py-2 px-3 border-r border-slate-300">
+                                <span class="uppercase">${s.nombre}</span>
+                                <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-semibold">Serie Compleja</span>
+                            </td>
+                            <td class="py-2 px-1.5 text-center border-r border-slate-300"></td>
+                            <td class="py-2 px-1.5 text-center border-r border-slate-300"></td>
+                            <td class="py-2 px-1.5 text-center border-r border-slate-300"></td>
+                            <td class="py-2 px-2 text-center border-r border-slate-300"></td>
+                            <td class="py-2 px-2 text-center border-r border-slate-300"></td>
+                            <td class="py-2 px-2 text-center border-r border-slate-300"></td>
+                            <td class="py-2 px-3 border-r border-slate-300 text-[10px] font-normal italic text-slate-500">Contenedora (ver subseries)</td>
+                            <td class="py-2 px-2 text-right">
+                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar Serie Compleja"><i class="fas fa-trash"></i></button>
+                            </td>
                         </tr>
-                    `).join('');
+                    `;
+
+                    hijas.forEach(sub => {
+                        totalCount++;
+                        html += `
+                            <tr class="hover:bg-slate-50 bg-white">
+                                <td class="py-2 px-2.5 border-r border-slate-200 text-[11px] text-slate-500">${sub.dependencia}</td>
+                                <td class="py-2 px-2 text-center font-mono text-slate-400 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
+                                <td class="py-2 px-2 text-center font-mono font-bold text-indigo-700 border-r border-slate-200">${sub.codigo}</td>
+                                <td class="py-2 px-3 pl-5 border-r border-slate-200">
+                                    <p class="font-bold text-slate-800">${sub.nombre}</p>
+                                    ${renderTiposDocBullets(sub.tiposDocumentales)}
+                                </td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(sub.sopOriginal !== false)}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(sub.sopCopia)}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(sub.sopElectronico)}</td>
+                                <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${sub.ag}</td>
+                                <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${sub.ac}</td>
+                                <td class="py-2 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-bold text-[10px]">${sub.disposicion}</span></td>
+                                <td class="py-2 px-3 border-r border-slate-200 text-[11px] text-slate-600 max-w-xs">${sub.procedimiento || ''}</td>
+                                <td class="py-2 px-2 text-right">
+                                    <button onclick="eliminarTrdItem(${sub.id})" class="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar Subserie"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    html += `
+                        <tr class="hover:bg-blue-50/30 bg-white border-t border-slate-300">
+                            <td class="py-2 px-2.5 border-r border-slate-200 text-[11px] text-slate-700">${s.dependencia}</td>
+                            <td class="py-2 px-2 text-center font-mono font-bold text-blue-800 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
+                            <td class="py-2 px-2 text-center text-slate-400 border-r border-slate-200">—</td>
+                            <td class="py-2 px-3 border-r border-slate-200">
+                                <p class="font-bold text-slate-900 uppercase">${s.nombre} <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[9px] font-semibold normal-case">Serie Simple</span></p>
+                                ${renderTiposDocBullets(s.tiposDocumentales)}
+                            </td>
+                            <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(s.sopOriginal !== false)}</td>
+                            <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(s.sopCopia)}</td>
+                            <td class="py-2 px-1.5 text-center border-r border-slate-200">${renderCheck(s.sopElectronico)}</td>
+                            <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${s.ag}</td>
+                            <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${s.ac}</td>
+                            <td class="py-2 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold text-[10px]">${s.disposicion}</span></td>
+                            <td class="py-2 px-3 border-r border-slate-200 text-[11px] text-slate-600 max-w-xs">${s.procedimiento || ''}</td>
+                            <td class="py-2 px-2 text-right">
+                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar Serie Simple"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
                 }
-                return html;
-            }).join('');
+            });
+
+            document.getElementById('trd-tbody').innerHTML = html || `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series ni subseries TRD registradas. Crea una Serie Simple, Serie Compleja o importa desde Excel.</td></tr>`;
+            document.getElementById('trd-count-badge').textContent = `${totalCount} registro(s) TRD`;
         }
 
         async function eliminarTrdItem(id) {
+            if (!hasModuleAccess('trd')) { notify('No tiene permisos para eliminar registros TRD', 'error'); return; }
             if (!confirm('¿Eliminar este registro de la TRD?')) return;
             if (state.cloudOnline) {
                 try { await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
@@ -3850,289 +4034,428 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function descargarPlantillaTRDExcel() {
-            const ejemplo = [
+            const rows = [
                 {
-                    Dependencia: 'Talento Humano',
-                    Codigo_Oficina: '100.05',
-                    Nivel: 'SERIE_SIMPLE',
-                    Codigo_Serie: '05',
-                    Codigo_Subserie: '',
-                    Nombre: 'CIRCULARES',
+                    Dependencia: '100.05 TALENTO HUMANO',
+                    Cod_Oficina: '100.05',
+                    Tipo_Registro: 'SERIE_SIMPLE',
+                    Cod_Serie: '05',
+                    Nombre_Serie: 'CIRCULARES',
+                    Cod_Subserie: '',
+                    Nombre_Subserie: '',
+                    Tipos_Documentales: 'Circular Informativa | Circular Normativa',
                     Original: 'X',
                     Copia: '',
                     Electronico: 'X',
-                    Archivo_Gestion: 2,
-                    Archivo_Central: 8,
-                    Disposicion_Final: 'CT',
-                    Tipos_Documentales: 'Circular interna | Circular informativa',
-                    Procedimiento: 'Se conserva en gestión 2 años y se transfiere al Archivo Central.'
+                    AG_Anos: 2,
+                    AC_Anos: 8,
+                    Disposicion: 'CT',
+                    Procedimiento: 'Cumplido el tiempo de retención en Archivo Central se conserva totalmente por su valor histórico.'
                 },
                 {
-                    Dependencia: 'Talento Humano',
-                    Codigo_Oficina: '100.05',
-                    Nivel: 'SERIE_COMPLEJA',
-                    Codigo_Serie: '20',
-                    Codigo_Subserie: '',
-                    Nombre: 'HISTORIAS',
+                    Dependencia: '100.05 TALENTO HUMANO',
+                    Cod_Oficina: '100.05',
+                    Tipo_Registro: 'SERIE_COMPLEJA',
+                    Cod_Serie: '15',
+                    Nombre_Serie: 'CONTRATOS',
+                    Cod_Subserie: '',
+                    Nombre_Subserie: '',
+                    Tipos_Documentales: '',
                     Original: '',
                     Copia: '',
                     Electronico: '',
-                    Archivo_Gestion: '',
-                    Archivo_Central: '',
-                    Disposicion_Final: '',
-                    Tipos_Documentales: '',
+                    AG_Anos: '',
+                    AC_Anos: '',
+                    Disposicion: '',
                     Procedimiento: ''
                 },
                 {
-                    Dependencia: 'Talento Humano',
-                    Codigo_Oficina: '100.05',
-                    Nivel: 'SUBSERIE',
-                    Codigo_Serie: '20',
-                    Codigo_Subserie: '01',
-                    Nombre: 'Historias Laborales',
+                    Dependencia: '100.05 TALENTO HUMANO',
+                    Cod_Oficina: '100.05',
+                    Tipo_Registro: 'SUBSERIE',
+                    Cod_Serie: '15',
+                    Nombre_Serie: 'CONTRATOS',
+                    Cod_Subserie: '02',
+                    Nombre_Subserie: 'Contratos de Prestación de Servicios',
+                    Tipos_Documentales: 'Estudios Previos | Minuta de Contrato | Acta de Inicio | Informe de Supervisión | Acta de Liquidación',
                     Original: 'X',
                     Copia: '',
                     Electronico: '',
-                    Archivo_Gestion: 2,
-                    Archivo_Central: 80,
-                    Disposicion_Final: 'CT',
-                    Tipos_Documentales: 'Contrato de trabajo | Acta de posesión | Afiliaciones seguridad social',
-                    Procedimiento: 'Cumplido el tiempo de retención se conserva totalmente.'
+                    AG_Anos: 2,
+                    AC_Anos: 18,
+                    Disposicion: 'E',
+                    Procedimiento: 'Cumplidos 20 años de retención total se procede a eliminación documental con acta del Comité de Archivo.'
                 }
             ];
-            const ws = XLSX.utils.json_to_sheet(ejemplo);
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD');
             XLSX.writeFile(wb, 'Plantilla_TRD_AGN.xlsx');
         }
 
         function importarTRDExcel(event) {
+            if (!hasModuleAccess('trd')) { notify('No tiene permisos para importar TRD', 'error'); return; }
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
-                    const wb = XLSX.read(e.target.result, { type: 'binary' });
-                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                    let ultimaSerieComplejaId = null;
+                    const wb = XLSX.read(e.target.result, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    let importados = 0;
 
-                    rows.forEach((r, idx) => {
-                        const nivel = String(r.Nivel || r.Tipo || 'SERIE_SIMPLE').trim().toUpperCase();
-                        const codOfi = String(r.Codigo_Oficina || '100.01').trim();
-                        const codSer = String(r.Codigo_Serie || '01').trim();
-                        const codSub = String(r.Codigo_Subserie || '').trim();
-                        const dep = String(r.Dependencia || state.dependencias[0] || 'Dirección General').trim();
+                    for (const r of rows) {
+                        const dep = String(r.Dependencia || state.dependencias[0]).trim();
+                        const codOfi = String(r.Cod_Oficina || '').trim();
+                        const codSerie = String(r.Cod_Serie || '').trim();
+                        const nomSerie = String(r.Nombre_Serie || '').trim().toUpperCase();
+                        const codSub = String(r.Cod_Subserie || '').trim();
+                        const nomSub = String(r.Nombre_Subserie || '').trim();
+                        const tipoReg = String(r.Tipo_Registro || '').trim().toUpperCase();
+                        if (!codSerie || !nomSerie) continue;
 
-                        if (nivel === 'SUBSERIE') {
-                            const padre = trdDataJerarquica.find(s => s.tipo === 'SERIE' && s.codigo === codSer && s.dependencia === dep);
-                            const serieId = padre ? padre.id : ultimaSerieComplejaId;
-                            const codComp = `${codOfi}-${codSer}.${codSub || '01'}`;
-                            trdDataJerarquica.push({
-                                id: Date.now() + idx + 1,
-                                tipo: 'SUBSERIE',
-                                esCompleja: false,
-                                serieId,
-                                dependencia: dep,
-                                codOficina: codOfi,
-                                codigo: codSub || '01',
-                                codigoCompleto: codComp,
-                                nombre: String(r.Nombre || 'Subserie').trim(),
-                                sopOriginal: String(r.Original || '').toUpperCase() === 'X',
-                                sopCopia: String(r.Copia || '').toUpperCase() === 'X',
-                                sopElectronico: String(r.Electronico || '').toUpperCase() === 'X',
-                                ag: Number(r.Archivo_Gestion || 2),
-                                ac: Number(r.Archivo_Central || 8),
-                                disposicion: String(r.Disposicion_Final || 'CT').trim(),
-                                tiposDocumentales: String(r.Tipos_Documentales || '').split('|').map(s => s.trim()).filter(Boolean),
-                                procedimiento: String(r.Procedimiento || '').trim()
-                            });
-                        } else {
-                            const esComp = nivel === 'SERIE_COMPLEJA';
-                            const idSerie = Date.now() + idx + 1;
-                            if (esComp) ultimaSerieComplejaId = idSerie;
-                            trdDataJerarquica.push({
-                                id: idSerie,
+                        const tiposDocRaw = String(r.Tipos_Documentales || '').trim();
+                        const tiposDocumentales = tiposDocRaw ? tiposDocRaw.split('|').map(t => t.trim()).filter(Boolean) : [];
+                        const sopOrig = String(r.Original || 'X').trim().toUpperCase() === 'X';
+                        const sopCopia = String(r.Copia || '').trim().toUpperCase() === 'X';
+                        const sopElec = String(r.Electronico || '').trim().toUpperCase() === 'X';
+                        const esComplejaFila = tipoReg === 'SERIE_COMPLEJA' || (Boolean(codSub && nomSub));
+
+                        const codCompletoSerie = codOfi ? `${codOfi}-${codSerie}` : codSerie;
+                        let serieObj = trdDataJerarquica.find(s => s.tipo === 'SERIE' && s.codigoCompleto === codCompletoSerie && s.dependencia === dep);
+
+                        if (!serieObj) {
+                            serieObj = {
+                                id: Date.now() + Math.floor(Math.random() * 100000),
                                 tipo: 'SERIE',
-                                esCompleja: esComp,
+                                esCompleja: esComplejaFila,
                                 serieId: null,
                                 dependencia: dep,
                                 codOficina: codOfi,
-                                codigo: codSer,
-                                codigoCompleto: `${codOfi}-${codSer}`,
-                                nombre: String(r.Nombre || 'Serie').trim(),
-                                sopOriginal: esComp ? false : String(r.Original || 'X').toUpperCase() === 'X',
-                                sopCopia: esComp ? false : String(r.Copia || '').toUpperCase() === 'X',
-                                sopElectronico: esComp ? false : String(r.Electronico || '').toUpperCase() === 'X',
-                                ag: esComp ? '' : Number(r.Archivo_Gestion || 2),
-                                ac: esComp ? '' : Number(r.Archivo_Central || 8),
-                                disposicion: esComp ? '' : String(r.Disposicion_Final || 'CT').trim(),
-                                tiposDocumentales: esComp ? [] : String(r.Tipos_Documentales || '').split('|').map(s => s.trim()).filter(Boolean),
-                                procedimiento: esComp ? '' : String(r.Procedimiento || '').trim()
-                            });
+                                codigo: codSerie,
+                                codigoCompleto: codCompletoSerie,
+                                nombre: nomSerie,
+                                sopOriginal: esComplejaFila ? false : sopOrig,
+                                sopCopia: esComplejaFila ? false : sopCopia,
+                                sopElectronico: esComplejaFila ? false : sopElec,
+                                ag: esComplejaFila ? 0 : (Number(r.AG_Anos) || 2),
+                                ac: esComplejaFila ? 0 : (Number(r.AC_Anos) || 8),
+                                disposicion: esComplejaFila ? '' : String(r.Disposicion || 'CT').trim(),
+                                tiposDocumentales: esComplejaFila ? [] : tiposDocumentales,
+                                procedimiento: esComplejaFila ? '' : String(r.Procedimiento || '').trim()
+                            };
+                            trdDataJerarquica.push(serieObj);
+                            importados++;
                         }
-                    });
+
+                        if (codSub && nomSub) {
+                            serieObj.esCompleja = true;
+                            trdDataJerarquica.push({
+                                id: Date.now() + Math.floor(Math.random() * 100000) + 1,
+                                tipo: 'SUBSERIE',
+                                serieId: serieObj.id,
+                                dependencia: dep,
+                                codOficina: codOfi,
+                                codigo: codSub,
+                                codigoCompleto: `${codCompletoSerie}.${codSub}`,
+                                nombre: nomSub,
+                                sopOriginal: sopOrig,
+                                sopCopia: sopCopia,
+                                sopElectronico: sopElec,
+                                ag: Number(r.AG_Anos) || 2,
+                                ac: Number(r.AC_Anos) || 8,
+                                disposicion: String(r.Disposicion || 'CT').trim(),
+                                tiposDocumentales,
+                                procedimiento: String(r.Procedimiento || '').trim()
+                            });
+                            importados++;
+                        }
+                    }
 
                     saveLocalCache();
+                    await logAudit('IMPORTACIÓN TRD', `${importados} registros TRD importados desde Excel`);
                     refreshAllViews();
-                    notify(`Importadas ${rows.length} filas de la TRD desde Excel`);
+                    notify(`${importados} registros TRD importados correctamente`);
                 } catch (_) {
-                    notify('Error al leer el archivo Excel de TRD', 'error');
+                    notify('Error al leer el archivo Excel TRD', 'error');
                 }
+                event.target.value = '';
             };
-            reader.readAsBinaryString(file);
-            event.target.value = '';
+            reader.readAsArrayBuffer(file);
         }
 
-        async function exportTrdPDF() {
+        function exportTrdPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
-            const c = state.config;
-            const logoData = await loadImageAsDataURL(c.logo_url);
-            if (logoData) doc.addImage(logoData, 'PNG', 14, 10, 18, 18);
-
+            const c = state.config || {};
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 16, { align: 'center' });
-            doc.setFontSize(9.5);
-            doc.text('TABLA DE RETENCIÓN DOCUMENTAL (TRD) — ACUERDO 004 DE 2019 (AGN)', 140, 22, { align: 'center' });
+            doc.text(`${(c.nombre_entidad || 'ENTIDAD').toUpperCase()} — TABLA DE RETENCIÓN DOCUMENTAL (TRD)`, 140, 14, { align: 'center' });
 
-            const depFilter = document.getElementById('trd-filter-dep')?.value || '';
-            const items = depFilter
-                ? trdDataJerarquica.filter(i => i.dependencia === depFilter || i.dependencia === 'Todas las Dependencias')
-                : trdDataJerarquica;
+            const body = [];
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
+            series.forEach(s => {
+                const hijas = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
+                const esCompleja = hijas.length > 0 || s.esCompleja === true;
 
-            const bodyRows = [];
-            items.filter(i => i.tipo === 'SERIE').forEach(serie => {
-                const hijas = items.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(serie.id));
-                const esComp = serie.esCompleja === true || hijas.length > 0;
-                const tiposSerie = (!esComp && Array.isArray(serie.tiposDocumentales) && serie.tiposDocumentales.length)
-                    ? '\n' + serie.tiposDocumentales.map(t => `  • ${t}`).join('\n')
-                    : '';
-
-                bodyRows.push([
-                    `${serie.codOficina || ''} ${serie.dependencia}`,
-                    serie.codigoCompleto || serie.codigo,
-                    '',
-                    `${serie.nombre.toUpperCase()}${tiposSerie}`,
-                    !esComp && serie.sopOriginal !== false ? 'X' : '',
-                    !esComp && serie.sopCopia ? 'X' : '',
-                    !esComp && serie.sopElectronico ? 'X' : '',
-                    !esComp ? serie.ag : '',
-                    !esComp ? serie.ac : '',
-                    !esComp ? serie.disposicion : '',
-                    !esComp ? (serie.procedimiento || '') : ''
-                ]);
-
-                hijas.forEach(sub => {
-                    const tiposSub = (Array.isArray(sub.tiposDocumentales) && sub.tiposDocumentales.length)
-                        ? '\n' + sub.tiposDocumentales.map(t => `    • ${t}`).join('\n')
-                        : '';
-                    bodyRows.push([
+                if (esCompleja) {
+                    body.push([
+                        s.dependencia,
+                        s.codigoCompleto || s.codigo,
                         '',
-                        '',
-                        sub.codigoCompleto || sub.codigo,
-                        `  ${sub.nombre}${tiposSub}`,
-                        sub.sopOriginal !== false ? 'X' : '',
-                        sub.sopCopia ? 'X' : '',
-                        sub.sopElectronico ? 'X' : '',
-                        sub.ag,
-                        sub.ac,
-                        sub.disposicion,
-                        sub.procedimiento || ''
+                        s.nombre.toUpperCase(),
+                        '', '', '', '', '', '',
+                        ''
                     ]);
-                });
+                    hijas.forEach(sub => {
+                        const tiposStr = (sub.tiposDocumentales || []).map(t => `• ${t}`).join('\n');
+                        body.push([
+                            sub.dependencia,
+                            '',
+                            sub.codigo,
+                            `${sub.nombre}${tiposStr ? '\n' + tiposStr : ''}`,
+                            sub.sopOriginal !== false ? 'X' : '',
+                            sub.sopCopia ? 'X' : '',
+                            sub.sopElectronico ? 'X' : '',
+                            sub.ag,
+                            sub.ac,
+                            sub.disposicion,
+                            sub.procedimiento || ''
+                        ]);
+                    });
+                } else {
+                    const tiposStr = (s.tiposDocumentales || []).map(t => `• ${t}`).join('\n');
+                    body.push([
+                        s.dependencia,
+                        s.codigoCompleto || s.codigo,
+                        '',
+                        `${s.nombre.toUpperCase()}${tiposStr ? '\n' + tiposStr : ''}`,
+                        s.sopOriginal !== false ? 'X' : '',
+                        s.sopCopia ? 'X' : '',
+                        s.sopElectronico ? 'X' : '',
+                        s.ag,
+                        s.ac,
+                        s.disposicion,
+                        s.procedimiento || ''
+                    ]);
+                }
             });
 
             doc.autoTable({
-                startY: 32,
+                startY: 20,
                 styles: { fontSize: 7, cellPadding: 1.8 },
                 headStyles: { fillColor: [15, 23, 42] },
-                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub.', 'Series, Subseries y Tipos Documentales', 'Orig.', 'Copia', 'Elect.', 'A.G.', 'A.C.', 'Disp.', 'Procedimiento']],
-                body: bodyRows
+                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub.', 'Series, Subseries y Tipos Documentales', 'Orig.', 'Copia', 'Elect.', 'AG', 'AC', 'Disp.', 'Procedimiento']],
+                body
             });
-
-            doc.save(`TRD_Oficial_${depFilter || 'Consolidada'}.pdf`);
+            doc.save('Tabla_Retencion_Documental_TRD.pdf');
         }
 
         // =========================================================================
-        // USUARIOS, OFICINAS, MARCA BLANCA Y GOBERNANZA ANUAL
+        // USUARIOS, OFICINAS Y ASIGNACIÓN DE PERMISOS POR MÓDULOS
         // =========================================================================
         document.getElementById('form-add-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const val = document.getElementById('new-dep-name').value.trim();
-            if (!val || state.dependencias.includes(val)) return;
-            state.dependencias.push(val);
-            saveLocalCache();
-            await logAudit('OFICINAS', `Dependencia creada: ${val}`);
-            e.target.reset();
-            refreshAllViews();
-            notify('Oficina productora agregada');
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para gestionar oficinas', 'error'); return; }
+            const name = document.getElementById('new-dep-name').value.trim();
+            if (name && !state.dependencias.includes(name)) {
+                state.dependencias.push(name);
+                saveLocalCache();
+                await logAudit('OFICINAS', `Oficina creada: ${name}`);
+                e.target.reset();
+                refreshAllViews();
+                notify('Oficina productora agregada');
+            }
         });
 
-        function removeDependencia(dep) {
-            if (state.dependencias.length <= 1) return;
-            state.dependencias = state.dependencias.filter(d => d !== dep);
+        function renderDependencias() {
+            document.getElementById('lista-dependencias').innerHTML = state.dependencias.map((d, idx) => `
+                <li class="py-2.5 flex items-center justify-between">
+                    <span class="font-semibold text-slate-700">${d}</span>
+                    ${idx > 2 ? `<button onclick="removeDep('${d}')" class="text-red-500 hover:underline text-[11px]">Quitar</button>` : '<span class="text-[10px] text-slate-400">Base</span>'}
+                </li>
+            `).join('');
+        }
+
+        function removeDep(name) {
+            if (!hasModuleAccess('usuarios')) return;
+            state.dependencias = state.dependencias.filter(d => d !== name);
             saveLocalCache();
             refreshAllViews();
         }
 
         document.getElementById('form-add-user').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nuevo = {
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para crear usuarios', 'error'); return; }
+
+            const modulosSeleccionados = getSelectedModulesFromContainer('create-modulos-grid');
+            if (!modulosSeleccionados.length) {
+                notify('Debe asignar al menos un módulo autorizado al nuevo usuario', 'error');
+                return;
+            }
+
+            const usernameNuevo = document.getElementById('usr-username').value.trim();
+            if (state.usuarios.some(u => String(u.username || '').toLowerCase() === usernameNuevo.toLowerCase())) {
+                notify('Ya existe un usuario con ese nombre de ingreso', 'error');
+                return;
+            }
+
+            const payload = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
-                username: document.getElementById('usr-username').value.trim().toLowerCase(),
+                username: usernameNuevo,
                 password: document.getElementById('usr-pass').value.trim(),
                 rol: document.getElementById('usr-rol').value,
-                dependencia: document.getElementById('usr-dep').value
+                dependencia: document.getElementById('usr-dep').value,
+                modulos: modulosSeleccionados
             };
-            let saved = { id: Date.now(), ...nuevo };
+
+            let u = { id: Date.now(), ...payload };
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('usuarios', { method: 'POST', body: nuevo });
-                    if (Array.isArray(rows) && rows[0]) saved = normalizeUserRow(rows[0]);
-                } catch (_) {}
+                    const rows = await sbRest('usuarios', { method: 'POST', body: payload });
+                    if (Array.isArray(rows) && rows[0]) u = normalizeUserRow({ ...rows[0], modulos: modulosSeleccionados });
+                } catch (err) {
+                    // Respaldo compatible si la columna modulos aún no se ha añadido en Supabase
+                    try {
+                        const { modulos, ...fallbackPayload } = payload;
+                        const rowsFallback = await sbRest('usuarios', { method: 'POST', body: fallbackPayload });
+                        if (Array.isArray(rowsFallback) && rowsFallback[0]) {
+                            u = normalizeUserRow({ ...rowsFallback[0], modulos: modulosSeleccionados });
+                        }
+                    } catch (_) {}
+                }
             }
-            state.usuarios.push(saved);
+
+            state.usuarios.push(u);
             saveLocalCache();
-            await logAudit('USUARIOS', `Usuario creado: ${nuevo.username} (${nuevo.rol})`);
+            await logAudit('USUARIOS', `Usuario ${u.username} (${u.rol}) creado con ${modulosSeleccionados.length} módulo(s) asignado(s)`);
             e.target.reset();
-            refreshAllViews();
-            notify('Usuario registrado correctamente');
+            preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
+            renderUsuarios();
+            notify(`Usuario ${u.username} creado con permisos asignados`);
         });
 
-        async function deleteUsuario(id) {
-            if (state.usuarios.length <= 1) return;
+        function renderUsuarios() {
+            const modMap = Object.fromEntries(SYSTEM_MODULES.map(m => [m.id, m.label]));
+            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => {
+                const allowed = getUserAllowedModules(u);
+                const badgesHtml = allowed.length === SYSTEM_MODULES.length
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Todos los módulos (${allowed.length})</span>`
+                    : `<div class="flex flex-wrap gap-1 max-w-xs">
+                        ${allowed.map(id => `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-semibold">${modMap[id] || id}</span>`).join('')}
+                       </div>`;
+
+                const isRootAdmin = String(u.username || '').toLowerCase() === 'admin';
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
+                        <td class="py-2.5 px-3 font-mono">${u.username}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${u.rol}</span></td>
+                        <td class="py-2.5 px-3">${u.dependencia}</td>
+                        <td class="py-2.5 px-3">${badgesHtml}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
+                            ${!isRootAdmin ? `
+                                <button type="button" onclick="openModalEditarPermisos(${u.id})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-[11px]">
+                                    <i class="fas fa-key mr-1"></i>Permisos
+                                </button>
+                                <button type="button" onclick="deleteUser(${u.id})" class="text-red-500 hover:underline text-[11px]">Eliminar</button>
+                            ` : '<span class="text-[10px] text-slate-400">Acceso Total</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openModalEditarPermisos(userId) {
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para editar usuarios', 'error'); return; }
+            const usr = state.usuarios.find(u => String(u.id) === String(userId));
+            if (!usr) return;
+
+            document.getElementById('edit-perm-user-id').value = usr.id;
+            document.getElementById('modal-perm-sub').textContent = `Usuario: ${usr.nombre} (${usr.username})`;
+            document.getElementById('edit-perm-rol').value = usr.rol || 'OFICINA';
+            document.getElementById('edit-perm-dep').value = usr.dependencia || state.dependencias[0];
+
+            const currentAllowed = getUserAllowedModules(usr);
+            renderModuleCheckboxes('edit-modulos-grid', currentAllowed);
+
+            const modal = document.getElementById('modal-editar-permisos');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModalEditarPermisos() {
+            const modal = document.getElementById('modal-editar-permisos');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('form-editar-permisos').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para actualizar permisos', 'error'); return; }
+
+            const userId = document.getElementById('edit-perm-user-id').value;
+            const usr = state.usuarios.find(u => String(u.id) === String(userId));
+            if (!usr) return;
+
+            const modulosSeleccionados = getSelectedModulesFromContainer('edit-modulos-grid');
+            if (!modulosSeleccionados.length) {
+                notify('Debe dejar al menos un módulo habilitado para este usuario', 'error');
+                return;
+            }
+
+            const nuevoRol = document.getElementById('edit-perm-rol').value;
+            const nuevaDep = document.getElementById('edit-perm-dep').value;
+            const updates = {
+                rol: nuevoRol,
+                dependencia: nuevaDep,
+                modulos: modulosSeleccionados
+            };
+
+            if (state.cloudOnline) {
+                try {
+                    await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${userId}`, body: updates });
+                } catch (_) {
+                    try {
+                        await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${userId}`, body: { rol: nuevoRol, dependencia: nuevaDep } });
+                    } catch (_) {}
+                }
+            }
+
+            usr.rol = nuevoRol;
+            usr.dependencia = nuevaDep;
+            usr.modulos = modulosSeleccionados;
+            saveLocalCache();
+
+            if (state.currentUser && String(state.currentUser.id) === String(usr.id)) {
+                Object.assign(state.currentUser, updates);
+                applyUserModulePermissions();
+            }
+
+            await logAudit('PERMISOS USUARIO', `Permisos actualizados para ${usr.username}: ${modulosSeleccionados.join(', ')}`);
+            closeModalEditarPermisos();
+            renderUsuarios();
+            notify(`Permisos actualizados correctamente para ${usr.username}`);
+        });
+
+        async function deleteUser(id) {
+            if (!hasModuleAccess('usuarios')) return;
+            if (!confirm('¿Eliminar usuario?')) return;
             if (state.cloudOnline) {
                 try { await sbRest('usuarios', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
             }
-            state.usuarios = state.usuarios.filter(u => u.id !== id);
+            state.usuarios = state.usuarios.filter(u => String(u.id) !== String(id));
             saveLocalCache();
-            refreshAllViews();
+            renderUsuarios();
         }
 
-        function renderUsuarios() {
-            document.getElementById('lista-dependencias').innerHTML = state.dependencias.map(d => `
-                <li class="py-2.5 flex items-center justify-between">
-                    <span class="font-medium text-slate-700">${d}</span>
-                    <button onclick="removeDependencia('${d.replace(/'/g, "\\'")}')" class="text-red-500 hover:text-red-700 text-xs"><i class="fas fa-times"></i></button>
-                </li>
-            `).join('');
-
-            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
-                    <td class="py-2.5 px-3 font-mono">${u.username}</td>
-                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">${u.rol}</span></td>
-                    <td class="py-2.5 px-3 text-slate-600">${u.dependencia}</td>
-                    <td class="py-2.5 px-3 text-right">
-                        ${u.username !== 'admin' ? `<button onclick="deleteUsuario(${u.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>` : ''}
-                    </td>
-                </tr>
-            `).join('');
-        }
-
+        // =========================================================================
+        // MARCA BLANCA Y GOBERNANZA ANUAL
+        // =========================================================================
         document.getElementById('form-marca').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!hasModuleAccess('marca')) { notify('No tiene permisos para modificar Marca Blanca', 'error'); return; }
             const logoFile = document.getElementById('cfg-logo-file').files[0];
             const firmaFile = document.getElementById('cfg-firma-file').files[0];
 
@@ -4141,7 +4464,7 @@ ON CONFLICT (username) DO NOTHING;`;
             if (logoFile) logoUrl = await uploadFileToStorage(logoFile, 'branding') || logoUrl;
             if (firmaFile) firmaUrl = await uploadFileToStorage(firmaFile, 'branding') || firmaUrl;
 
-            const updated = {
+            const updates = {
                 id: 1,
                 nombre_entidad: document.getElementById('cfg-nombre').value.trim(),
                 subtitulo: document.getElementById('cfg-subtitulo').value.trim(),
@@ -4153,105 +4476,124 @@ ON CONFLICT (username) DO NOTHING;`;
                 firma_url: firmaUrl
             };
 
-            Object.assign(state.config, updated);
             if (state.cloudOnline) {
                 try {
-                    await sbRest('configuracion', {
-                        method: 'POST',
-                        query: 'on_conflict=id',
-                        body: updated
-                    });
+                    const existing = await sbRest('configuracion', { query: 'select=id&limit=1' });
+                    if (Array.isArray(existing) && existing.length > 0) {
+                        await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: updates });
+                    } else {
+                        await sbRest('configuracion', { method: 'POST', body: updates });
+                    }
                 } catch (_) {}
             }
+
+            Object.assign(state.config, updates);
             saveLocalCache();
             applyBranding();
-            await logAudit('MARCA BLANCA', `Configuración actualizada para ${updated.nombre_entidad}`);
+            await logAudit('MARCA BLANCA', 'Actualización de identidad institucional');
             notify('Identidad institucional actualizada');
         });
 
-        async function generarCopiaRespaldoTotal(nombreArchivoPersonalizado = null) {
+        async function generarCopiaRespaldoTotal(nombreArchivoPersonalizado = '') {
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ Info: 'Sin radicados' }]), 'Radicados');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ Info: 'Sin registros FUID' }]), 'Inventario_FUID');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ Info: 'Sin préstamos' }]), 'Prestamos');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ Info: 'Sin TRD' }]), 'TRD');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ Info: 'Sin auditoría' }]), 'Auditoria');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados), 'Radicados');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid), 'Inventario_FUID');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos), 'Prestamos');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica), 'Tablas_TRD');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria), 'Auditoria_Ley594');
 
-            const fechaHoy = new Date().toISOString().split('T')[0];
-            const nombreFile = nombreArchivoPersonalizado || `Respaldo_Maestro_SGD_${state.vigenciaActiva}_${fechaHoy}.xlsx`;
-            XLSX.writeFile(wb, nombreFile);
-
-            await logAudit('RESPALDO MAESTRO', `Copia de seguridad descargada: ${nombreFile}`);
-            notify('Copia de respaldo descargada en Excel');
+            const stamp = new Date().toISOString().split('T')[0];
+            const filename = nombreArchivoPersonalizado || `Respaldo_SGD_Vigencia_${state.vigenciaActiva}_${stamp}.xlsx`;
+            XLSX.writeFile(wb, filename);
+            await logAudit('RESPALDO MAESTRO', `Copia de respaldo descargada (${filename})`);
+            notify('Copia de respaldo maestro descargada con éxito');
         }
 
         async function ejecutarCierreVigenciaAnual() {
-            const anioActual = state.vigenciaActiva || new Date().getFullYear();
-            const nuevoAnio = anioActual + 1;
-
+            if (!hasModuleAccess('marca')) { notify('No tiene permisos para cierre de vigencia', 'error'); return; }
+            const anioActual = state.vigenciaActiva;
+            const anioSiguiente = anioActual + 1;
             const ok = confirm(
-                `CIERRE OFICIAL DE VIGENCIA ${anioActual} (31 DE DICIEMBRE) Y APERTURA ${nuevoAnio} (1 DE ENERO)\n\n` +
-                `Al confirmar se realizará automáticamente:\n` +
-                `1. Descarga de la Copia Histórica Completa a 31 de diciembre de ${anioActual}.\n` +
-                `2. Reinicio del consecutivo de radicación a RAD-${nuevoAnio}-0001.\n` +
-                `3. Limpieza de bandeja de radicados cerrados para iniciar vigencia 1 de enero de ${nuevoAnio} (conservando TRD, usuarios, oficinas, marca e inventario FUID).\n\n` +
-                `¿Desea ejecutar el cierre anual ahora?`
+                `CIERRE OFICIAL DE VIGENCIA ${anioActual} (31 DE DICIEMBRE) Y APERTURA ${anioSiguiente} (1 DE ENERO)\n\n` +
+                `• Se descargará primero el respaldo completo de la vigencia ${anioActual}.\n` +
+                `• Se cerrará el consecutivo RAD-${anioActual} y abrirá RAD-${anioSiguiente}-0001 al 1 de enero.\n\n` +
+                `¿Desea ejecutar el cierre de vigencia ahora?`
             );
             if (!ok) return;
 
-            await generarCopiaRespaldoTotal(`Cierre_Vigencia_31_Dic_${anioActual}.xlsx`);
+            await generarCopiaRespaldoTotal(`Cierre_Vigencia_${anioActual}_31Dic.xlsx`);
 
-            if (state.cloudOnline) {
-                try { await sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }); } catch (_) {}
-            }
+            state.radicados = state.radicados.map(r => {
+                if (r.estado === 'Pendiente' || r.estado === 'En Trámite') {
+                    return {
+                        ...r,
+                        estado: 'Archivado / Destino Final',
+                        destino_final: `Cerrado por cierre de vigencia ${anioActual} (31/12/${anioActual})`,
+                        trazabilidad: [...ensureTraza(r), {
+                            fecha: `${anioActual}-12-31 23:59`,
+                            origen: r.dependencia,
+                            destino: 'Archivo de Gestión Vigencia Cerrada',
+                            accion: `Cierre de Vigencia ${anioActual}`,
+                            usuario: state.currentUser?.nombre || 'Administrador',
+                            observacion: `Cierre anual automático 31 de diciembre de ${anioActual}.`
+                        }]
+                    };
+                }
+                return r;
+            });
 
-            state.radicados = [];
-            state.vigenciaActiva = nuevoAnio;
-            localStorage.setItem('sgd_vigencia_activa', String(nuevoAnio));
+            state.vigenciaActiva = anioSiguiente;
+            localStorage.setItem('sgd_vigencia_activa', String(anioSiguiente));
             saveLocalCache();
+            await logAudit('CIERRE DE VIGENCIA', `Cierre 31/12/${anioActual} y apertura 01/01/${anioSiguiente}`);
             applyBranding();
             refreshAllViews();
-
-            await logAudit('CIERRE ANUAL', `Cierre 31-Dic-${anioActual} ejecutado. Apertura vigencia 01-Ene-${nuevoAnio} (RAD-${nuevoAnio}-0001)`);
-            notify(`Vigencia ${anioActual} cerrada. Sistema listo en 01-Ene-${nuevoAnio} (RAD-${nuevoAnio}-0001)`);
+            notify(`Vigencia ${anioActual} cerrada (31 Dic). Nueva vigencia ${anioSiguiente} abierta (1 Ene).`);
         }
 
         async function restablecerSistemaDesdeCeros() {
-            const ok = confirm(
-                '⚠️ RESTABLECER SISTEMA DESDE CEROS (LIMPIEZA DE DATOS PILOTO)\n\n' +
-                'Esta acción eliminará todos los Radicados, Inventario FUID, Préstamos, Series TRD y Bitácora de Auditoría.\n' +
-                'Se conservará únicamente su usuario Administrador, Oficinas y Marca Blanca.\n\n' +
-                '¿Está seguro de restablecer el sistema desde ceros?'
+            if (!hasModuleAccess('marca')) { notify('No tiene permisos para restablecer el sistema', 'error'); return; }
+            const confirm1 = confirm(
+                `⚠️ RESTABLECER SISTEMA DESDE CEROS\n\n` +
+                `Esta acción eliminará TODOS los radicados, registros del FUID, préstamos, tablas TRD cargadas y bitácora para arrancar la operación desde ceros.\n` +
+                `(Se conservará tu usuario administrador y la configuración de marca).\n\n` +
+                `¿Desea continuar?`
             );
-            if (!ok) return;
+            if (!confirm1) return;
+
+            await generarCopiaRespaldoTotal(`Respaldo_Previo_Reinicio_${new Date().toISOString().split('T')[0]}.xlsx`);
 
             if (state.cloudOnline) {
                 try {
-                    await Promise.all([
-                        sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
-                        sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
-                        sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
-                        sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
-                        sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {})
-                    ]);
+                    await sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' });
+                    await sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' });
+                    await sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' });
+                    await sbRest('trd', { method: 'DELETE', query: 'id=gt.0' });
+                    await sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' });
                 } catch (_) {}
             }
 
             state.radicados = [];
             state.fuid = [];
             state.prestamos = [];
+            state.trd = [];
             trdDataJerarquica = [];
             state.auditoria = [];
+            state.vigenciaActiva = new Date().getFullYear();
+            localStorage.setItem('sgd_vigencia_activa', String(state.vigenciaActiva));
+
             saveLocalCache();
+            await logAudit('REINICIO DESDE CEROS', 'Sistema restablecido en ceros para inicio de producción');
+            applyBranding();
             refreshAllViews();
-            notify('Sistema restablecido desde ceros. Listo para operación real.');
+            notify('Sistema restablecido desde ceros. Listo para iniciar operación limpia.');
         }
 
         function renderAuditoria() {
             document.getElementById('auditoria-tbody').innerHTML = state.auditoria.length ? state.auditoria.map(a => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2 px-3 font-mono text-slate-500">${a.fecha}</td>
-                    <td class="py-2 px-3 font-bold text-slate-700">${a.usuario}</td>
+                <tr>
+                    <td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">${a.fecha}</td>
+                    <td class="py-2 px-3 font-bold">${a.usuario}</td>
                     <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${a.modulo}</span></td>
                     <td class="py-2 px-3 text-slate-600">${a.detalle}</td>
                 </tr>
@@ -4259,7 +4601,7 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         // =========================================================================
-        // INICIALIZACIÓN SEGURA Y RÁPIDA AL CARGAR LA PÁGINA
+        // INICIALIZACIÓN
         // =========================================================================
         function refreshAllViews() {
             populateSelects();
@@ -4269,6 +4611,7 @@ ON CONFLICT (username) DO NOTHING;`;
             renderFuid();
             renderPrestamos();
             renderTrd();
+            renderDependencias();
             renderUsuarios();
             renderAuditoria();
         }
@@ -4279,6 +4622,7 @@ ON CONFLICT (username) DO NOTHING;`;
             applyBranding();
             resetInputsTiposDocumentales();
             cambiarNivelTrd('SERIE_SIMPLE');
+            preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
             refreshAllViews();
             await verificarYConectarSupabase(false);
         });
