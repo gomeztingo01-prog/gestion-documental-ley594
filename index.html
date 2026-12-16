@@ -628,64 +628,134 @@
                     </div>
                 </section>
 
-                <!-- 5. CONSULTA Y PRÉSTAMOS -->
+                <!-- 5. CONSULTA Y PRÉSTAMOS (FORMULARIO ORIGINAL RESTAURADO) -->
                 <section id="view-prestamos" class="view-section hidden space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div>
-                                <h2 class="text-base font-extrabold text-slate-800">Control de Consulta y Préstamo de Documentos</h2>
-                                <p class="text-xs text-slate-500">Trazabilidad topográfica y control de devoluciones entre Oficinas y Archivo Central</p>
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">PROCEDIMIENTO CONSULTA, PRÉSTAMO Y DEVOLUCIÓN • ARCHIVO DE GESTIÓN Y CENTRAL</p>
+                                <h2 class="text-base font-extrabold text-slate-800 mt-0.5">Formato de Consulta, Préstamo y Devolución de Documentos</h2>
+                                <p class="text-xs text-slate-500">Los campos de entrega, devolución y ubicación topográfica son gestionados por Archivo / Gestión Documental</p>
                             </div>
                             <div class="flex gap-2">
-                                <button onclick="exportPrestamosPDF()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
-                                    <i class="fas fa-file-pdf"></i> Planilla PDF
+                                <button type="button" onclick="exportPrestamosExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fas fa-file-excel"></i> Formato Excel
                                 </button>
-                                <button onclick="exportPrestamosExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-                                    <i class="fas fa-file-excel"></i> Excel
+                                <button type="button" onclick="exportPrestamosPDF()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+                                    <i class="fas fa-file-pdf"></i> Planilla PDF
                                 </button>
                             </div>
                         </div>
 
-                        <form id="form-prestamo" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Orden</label>
-                                <input type="text" id="prest-orden" readonly value="001" class="w-full px-3 py-2 bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold">
+                        <form id="form-prestamo" class="space-y-4">
+                            <!-- BLOQUE 1: DATOS DE SOLICITUD DEL EXPEDIENTE / DOCUMENTO -->
+                            <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200 space-y-3.5">
+                                <p class="text-[11px] font-extrabold text-slate-700 uppercase flex items-center gap-1.5">
+                                    <i class="fas fa-file-signature text-blue-600"></i> 1. DATOS DE SOLICITUD DEL EXPEDIENTE / DOCUMENTO
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Orden</label>
+                                        <input type="text" id="prest-orden" readonly value="001" class="w-full px-3 py-2 bg-slate-200/70 border border-slate-300 rounded-lg text-xs font-mono font-bold text-slate-700">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del Expediente / Serie *</label>
+                                        <input type="text" id="prest-asunto" list="prest-series-datalist" required placeholder="Ej: Historias Laborales / Contratos" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                        <datalist id="prest-series-datalist"></datalist>
+                                        <input type="hidden" id="prest-serie" value="">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Documento / Carpeta *</label>
+                                        <input type="text" id="prest-doc-carpeta" required placeholder="Ej: Carpeta 014 / Rad-2026-001" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Dependencia Solicitante *</label>
+                                        <select id="prest-dep" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500"></select>
+                                    </div>
+
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre Funcionario Solicitante *</label>
+                                        <input type="text" id="prest-solicitante" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Solicitud *</label>
+                                        <input type="date" id="prest-fecha-sol" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div class="md:col-span-3 grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Folio Desde</label>
+                                            <input type="number" id="prest-folio-desde" min="1" value="1" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Folio Hasta</label>
+                                            <input type="number" id="prest-folio-hasta" min="1" value="1" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tomos</label>
+                                            <input type="number" id="prest-tomos" min="1" value="1" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Prevista Devolución *</label>
+                                        <input type="date" id="prest-fecha-dev" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Dependencia Solicitante *</label>
-                                <select id="prest-dep" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none"></select>
+
+                            <!-- BLOQUE 2: USO EXCLUSIVO GESTIÓN ADMINISTRATIVA Y DOCUMENTAL -->
+                            <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200 space-y-3.5">
+                                <p class="text-[11px] font-extrabold text-slate-700 uppercase flex items-center gap-1.5">
+                                    <i class="fas fa-lock text-slate-500"></i> 2. USO EXCLUSIVO GESTIÓN ADMINISTRATIVA Y DOCUMENTAL (ENTREGA Y UBICACIÓN TOPOGRÁFICA)
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Servicio Prestado</label>
+                                        <select id="prest-servicio" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                            <option value="Préstamo Físico">Préstamo Físico</option>
+                                            <option value="Consulta en Sala">Consulta en Sala</option>
+                                            <option value="Copia Digital / Reprografía">Copia Digital / Reprografía</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Funcionario que Entrega</label>
+                                        <input type="text" id="prest-entrega-func" placeholder="Nombre archivista" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Entrega del Servicio</label>
+                                        <input type="date" id="prest-fecha-entrega" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                    </div>
+                                    <div class="md:col-span-3 grid grid-cols-5 gap-1.5">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Bod.</label>
+                                            <input type="text" id="prest-bod" placeholder="B1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs text-center outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Cuer.</label>
+                                            <input type="text" id="prest-cuer" placeholder="C1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs text-center outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Torre</label>
+                                            <input type="text" id="prest-torre" placeholder="T1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs text-center outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Piso</label>
+                                            <input type="text" id="prest-piso" placeholder="P1" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs text-center outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-600 mb-1">Caja</label>
+                                            <input type="text" id="prest-caja-topo" placeholder="01" class="w-full px-1.5 py-2 bg-white border border-slate-300 rounded-lg text-xs text-center outline-none">
+                                        </div>
+                                    </div>
+                                    <div class="md:col-span-12">
+                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Observaciones</label>
+                                        <input type="text" id="prest-observaciones" placeholder="Estado físico de folios, novedades de entrega o devolución..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Funcionario Solicitante *</label>
-                                <input type="text" id="prest-solicitante" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Solicitud *</label>
-                                <input type="date" id="prest-fecha-sol" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Serie / Subserie Documental (TRD)</label>
-                                <select id="prest-serie" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500"></select>
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Descripción / Expediente Solicitado *</label>
-                                <input type="text" id="prest-asunto" required placeholder="Ej: Contrato 045-2025 / Carpeta 03" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ubicación Topográfica (Bodega/Estante/Caja)</label>
-                                <input type="text" id="prest-ubicacion" placeholder="B1-E2-C04" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Folios Prestados</label>
-                                <input type="number" id="prest-folios" min="1" value="1" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Devolución Prevista *</label>
-                                <input type="date" id="prest-fecha-dev" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                            </div>
-                            <div class="flex items-end">
-                                <button type="submit" class="w-full py-2.5 px-4 rounded-xl brand-btn text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
-                                    <i class="fas fa-plus"></i> Registrar Préstamo
+
+                            <div class="flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl brand-btn text-xs font-bold shadow-sm flex items-center gap-2">
+                                    <i class="fas fa-floppy-disk"></i> Registrar Préstamo y Ubicación
                                 </button>
                             </div>
                         </form>
@@ -694,13 +764,15 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-900 text-white text-[10px] uppercase">
-                                        <th class="py-2.5 px-3">Orden</th>
-                                        <th class="py-2.5 px-3">Dependencia / Solicitante</th>
-                                        <th class="py-2.5 px-3">Serie TRD / Expediente</th>
-                                        <th class="py-2.5 px-3">Ubicación</th>
-                                        <th class="py-2.5 px-3">Solicitud / Dev.</th>
-                                        <th class="py-2.5 px-3">Estado</th>
-                                        <th class="py-2.5 px-3 text-right">Acción</th>
+                                        <th class="py-3 px-3">ORDEN</th>
+                                        <th class="py-3 px-3">EXPEDIENTE / DOCUMENTO</th>
+                                        <th class="py-3 px-3">DEPENDENCIA / SOLICITANTE</th>
+                                        <th class="py-3 px-3">FOLIOS / TOMOS</th>
+                                        <th class="py-3 px-3">ENTREGA SERVICIO</th>
+                                        <th class="py-3 px-3">UBIC. TOPOGRÁFICA</th>
+                                        <th class="py-3 px-3">DEVOLUCIÓN</th>
+                                        <th class="py-3 px-3">ESTADO</th>
+                                        <th class="py-3 px-3 text-right">GESTIÓN</th>
                                     </tr>
                                 </thead>
                                 <tbody id="prestamos-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -1043,6 +1115,61 @@
         </main>
     </div>
 
+    <!-- MODAL GESTIÓN DE PRÉSTAMO Y DEVOLUCIÓN -->
+    <div id="modal-gestion-prestamo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-extrabold">Gestionar Préstamo / Devolución</h3>
+                    <p id="modal-prest-sub" class="text-[11px] text-slate-300"></p>
+                </div>
+                <button type="button" onclick="closeModalGestionPrestamo()" class="text-slate-300 hover:text-white text-lg">&times;</button>
+            </div>
+            <form id="form-gestion-prestamo" class="p-6 space-y-4">
+                <input type="hidden" id="edit-prest-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Estado del Préstamo</label>
+                        <select id="edit-prest-estado" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                            <option value="Prestado">Prestado / En Consulta</option>
+                            <option value="Devuelto">Devuelto a Archivo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Fecha Real Devolución</label>
+                        <input type="date" id="edit-prest-fecha-real" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Servicio Prestado</label>
+                        <select id="edit-prest-servicio" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                            <option value="Préstamo Físico">Préstamo Físico</option>
+                            <option value="Consulta en Sala">Consulta en Sala</option>
+                            <option value="Copia Digital / Reprografía">Copia Digital / Reprografía</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Funcionario que Entrega</label>
+                        <input type="text" id="edit-prest-entrega" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Ubicación Topográfica (Bod. / Cuer. / Torre / Piso / Caja)</label>
+                    <input type="text" id="edit-prest-ubicacion" placeholder="B:1 C:1 T:1 P:1 Caja:01" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Observaciones de Entrega / Devolución</label>
+                    <textarea id="edit-prest-obs" rows="3" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalGestionPrestamo()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl brand-btn text-xs font-bold">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL TRAZABILIDAD / HOJA DE RUTA -->
     <div id="modal-trazabilidad" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden my-auto">
@@ -1156,7 +1283,7 @@
 
     <script>
         // =========================================================================
-        // ESTADO GLOBAL Y CONEXIÓN DIRECTA REST/SQL SUPABASE (SIN LOCKS NI TIMEOUT CORTO)
+        // ESTADO GLOBAL Y CONEXIÓN DIRECTA REST/SQL SUPABASE
         // =========================================================================
         const DEFAULT_SB_URL = '';
         const DEFAULT_SB_KEY = '';
@@ -1706,7 +1833,7 @@ ON CONFLICT (username) DO NOTHING;`;
                 ventanilla: ['Ventanilla Única de Radicación', 'Recepción, radicación oficial y sticker con código de barras/QR'],
                 bandeja: ['Bandeja de Gestión y Trazabilidad', 'Hoja de ruta, traslados entre oficinas y oficios de respuesta'],
                 archivo: ['Inventario Documental Oficial — FUID', 'Formato Único de Inventario Documental (AGN) y rótulos'],
-                prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfica de préstamos y devoluciones'],
+                prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfico de préstamos y devoluciones'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Series y subseries documentales bajo Acuerdo 004 de 2019'],
                 usuarios: ['Usuarios y Oficinas Productoras', 'Gestión de dependencias y roles operativos'],
                 marca: ['Marca Blanca y Gobernanza Anual', 'Identidad institucional, respaldo, cierre 31 Dic y reinicio'],
@@ -1793,18 +1920,6 @@ ON CONFLICT (username) DO NOTHING;`;
         // =========================================================================
         // SELECTORES INTEGRADOS (VENTANILLA ÚNICA, FUID Y PRÉSTAMOS)
         // =========================================================================
-        function refreshAllViews() {
-            populateSelects();
-            updateConsecutivoPreview();
-            renderDashboard();
-            renderBandeja();
-            renderFuid();
-            renderPrestamos();
-            renderTrd();
-            renderUsuariosYDeps();
-            renderAuditoria();
-        }
-
         function populateSelects() {
             const depOptions = state.dependencias.map(d => `<option value="${d}">${d}</option>`).join('');
             ['rad-dependencia', 'usr-dep', 'traza-nueva-dep'].forEach(id => {
@@ -1878,7 +1993,7 @@ ON CONFLICT (username) DO NOTHING;`;
                 ? `<option value="">-- Seleccione Serie / Subserie TRD --</option>` + opcionesJer.map(label => `<option value="${label}">${label}</option>`).join('')
                 : `<option value="">-- Sin series TRD cargadas (Cree o cargue TRD primero) --</option>`;
 
-            ['rad-serie', 'fuid-serie', 'prest-serie'].forEach(id => {
+            ['rad-serie', 'fuid-serie'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     const prev = el.value;
@@ -1886,6 +2001,11 @@ ON CONFLICT (username) DO NOTHING;`;
                     if (prev && opcionesJer.includes(prev)) el.value = prev;
                 }
             });
+
+            const prestDataList = document.getElementById('prest-series-datalist');
+            if (prestDataList) {
+                prestDataList.innerHTML = opcionesJer.map(label => `<option value="${label}"></option>`).join('');
+            }
 
             const ordenEl = document.getElementById('prest-orden');
             if (ordenEl) ordenEl.value = String(state.prestamos.length + 1).padStart(3, '0');
@@ -2812,43 +2932,205 @@ ON CONFLICT (username) DO NOTHING;`;
             refreshAllViews();
         }
 
-        function generarRotulosCarpetaFUID() {
+        function parsearSerieTrdFuid(rawSerie, dependencia) {
+            const raw = String(rawSerie || '').trim();
+            const matchTrd = trdDataJerarquica.find(t => {
+                const cod = t.codigoCompleto || t.codigo;
+                return raw.startsWith(cod);
+            });
+            let codOfi = matchTrd?.codOficina || '';
+            let nomOfi = dependencia || '';
+            if (!codOfi && /^\d+(\.\d+)?\s+/.test(nomOfi)) {
+                const parts = nomOfi.split(/\s+/);
+                codOfi = parts[0];
+                nomOfi = parts.slice(1).join(' ');
+            }
+
+            const [codParte, nomParte] = raw.split(' - ');
+            const nombres = (nomParte || '').split('/').map(s => s.trim());
+            const esSubserie = nombres.length > 1 || (codParte && codParte.includes('.') && codParte.split('-').pop().includes('.'));
+
+            let codSerie = codParte || '';
+            let nomSerie = nombres[0] || raw;
+            let codSub = '';
+            let nomSub = '';
+
+            if (esSubserie) {
+                nomSub = nombres[1] || '';
+                codSub = codParte || '';
+                const idxDot = codSub.lastIndexOf('.');
+                if (idxDot > -1) codSerie = codSub.slice(0, idxDot);
+            }
+            return { codOfi, nomOfi, codSerie, nomSerie, codSub, nomSub };
+        }
+
+        // B. RÓTULOS PARA CARPETA DE ARCHIVO (8 POR HOJA CARTA — FORMATO OFICIAL CON LOGO DE EMPRESA)
+        async function generarRotulosCarpetaFUID() {
             const dep = document.getElementById('fuid-dependencia')?.value || '';
             const items = dep ? state.fuid.filter(u => u.dependencia === dep) : state.fuid;
             if (!items.length) { notify('No hay carpetas en el FUID para generar rótulos', 'info'); return; }
 
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ unit: 'mm', format: 'letter' });
-            const c = state.config;
-            const cols = 2, rows = 4, w = 96, h = 60, marginX = 10, marginY = 12;
+            const c = state.config || {};
+            const logoData = await loadImageAsDataURL(c.logo_url);
+
+            const cols = 2, rows = 4, w = 96, h = 62, marginX = 9, marginY = 9, gapX = 5, gapY = 4;
 
             items.forEach((u, idx) => {
                 if (idx > 0 && idx % 8 === 0) doc.addPage();
                 const pos = idx % 8;
                 const col = pos % cols;
                 const row = Math.floor(pos / cols);
-                const x = marginX + col * (w + 4);
-                const y = marginY + row * (h + 4);
+                const x = marginX + col * (w + gapX);
+                const y = marginY + row * (h + gapY);
 
-                doc.setDrawColor(15, 23, 42);
+                const info = parsearSerieTrdFuid(u.serie, u.dependencia);
+
+                doc.setDrawColor(20, 20, 20);
+                doc.setLineWidth(0.3);
                 doc.rect(x, y, w, h);
+
+                // Encabezado: Caja Logo Oficial + Título
+                const logoBoxW = 18, headerH = 12;
+                doc.rect(x, y, logoBoxW, headerH);
+                doc.rect(x + logoBoxW, y, w - logoBoxW, headerH);
+
+                if (logoData) {
+                    try {
+                        doc.addImage(logoData, 'PNG', x + 1.5, y + 1, logoBoxW - 3, headerH - 2);
+                    } catch (_) {}
+                }
+
                 doc.setFont('helvetica', 'bold');
-                doc.setFontSize(7.5);
-                doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), x + w / 2, y + 6, { align: 'center' });
+                doc.setFontSize(7.2);
+                doc.text('RÓTULO PARA CARPETA DE ARCHIVO', x + logoBoxW + (w - logoBoxW) / 2, y + 5, { align: 'center' });
                 doc.setFontSize(6.5);
-                doc.text(`OFICINA: ${u.dependencia}`, x + 3, y + 13);
-                doc.text(`SERIE TRD: ${u.serie}`.slice(0, 52), x + 3, y + 19);
+                doc.text('GESTIÓN DOCUMENTAL', x + logoBoxW + (w - logoBoxW) / 2, y + 9.5, { align: 'center' });
+
+                let cy = y + headerH;
+
+                // Fila Oficina productora (9.5 mm)
+                doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
-                doc.text(`ASUNTO: ${u.asunto}`.slice(0, 52), x + 3, y + 25);
-                doc.text(`FECHAS EXTREMAS: ${u.fecha_ini} al ${u.fecha_fin}`, x + 3, y + 32);
+                doc.setFontSize(6.2);
+                doc.text('Oficina productora', x + 1.5, cy + 5.5);
+                doc.text('Código:', x + 24, cy + 3.8);
+                doc.line(x + 34, cy + 4.1, x + w - 2, cy + 4.1);
                 doc.setFont('helvetica', 'bold');
-                doc.text(`CAJA: ${u.caja || 'N/A'}   |   CARPETA: ${u.carpeta || 'N/A'}   |   FOLIOS: ${u.folios}`, x + 3, y + 40);
+                doc.text(String(info.codOfi || '').slice(0, 25), x + 35, cy + 3.6);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Nombre:', x + 24, cy + 8.1);
+                doc.line(x + 34, cy + 8.4, x + w - 2, cy + 8.4);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(info.nomOfi || '').slice(0, 34), x + 35, cy + 7.9);
+                cy += 9.5;
+
+                // Fila Serie (9.5 mm)
+                doc.rect(x, cy, w, 9.5);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Serie', x + 1.5, cy + 5.5);
+                doc.text('Código:', x + 24, cy + 3.8);
+                doc.line(x + 34, cy + 4.1, x + w - 2, cy + 4.1);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(info.codSerie || '').slice(0, 25), x + 35, cy + 3.6);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Nombre:', x + 24, cy + 8.1);
+                doc.line(x + 34, cy + 8.4, x + w - 2, cy + 8.4);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(info.nomSerie || '').slice(0, 34), x + 35, cy + 7.9);
+                cy += 9.5;
+
+                // Fila Subserie (9.5 mm)
+                doc.rect(x, cy, w, 9.5);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Subserie', x + 1.5, cy + 5.5);
+                doc.text('Código:', x + 24, cy + 3.8);
+                doc.line(x + 34, cy + 4.1, x + w - 2, cy + 4.1);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(info.codSub || '').slice(0, 25), x + 35, cy + 3.6);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Nombre:', x + 24, cy + 8.1);
+                doc.line(x + 34, cy + 8.4, x + w - 2, cy + 8.4);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(info.nomSub || '').slice(0, 34), x + 35, cy + 7.9);
+                cy += 9.5;
+
+                // Bloque Identificador / Fechas Extremas / Caja-Carpeta-Folios (12 mm)
+                doc.rect(x, cy, w, 12);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(5.8);
+                doc.text('Identificador:', x + 1.5, cy + 3.3);
+                doc.line(x + 15.5, cy + 3.6, x + 52, cy + 3.6);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.orden || idx + 1), x + 17, cy + 3.2);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('Nombre:', x + 54, cy + 3.3);
+                doc.line(x + 64, cy + 3.6, x + w - 2, cy + 3.6);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.asunto || '').slice(0, 22), x + 65, cy + 3.2);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('Fechas extremas:', x + 1.5, cy + 7.2);
+                doc.text('Inicial:', x + 22, cy + 7.2);
+                doc.line(x + 30, cy + 7.5, x + 54, cy + 7.5);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.fecha_ini || ''), x + 31, cy + 7.1);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('Final:', x + 57, cy + 7.2);
+                doc.line(x + 64, cy + 7.5, x + w - 2, cy + 7.5);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.fecha_fin || ''), x + 65, cy + 7.1);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('N° de caja:', x + 1.5, cy + 10.9);
+                doc.line(x + 14, cy + 11.2, x + 30, cy + 11.2);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.caja || ''), x + 16, cy + 10.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('N° de carpeta:', x + 33, cy + 10.9);
+                doc.line(x + 49, cy + 11.2, x + 64, cy + 11.2);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.carpeta || ''), x + 51, cy + 10.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('N° de folios:', x + 67, cy + 10.9);
+                doc.line(x + 81, cy + 11.2, x + w - 2, cy + 11.2);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.folios || ''), x + 83, cy + 10.8);
+                cy += 12;
+
+                // DATOS DE LA TRANSFERENCIA (9.5 mm)
+                const remH = (y + h) - cy;
+                doc.setFillColor(232, 234, 237);
+                doc.rect(x, cy, w, 4.5, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(5.4);
+                doc.text('DATOS DE LA TRANSFERENCIA', x + w / 2, cy + 2.3, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(4.5);
+                doc.text('(Espacio exclusivo para diligenciar por el funcionario del Archivo Central)', x + w / 2, cy + 4.1, { align: 'center' });
+
+                const subY = cy + 4.5;
+                const rowSubH = (remH - 4.5) / 2;
+                const colW = w / 3;
+                ['No. de orden', 'No. de caja', 'No. de transferencia'].forEach((lbl, cIdx) => {
+                    const cx = x + cIdx * colW;
+                    doc.rect(cx, subY, colW, rowSubH);
+                    doc.setFontSize(5);
+                    doc.text(lbl, cx + colW / 2, subY + rowSubH - 0.7, { align: 'center' });
+                    doc.rect(cx, subY + rowSubH, colW, rowSubH);
+                });
             });
 
             doc.save(`Rotulos_Carpetas_8xCarta_${dep || 'FUID'}.pdf`);
-            notify('Rótulos de carpeta (8 por hoja carta) generados');
+            notify('Rótulos de carpeta (8 por hoja carta) generados con el logo oficial');
         }
 
+        // C. RÓTULO DE CAJA (FORMATO OFICIAL CON RELACIÓN DE CARPETAS Y TOTALES)
         function generarRotulosCajaFUID() {
             const dep = document.getElementById('fuid-dependencia')?.value || '';
             const caja = document.getElementById('fuid-select-caja')?.value || '';
@@ -2859,32 +3141,140 @@ ON CONFLICT (username) DO NOTHING;`;
 
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ unit: 'mm', format: 'letter' });
-            const c = state.config;
+            const c = state.config || {};
+            const infoBase = parsearSerieTrdFuid(items[0].serie, dep || items[0].dependencia);
 
-            doc.setDrawColor(15, 23, 42);
-            doc.setLineWidth(0.6);
-            doc.rect(18, 20, 180, 235);
+            const x = 22, w = 172;
+            let y = 18;
+
+            doc.setDrawColor(15, 15, 15);
+            doc.setLineWidth(0.35);
+
+            // BLOQUE 1: ENTIDAD Y DEPENDENCIA
+            doc.rect(x, y, w, 10);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(15);
-            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 108, 36, { align: 'center' });
-            doc.setFontSize(12);
-            doc.text('RÓTULO DE IDENTIFICACIÓN DE CAJA DE ARCHIVO', 108, 46, { align: 'center' });
-            doc.setFontSize(26);
-            doc.text(`CAJA N° ${caja}`, 108, 66, { align: 'center' });
+            doc.setFontSize(13);
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), x + w / 2, y + 6.8, { align: 'center' });
+            y += 10;
 
+            const col1W = 48, col2W = w - col1W;
+            doc.rect(x, y, col1W, 11);
+            doc.rect(x + col1W, y, col2W, 11);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.text('Código', x + col1W / 2, y + 4.5, { align: 'center' });
+            doc.text('Dependencia', x + col1W / 2, y + 9, { align: 'center' });
+            doc.text('NOMBRE DEPENDENCIA', x + col1W + col2W / 2, y + 7, { align: 'center' });
+            y += 11;
+
+            doc.rect(x, y, col1W, 10);
+            doc.rect(x + col1W, y, col2W, 10);
+            doc.setFont('helvetica', 'bold');
             doc.setFontSize(10);
-            doc.text(`OFICINA PRODUCTORA: ${dep || items[0].dependencia}`, 26, 82);
-            doc.text(`TOTAL CARPETAS EN CAJA: ${items.length}`, 26, 90);
-            doc.text(`TOTAL FOLIOS: ${items.reduce((a, b) => a + Number(b.folios || 0), 0)}`, 26, 98);
+            doc.text(infoBase.codOfi || '---', x + col1W / 2, y + 6.5, { align: 'center' });
+            doc.text((infoBase.nomOfi || dep || items[0].dependencia || '').toUpperCase(), x + col1W + col2W / 2, y + 6.5, { align: 'center' });
+            y += 16;
 
-            doc.autoTable({
-                startY: 108,
-                margin: { left: 24, right: 24 },
-                styles: { fontSize: 8.5 },
-                headStyles: { fillColor: [15, 23, 42] },
-                head: [['Carpeta', 'Serie TRD', 'Asunto / Contenido', 'Fechas', 'Folios']],
-                body: items.map(u => [u.carpeta || '-', u.serie, u.asunto, `${u.fecha_ini} / ${u.fecha_fin}`, u.folios])
-            });
+            // BLOQUE 2: No. CAJA
+            doc.rect(x, y, col1W, 14);
+            doc.rect(x + col1W, y, col2W, 14);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.text('No. CAJA', x + col1W / 2, y + 9, { align: 'center' });
+            doc.setFontSize(22);
+            doc.text(String(caja), x + col1W + col2W / 2, y + 10, { align: 'center' });
+            y += 20;
+
+            // BLOQUE 3: TABLA SERIE/SUBSERIE Y UNIDADES (CARPETAS)
+            doc.rect(x, y, col1W, 11);
+            doc.rect(x + col1W, y, col2W, 11);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.text('Código', x + col1W / 2, y + 4.5, { align: 'center' });
+            doc.text('Serie/Subserie', x + col1W / 2, y + 9, { align: 'center' });
+            doc.text('NOMBRE SERIE/SUBSERIE', x + col1W + col2W / 2, y + 7, { align: 'center' });
+            y += 11;
+
+            const seriesUnicas = [...new Set(items.map(i => i.serie).filter(Boolean))];
+            const codSerieCaja = seriesUnicas.map(s => s.split(' - ')[0]).join(' / ');
+            const nomSerieCaja = seriesUnicas.map(s => (s.split(' - ')[1] || s)).join(' / ');
+
+            doc.rect(x, y, col1W, 9);
+            doc.rect(x + col1W, y, col2W, 9);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.text(codSerieCaja.slice(0, 26), x + col1W / 2, y + 6, { align: 'center' });
+            doc.text(nomSerieCaja.toUpperCase().slice(0, 62), x + col1W + col2W / 2, y + 6, { align: 'center' });
+            y += 9;
+
+            const totalFilasTabla = Math.max(12, items.length);
+            const rowH = 7.5;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            for (let r = 0; r < totalFilasTabla; r++) {
+                const u = items[r];
+                doc.rect(x, y, col1W, rowH);
+                doc.rect(x + col1W, y, col2W, rowH);
+                if (u) {
+                    doc.text(`Carpeta ${u.carpeta || (r + 1)}`, x + col1W / 2, y + 5, { align: 'center' });
+                    doc.text(`${u.asunto} (${u.folios} fol.)`.slice(0, 68), x + col1W + 3, y + 5);
+                }
+                y += rowH;
+            }
+            y += 6;
+
+            // BLOQUE 4: TOTALES Y FECHAS EXTREMAS
+            const halfW = w / 2;
+            const subLabelW = 46;
+            const subValW = halfW - subLabelW;
+
+            const carpetasOrd = items.map(u => u.carpeta || String(u.orden || '')).filter(Boolean);
+            const primeraUnid = carpetasOrd[0] || '1';
+            const ultimaUnid = carpetasOrd[carpetasOrd.length - 1] || String(items.length);
+
+            const fechasIni = items.map(u => u.fecha_ini).filter(Boolean).sort();
+            const fechasFin = items.map(u => u.fecha_fin).filter(Boolean).sort();
+            const fechaMin = fechasIni[0] || '---';
+            const fechaMax = fechasFin[fechasFin.length - 1] || '---';
+
+            // Fila 1: No. TOTAL UNIDADES
+            doc.rect(x, y, halfW, 8);
+            doc.rect(x + halfW, y, halfW, 8);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.text('No. TOTAL UNIDADES', x + 3, y + 5.5);
+            doc.setFont('helvetica', 'bold');
+            doc.text(String(items.length), x + halfW + halfW / 2, y + 5.5, { align: 'center' });
+            y += 8;
+
+            // Fila 2: 1° No. Unid. | Últ. No. Unid.
+            doc.rect(x, y, subLabelW, 8);
+            doc.rect(x + subLabelW, y, subValW, 8);
+            doc.rect(x + halfW, y, subLabelW, 8);
+            doc.rect(x + halfW + subLabelW, y, subValW, 8);
+            doc.setFont('helvetica', 'normal');
+            doc.text('1° No. Unid.', x + subLabelW / 2, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.text(String(primeraUnid), x + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.text('Últ. No. Unid.', x + halfW + subLabelW / 2, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.text(String(ultimaUnid), x + halfW + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
+            y += 8;
+
+            // Fila 3: Fecha Inicial | Fecha Final
+            doc.rect(x, y, subLabelW, 8);
+            doc.rect(x + subLabelW, y, subValW, 8);
+            doc.rect(x + halfW, y, subLabelW, 8);
+            doc.rect(x + halfW + subLabelW, y, subValW, 8);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Fecha Inicial', x + subLabelW / 2, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.text(String(fechaMin), x + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.text('Fecha Final', x + halfW + subLabelW / 2, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'bold');
+            doc.text(String(fechaMax), x + halfW + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
 
             doc.save(`Rotulo_Caja_${caja}.pdf`);
             notify(`Rótulo oficial de Caja #${caja} descargado`);
@@ -2921,93 +3311,231 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         // =========================================================================
-        // CONSULTA Y PRÉSTAMOS
+        // A. MÓDULO DE CONSULTA Y PRÉSTAMOS (FORMULARIO Y GESTIÓN ORIGINAL)
         // =========================================================================
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const serieVal = document.getElementById('prest-serie').value;
-            const payload = {
+            const asuntoVal = document.getElementById('prest-asunto').value.trim();
+            const docCarpeta = document.getElementById('prest-doc-carpeta').value.trim();
+            const fDesde = parseInt(document.getElementById('prest-folio-desde').value) || 1;
+            const fHasta = parseInt(document.getElementById('prest-folio-hasta').value) || fDesde;
+            const tomosVal = parseInt(document.getElementById('prest-tomos').value) || 1;
+            const servicioVal = document.getElementById('prest-servicio').value;
+            const entregaFunc = document.getElementById('prest-entrega-func').value.trim();
+            const fechaEntrega = document.getElementById('prest-fecha-entrega').value;
+            const bod = document.getElementById('prest-bod').value.trim();
+            const cuer = document.getElementById('prest-cuer').value.trim();
+            const torre = document.getElementById('prest-torre').value.trim();
+            const piso = document.getElementById('prest-piso').value.trim();
+            const cajaTopo = document.getElementById('prest-caja-topo').value.trim();
+            const obsVal = document.getElementById('prest-observaciones').value.trim();
+
+            const topoParts = [];
+            if (bod) topoParts.push(`B:${bod}`);
+            if (cuer) topoParts.push(`C:${cuer}`);
+            if (torre) topoParts.push(`T:${torre}`);
+            if (piso) topoParts.push(`P:${piso}`);
+            if (cajaTopo) topoParts.push(`Caja:${cajaTopo}`);
+            const ubicacionStr = topoParts.join(' ');
+
+            const metaObj = {
+                doc_carpeta: docCarpeta,
+                folio_desde: fDesde,
+                folio_hasta: fHasta,
+                tomos: tomosVal,
+                servicio: servicioVal,
+                funcionario_entrega: entregaFunc,
+                fecha_entrega: fechaEntrega,
+                bod, cuer, torre, piso, caja: cajaTopo,
+                observaciones: obsVal
+            };
+
+            const dbPayload = {
                 orden: document.getElementById('prest-orden').value,
                 dependencia: document.getElementById('prest-dep').value,
                 solicitante: document.getElementById('prest-solicitante').value.trim(),
                 fecha_sol: document.getElementById('prest-fecha-sol').value,
-                serie: serieVal && !serieVal.includes('Sin series') ? serieVal : '',
-                asunto: document.getElementById('prest-asunto').value.trim(),
-                ubicacion: document.getElementById('prest-ubicacion').value.trim(),
-                folios: parseInt(document.getElementById('prest-folios').value) || 1,
+                serie: JSON.stringify(metaObj),
+                asunto: asuntoVal,
+                ubicacion: ubicacionStr,
+                folios: Math.max(1, (fHasta - fDesde) + 1),
                 fecha_dev: document.getElementById('prest-fecha-dev').value,
                 estado: 'Prestado'
             };
 
-            let item = { id: Date.now(), ...payload };
+            let item = { id: Date.now(), ...dbPayload, ...metaObj };
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('prestamos', { method: 'POST', body: payload });
-                    if (Array.isArray(rows) && rows[0]) item = rows[0];
+                    const rows = await sbRest('prestamos', { method: 'POST', body: dbPayload });
+                    if (Array.isArray(rows) && rows[0]) item = { ...rows[0], ...metaObj };
                 } catch (_) {}
             }
 
             state.prestamos.unshift(item);
             saveLocalCache();
-            await logAudit('PRÉSTAMOS', `Préstamo registrado: ${item.asunto} (${item.dependencia})`);
+            await logAudit('PRÉSTAMOS', `Préstamo #${item.orden} registrado: ${item.asunto} (${item.dependencia})`);
             e.target.reset();
             refreshAllViews();
-            notify('Préstamo documental registrado');
+            notify('Préstamo y ubicación topográfica registrados');
         });
+
+        function parsePrestamoMeta(p) {
+            if (p && typeof p.serie === 'string' && p.serie.trim().startsWith('{')) {
+                try { return JSON.parse(p.serie); } catch (_) {}
+            }
+            return {
+                doc_carpeta: p.doc_carpeta || '',
+                folio_desde: p.folio_desde || 1,
+                folio_hasta: p.folio_hasta || p.folios || 1,
+                tomos: p.tomos || 1,
+                servicio: p.servicio || 'Préstamo Físico',
+                funcionario_entrega: p.funcionario_entrega || '',
+                fecha_entrega: p.fecha_entrega || '',
+                observaciones: p.observaciones || ''
+            };
+        }
 
         function renderPrestamos() {
             const list = getVisiblePrestamos();
-            document.getElementById('prestamos-tbody').innerHTML = list.length ? list.map(p => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 px-3 font-mono font-bold">${p.orden}</td>
-                    <td class="py-2.5 px-3"><p class="font-bold text-slate-800">${p.dependencia}</p><p class="text-[10px] text-slate-500">${p.solicitante}</p></td>
-                    <td class="py-2.5 px-3"><p class="font-semibold text-slate-800">${p.asunto}</p>${p.serie ? `<span class="text-[10px] text-blue-700">${p.serie}</span>` : ''}</td>
-                    <td class="py-2.5 px-3 font-mono text-xs">${p.ubicacion || '-'}</td>
-                    <td class="py-2.5 px-3 text-[11px]">Sol: ${p.fecha_sol}<br>Dev: ${p.fecha_dev}</td>
-                    <td class="py-2.5 px-3">
-                        ${p.estado === 'Devuelto'
-                            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Devuelto</span>`
-                            : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">En Consulta</span>`}
-                    </td>
-                    <td class="py-2.5 px-3 text-right">
-                        ${p.estado !== 'Devuelto'
-                            ? `<button onclick="marcarPrestamoDevuelto(${p.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Devolver</button>`
-                            : `<span class="text-[11px] text-slate-400">Cerrado</span>`}
-                    </td>
-                </tr>
-            `).join('') : `<tr><td colspan="7" class="py-6 text-center text-slate-400">Sin préstamos registrados</td></tr>`;
+            document.getElementById('prestamos-tbody').innerHTML = list.length ? list.map(p => {
+                const meta = parsePrestamoMeta(p);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-3 font-mono font-bold text-slate-800">#${p.orden}</td>
+                        <td class="py-3 px-3">
+                            <p class="font-bold text-slate-800">${p.asunto}</p>
+                            <p class="text-[11px] text-slate-500">Doc: ${meta.doc_carpeta || (typeof p.serie === 'string' && !p.serie.startsWith('{') ? p.serie : 'N/A')}</p>
+                        </td>
+                        <td class="py-3 px-3">
+                            <p class="font-bold text-slate-800">${p.dependencia}</p>
+                            <p class="text-[11px] text-slate-500">${p.solicitante} (${p.fecha_sol})</p>
+                        </td>
+                        <td class="py-3 px-3 text-[11px] text-slate-700">
+                            <p>Folios: ${meta.folio_desde} a ${meta.folio_hasta}</p>
+                            <p class="text-slate-500">Tomos: ${meta.tomos}</p>
+                        </td>
+                        <td class="py-3 px-3 text-[11px]">
+                            <p class="font-semibold text-slate-800">${meta.servicio || 'Préstamo Físico'}</p>
+                            <p class="text-slate-500">${meta.funcionario_entrega || 'Pendiente entrega'}</p>
+                        </td>
+                        <td class="py-3 px-3 font-mono text-[11px] text-slate-700">${p.ubicacion || '-'}</td>
+                        <td class="py-3 px-3 text-[11px] text-slate-700">Prev: ${p.fecha_dev}</td>
+                        <td class="py-3 px-3">
+                            ${p.estado === 'Devuelto'
+                                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Devuelto</span>`
+                                : `<span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-[10px]">Prestado</span>`}
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                            <button type="button" onclick="openModalGestionPrestamo(${p.id})" class="px-3 py-1.5 rounded-lg brand-btn text-[11px] font-bold shadow-xs">
+                                Gestionar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">Sin préstamos registrados</td></tr>`;
         }
 
-        async function marcarPrestamoDevuelto(id) {
+        function openModalGestionPrestamo(id) {
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
-            p.estado = 'Devuelto';
-            if (state.cloudOnline) {
-                try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: { estado: 'Devuelto' } }); } catch (_) {}
-            }
-            saveLocalCache();
-            await logAudit('DEVOLUCIÓN', `Documento devuelto al archivo: ${p.asunto}`);
-            refreshAllViews();
-            notify('Devolución registrada');
+            const meta = parsePrestamoMeta(p);
+            document.getElementById('edit-prest-id').value = id;
+            document.getElementById('modal-prest-sub').textContent = `Orden #${p.orden} • ${p.asunto}`;
+            document.getElementById('edit-prest-estado').value = p.estado || 'Prestado';
+            document.getElementById('edit-prest-fecha-real').value = meta.fecha_real_devolucion || new Date().toISOString().split('T')[0];
+            document.getElementById('edit-prest-servicio').value = meta.servicio || 'Préstamo Físico';
+            document.getElementById('edit-prest-entrega').value = meta.funcionario_entrega || state.currentUser?.nombre || '';
+            document.getElementById('edit-prest-ubicacion').value = p.ubicacion || '';
+            document.getElementById('edit-prest-obs').value = meta.observaciones || '';
+
+            const modal = document.getElementById('modal-gestion-prestamo');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
+
+        function closeModalGestionPrestamo() {
+            const modal = document.getElementById('modal-gestion-prestamo');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('form-gestion-prestamo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('edit-prest-id').value);
+            const p = state.prestamos.find(x => x.id === id);
+            if (!p) return;
+
+            const meta = parsePrestamoMeta(p);
+            const nuevoEstado = document.getElementById('edit-prest-estado').value;
+            meta.fecha_real_devolucion = document.getElementById('edit-prest-fecha-real').value;
+            meta.servicio = document.getElementById('edit-prest-servicio').value;
+            meta.funcionario_entrega = document.getElementById('edit-prest-entrega').value.trim();
+            meta.observaciones = document.getElementById('edit-prest-obs').value.trim();
+
+            const nuevaUbic = document.getElementById('edit-prest-ubicacion').value.trim();
+            const updates = {
+                estado: nuevoEstado,
+                ubicacion: nuevaUbic,
+                serie: JSON.stringify(meta)
+            };
+
+            if (state.cloudOnline) {
+                try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: updates }); } catch (_) {}
+            }
+
+            Object.assign(p, updates, meta);
+            saveLocalCache();
+            await logAudit('GESTIÓN PRÉSTAMO', `Orden #${p.orden} actualizada a estado: ${nuevoEstado}`);
+            closeModalGestionPrestamo();
+            refreshAllViews();
+            notify(`Préstamo #${p.orden} actualizado`);
+        });
 
         function exportPrestamosPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
             doc.setFont('helvetica', 'bold');
-            doc.text('CONTROL DE CONSULTA Y PRÉSTAMO DE DOCUMENTOS', 140, 15, { align: 'center' });
+            doc.text('CONTROL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS', 140, 15, { align: 'center' });
             doc.autoTable({
                 startY: 22,
-                styles: { fontSize: 8 },
+                styles: { fontSize: 7.5 },
                 headStyles: { fillColor: [15, 23, 42] },
-                head: [['Orden', 'Dependencia', 'Solicitante', 'Serie TRD', 'Expediente', 'Ubicación', 'F. Sol', 'F. Dev', 'Estado']],
-                body: getVisiblePrestamos().map(p => [p.orden, p.dependencia, p.solicitante, p.serie || '-', p.asunto, p.ubicacion, p.fecha_sol, p.fecha_dev, p.estado])
+                head: [['Orden', 'Expediente', 'Doc/Carpeta', 'Dependencia', 'Solicitante', 'Folios/Tomos', 'Servicio/Entrega', 'Ubicación', 'F. Dev', 'Estado']],
+                body: getVisiblePrestamos().map(p => {
+                    const m = parsePrestamoMeta(p);
+                    return [
+                        p.orden, p.asunto, m.doc_carpeta || '-', p.dependencia, p.solicitante,
+                        `Fol: ${m.folio_desde}-${m.folio_hasta} / T:${m.tomos}`,
+                        `${m.servicio} (${m.funcionario_entrega || '-'})`,
+                        p.ubicacion || '-', p.fecha_dev, p.estado
+                    ];
+                })
             });
             doc.save('Control_Prestamos_Archivo.pdf');
         }
 
         function exportPrestamosExcel() {
-            const ws = XLSX.utils.json_to_sheet(getVisiblePrestamos());
+            const rows = getVisiblePrestamos().map(p => {
+                const m = parsePrestamoMeta(p);
+                return {
+                    Orden: p.orden,
+                    Expediente: p.asunto,
+                    Documento_Carpeta: m.doc_carpeta || '',
+                    Dependencia: p.dependencia,
+                    Solicitante: p.solicitante,
+                    Fecha_Solicitud: p.fecha_sol,
+                    Folio_Desde: m.folio_desde,
+                    Folio_Hasta: m.folio_hasta,
+                    Tomos: m.tomos,
+                    Servicio: m.servicio,
+                    Funcionario_Entrega: m.funcionario_entrega,
+                    Ubicacion_Topografica: p.ubicacion,
+                    Fecha_Devolucion: p.fecha_dev,
+                    Estado: p.estado,
+                    Observaciones: m.observaciones
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Prestamos');
             XLSX.writeFile(wb, 'Control_Prestamos_Archivo.xlsx');
@@ -3266,48 +3794,47 @@ ON CONFLICT (username) DO NOTHING;`;
                         <td class="py-2.5 px-2.5 border-r border-slate-200 text-[11px]">
                             ${isSerie ? `<span class="font-mono text-slate-500 block">${i.codOficina || ''}</span>${i.dependencia}` : ''}
                         </td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 font-mono text-blue-800 text-center whitespace-nowrap">${codSerieCol}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 font-mono text-indigo-700 text-center whitespace-nowrap">${codSubCol}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-200 ${!isSerie ? 'pl-6' : 'uppercase'}">
-                            ${i.nombre}
-                            ${isSerie ? `<span class="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold ${i.esCompleja ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${i.esCompleja ? 'Serie Compleja' : 'Serie Simple'}</span>` : ''}
+                        <td class="py-2.5 px-2 text-center font-mono border-r border-slate-200 text-slate-900">${codSerieCol}</td>
+                        <td class="py-2.5 px-2 text-center font-mono border-r border-slate-200 text-blue-700">${codSubCol}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-200">
+                            ${isSerie
+                                ? `<div class="flex items-center gap-2">
+                                     <span class="uppercase">${i.nombre}</span>
+                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${i.esCompleja ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${i.esCompleja ? 'Serie Compleja' : 'Serie Simple'}</span>
+                                   </div>`
+                                : `<span class="pl-3">${i.nombre}</span>`}
                         </td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${tieneAcciones && i.sopOriginal ? 'X' : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${tieneAcciones && i.sopCopia ? 'X' : ''}</td>
-                        <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${tieneAcciones && i.sopElectronico ? 'X' : ''}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${tieneAcciones ? i.ag : ''}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center">${tieneAcciones ? i.ac : ''}</td>
-                        <td class="py-2.5 px-2 border-r border-slate-200 text-center font-extrabold text-slate-800">${tieneAcciones ? i.disposicion : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${tieneAcciones && i.sopOriginal !== false ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${tieneAcciones && i.sopCopia ? 'X' : ''}</td>
+                        <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${tieneAcciones && i.sopElectronico ? 'X' : ''}</td>
+                        <td class="py-2.5 px-2 text-center border-r border-slate-200">${tieneAcciones ? i.ag : ''}</td>
+                        <td class="py-2.5 px-2 text-center border-r border-slate-200">${tieneAcciones ? i.ac : ''}</td>
+                        <td class="py-2.5 px-2 text-center border-r border-slate-200 font-extrabold text-blue-800">${tieneAcciones ? (i.disposicion || '') : ''}</td>
                         <td class="py-2.5 px-3 border-r border-slate-200 text-[11px] font-normal text-slate-600 max-w-xs">${tieneAcciones ? (i.procedimiento || '') : ''}</td>
                         <td class="py-2.5 px-2 text-right">
-                            <button onclick="eliminarTrdItem(${i.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            <button onclick="eliminarTrdItem(${i.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
 
-                if (tieneAcciones && tiposList.length > 0) {
-                    tiposList.forEach(tipoDoc => {
-                        html += `
-                            <tr class="bg-white hover:bg-slate-50/70 text-slate-600 text-[11px]">
-                                <td class="py-1.5 px-2.5 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-2 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-2 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-3 border-r border-slate-200 pl-10">• ${tipoDoc}</td>
-                                <td class="py-1.5 px-1.5 border-r border-slate-200 text-center">${i.sopOriginal ? 'X' : ''}</td>
-                                <td class="py-1.5 px-1.5 border-r border-slate-200 text-center">${i.sopCopia ? 'X' : ''}</td>
-                                <td class="py-1.5 px-1.5 border-r border-slate-200 text-center">${i.sopElectronico ? 'X' : ''}</td>
-                                <td class="py-1.5 px-2 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-2 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-2 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-3 border-r border-slate-200"></td>
-                                <td class="py-1.5 px-2"></td>
-                            </tr>
-                        `;
-                    });
+                if (tieneAcciones && tiposList.length) {
+                    html += tiposList.map(tipoDoc => `
+                        <tr class="bg-white text-slate-600 text-[11px]">
+                            <td class="py-1 px-2.5 border-r border-slate-200"></td>
+                            <td class="py-1 px-2 border-r border-slate-200"></td>
+                            <td class="py-1 px-2 border-r border-slate-200"></td>
+                            <td class="py-1 px-3 border-r border-slate-200 pl-7">• ${tipoDoc}</td>
+                            <td class="py-1 px-1.5 border-r border-slate-200"></td>
+                            <td class="py-1 px-1.5 border-r border-slate-200"></td>
+                            <td class="py-1 px-1.5 border-r border-slate-200"></td>
+                            <td class="py-1 px-2 border-r border-slate-200"></td>
+                            <td class="py-1 px-2 border-r border-slate-200"></td>
+                            <td class="py-1 px-2 border-r border-slate-200"></td>
+                            <td class="py-1 px-3 border-r border-slate-200"></td>
+                            <td class="py-1 px-2"></td>
+                        </tr>
+                    `).join('');
                 }
-
                 return html;
             }).join('');
         }
@@ -3323,255 +3850,258 @@ ON CONFLICT (username) DO NOTHING;`;
         }
 
         function descargarPlantillaTRDExcel() {
-            const sample = [
+            const ejemplo = [
                 {
-                    Tipo: 'SERIE_COMPLEJA',
-                    Cod_Oficina: '100.05',
-                    Codigo: '100.05-20',
-                    Nombre: 'HISTORIAS',
                     Dependencia: 'Talento Humano',
+                    Codigo_Oficina: '100.05',
+                    Nivel: 'SERIE_SIMPLE',
+                    Codigo_Serie: '05',
+                    Codigo_Subserie: '',
+                    Nombre: 'CIRCULARES',
+                    Original: 'X',
+                    Copia: '',
+                    Electronico: 'X',
+                    Archivo_Gestion: 2,
+                    Archivo_Central: 8,
+                    Disposicion_Final: 'CT',
+                    Tipos_Documentales: 'Circular interna | Circular informativa',
+                    Procedimiento: 'Se conserva en gestión 2 años y se transfiere al Archivo Central.'
+                },
+                {
+                    Dependencia: 'Talento Humano',
+                    Codigo_Oficina: '100.05',
+                    Nivel: 'SERIE_COMPLEJA',
+                    Codigo_Serie: '20',
+                    Codigo_Subserie: '',
+                    Nombre: 'HISTORIAS',
                     Original: '',
                     Copia: '',
                     Electronico: '',
-                    Gestion_Anos: '',
-                    Central_Anos: '',
-                    Disposicion: '',
+                    Archivo_Gestion: '',
+                    Archivo_Central: '',
+                    Disposicion_Final: '',
                     Tipos_Documentales: '',
                     Procedimiento: ''
                 },
                 {
-                    Tipo: 'SUBSERIE',
-                    Cod_Oficina: '100.05',
-                    Codigo: '100.05-20.01',
-                    Nombre: 'Historias Laborales',
                     Dependencia: 'Talento Humano',
+                    Codigo_Oficina: '100.05',
+                    Nivel: 'SUBSERIE',
+                    Codigo_Serie: '20',
+                    Codigo_Subserie: '01',
+                    Nombre: 'Historias Laborales',
                     Original: 'X',
                     Copia: '',
-                    Electronico: 'X',
-                    Gestion_Anos: 2,
-                    Central_Anos: 80,
-                    Disposicion: 'CT',
-                    Tipos_Documentales: 'Contrato, Afiliación EPS, Certificados laborales',
-                    Procedimiento: 'Conservación total en soporte físico y electrónico por valor histórico y prestacional.'
-                },
-                {
-                    Tipo: 'SERIE_SIMPLE',
-                    Cod_Oficina: '100.05',
-                    Codigo: '100.05-05',
-                    Nombre: 'CIRCULARES',
-                    Dependencia: 'Dirección General',
-                    Original: 'X',
-                    Copia: 'X',
-                    Electronico: 'X',
-                    Gestion_Anos: 2,
-                    Central_Anos: 8,
-                    Disposicion: 'CT',
-                    Tipos_Documentales: 'Circular normativa, Circular informativa',
-                    Procedimiento: 'Se conservan las circulares normativas de carácter general.'
+                    Electronico: '',
+                    Archivo_Gestion: 2,
+                    Archivo_Central: 80,
+                    Disposicion_Final: 'CT',
+                    Tipos_Documentales: 'Contrato de trabajo | Acta de posesión | Afiliaciones seguridad social',
+                    Procedimiento: 'Cumplido el tiempo de retención se conserva totalmente.'
                 }
             ];
-            const ws = XLSX.utils.json_to_sheet(sample);
+            const ws = XLSX.utils.json_to_sheet(ejemplo);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD');
-            XLSX.writeFile(wb, 'Plantilla_Carga_TRD_AGN.xlsx');
+            XLSX.writeFile(wb, 'Plantilla_TRD_AGN.xlsx');
         }
 
         function importarTRDExcel(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
-                const wb = XLSX.read(e.target.result, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                let lastSerieComplejaId = null;
+            reader.onload = async (e) => {
+                try {
+                    const wb = XLSX.read(e.target.result, { type: 'binary' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                    let ultimaSerieComplejaId = null;
 
-                rows.forEach((r, idx) => {
-                    const rawTipo = String(r.Tipo || r.Nivel || 'SERIE_SIMPLE').toUpperCase();
-                    const esSub = rawTipo.includes('SUB');
-                    const esCompleja = rawTipo.includes('COMPLEJA');
-                    const newId = Date.now() + idx;
-                    if (!esSub && esCompleja) lastSerieComplejaId = newId;
+                    rows.forEach((r, idx) => {
+                        const nivel = String(r.Nivel || r.Tipo || 'SERIE_SIMPLE').trim().toUpperCase();
+                        const codOfi = String(r.Codigo_Oficina || '100.01').trim();
+                        const codSer = String(r.Codigo_Serie || '01').trim();
+                        const codSub = String(r.Codigo_Subserie || '').trim();
+                        const dep = String(r.Dependencia || state.dependencias[0] || 'Dirección General').trim();
 
-                    const cod = String(r.Codigo || '').trim();
-                    const tiposStr = String(r.Tipos_Documentales || '');
-
-                    trdDataJerarquica.push({
-                        id: newId,
-                        tipo: esSub ? 'SUBSERIE' : 'SERIE',
-                        esCompleja: esCompleja,
-                        serieId: esSub ? lastSerieComplejaId : null,
-                        dependencia: r.Dependencia || 'Todas las Dependencias',
-                        codOficina: String(r.Cod_Oficina || '').trim(),
-                        codigo: cod,
-                        codigoCompleto: cod,
-                        nombre: String(r.Nombre || '').trim(),
-                        sopOriginal: esCompleja ? false : String(r.Original || '').toUpperCase() === 'X',
-                        sopCopia: esCompleja ? false : String(r.Copia || '').toUpperCase() === 'X',
-                        sopElectronico: esCompleja ? false : String(r.Electronico || '').toUpperCase() === 'X',
-                        ag: esCompleja ? '' : Number(r.Gestion_Anos || 0),
-                        ac: esCompleja ? '' : Number(r.Central_Anos || 0),
-                        disposicion: esCompleja ? '' : (r.Disposicion || 'CT'),
-                        tiposDocumentales: esCompleja ? [] : tiposStr.split(',').map(s => s.trim()).filter(Boolean),
-                        procedimiento: esCompleja ? '' : String(r.Procedimiento || '').trim()
+                        if (nivel === 'SUBSERIE') {
+                            const padre = trdDataJerarquica.find(s => s.tipo === 'SERIE' && s.codigo === codSer && s.dependencia === dep);
+                            const serieId = padre ? padre.id : ultimaSerieComplejaId;
+                            const codComp = `${codOfi}-${codSer}.${codSub || '01'}`;
+                            trdDataJerarquica.push({
+                                id: Date.now() + idx + 1,
+                                tipo: 'SUBSERIE',
+                                esCompleja: false,
+                                serieId,
+                                dependencia: dep,
+                                codOficina: codOfi,
+                                codigo: codSub || '01',
+                                codigoCompleto: codComp,
+                                nombre: String(r.Nombre || 'Subserie').trim(),
+                                sopOriginal: String(r.Original || '').toUpperCase() === 'X',
+                                sopCopia: String(r.Copia || '').toUpperCase() === 'X',
+                                sopElectronico: String(r.Electronico || '').toUpperCase() === 'X',
+                                ag: Number(r.Archivo_Gestion || 2),
+                                ac: Number(r.Archivo_Central || 8),
+                                disposicion: String(r.Disposicion_Final || 'CT').trim(),
+                                tiposDocumentales: String(r.Tipos_Documentales || '').split('|').map(s => s.trim()).filter(Boolean),
+                                procedimiento: String(r.Procedimiento || '').trim()
+                            });
+                        } else {
+                            const esComp = nivel === 'SERIE_COMPLEJA';
+                            const idSerie = Date.now() + idx + 1;
+                            if (esComp) ultimaSerieComplejaId = idSerie;
+                            trdDataJerarquica.push({
+                                id: idSerie,
+                                tipo: 'SERIE',
+                                esCompleja: esComp,
+                                serieId: null,
+                                dependencia: dep,
+                                codOficina: codOfi,
+                                codigo: codSer,
+                                codigoCompleto: `${codOfi}-${codSer}`,
+                                nombre: String(r.Nombre || 'Serie').trim(),
+                                sopOriginal: esComp ? false : String(r.Original || 'X').toUpperCase() === 'X',
+                                sopCopia: esComp ? false : String(r.Copia || '').toUpperCase() === 'X',
+                                sopElectronico: esComp ? false : String(r.Electronico || '').toUpperCase() === 'X',
+                                ag: esComp ? '' : Number(r.Archivo_Gestion || 2),
+                                ac: esComp ? '' : Number(r.Archivo_Central || 8),
+                                disposicion: esComp ? '' : String(r.Disposicion_Final || 'CT').trim(),
+                                tiposDocumentales: esComp ? [] : String(r.Tipos_Documentales || '').split('|').map(s => s.trim()).filter(Boolean),
+                                procedimiento: esComp ? '' : String(r.Procedimiento || '').trim()
+                            });
+                        }
                     });
-                });
-                saveLocalCache();
-                refreshAllViews();
-                notify(`${rows.length} registros TRD importados`);
+
+                    saveLocalCache();
+                    refreshAllViews();
+                    notify(`Importadas ${rows.length} filas de la TRD desde Excel`);
+                } catch (_) {
+                    notify('Error al leer el archivo Excel de TRD', 'error');
+                }
             };
             reader.readAsBinaryString(file);
+            event.target.value = '';
         }
 
-        function exportTrdPDF() {
+        async function exportTrdPDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
-            const c = state.config || {};
+            const c = state.config;
+            const logoData = await loadImageAsDataURL(c.logo_url);
+            if (logoData) doc.addImage(logoData, 'PNG', 14, 10, 18, 18);
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 13, { align: 'center' });
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 16, { align: 'center' });
             doc.setFontSize(9.5);
-            doc.text('TABLA DE RETENCIÓN DOCUMENTAL (TRD) — FORMATO OFICIAL AGN', 140, 18.5, { align: 'center' });
+            doc.text('TABLA DE RETENCIÓN DOCUMENTAL (TRD) — ACUERDO 004 DE 2019 (AGN)', 140, 22, { align: 'center' });
+
+            const depFilter = document.getElementById('trd-filter-dep')?.value || '';
+            const items = depFilter
+                ? trdDataJerarquica.filter(i => i.dependencia === depFilter || i.dependencia === 'Todas las Dependencias')
+                : trdDataJerarquica;
 
             const bodyRows = [];
-            const ordenados = [];
-            trdDataJerarquica.filter(i => i.tipo === 'SERIE').forEach(serie => {
-                const subseriesHijas = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(serie.id));
-                const esCompleja = serie.esCompleja === true || subseriesHijas.length > 0;
-                ordenados.push({ ...serie, esCompleja });
-                subseriesHijas.forEach(sub => ordenados.push({ ...sub, esCompleja: false }));
-            });
-
-            ordenados.forEach(i => {
-                const isSerie = i.tipo === 'SERIE';
-                const tiposList = Array.isArray(i.tiposDocumentales) ? i.tiposDocumentales : [];
-                const tieneAcciones = !isSerie || !i.esCompleja;
+            items.filter(i => i.tipo === 'SERIE').forEach(serie => {
+                const hijas = items.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(serie.id));
+                const esComp = serie.esCompleja === true || hijas.length > 0;
+                const tiposSerie = (!esComp && Array.isArray(serie.tiposDocumentales) && serie.tiposDocumentales.length)
+                    ? '\n' + serie.tiposDocumentales.map(t => `  • ${t}`).join('\n')
+                    : '';
 
                 bodyRows.push([
-                    isSerie ? `${i.codOficina ? i.codOficina + ' ' : ''}${i.dependencia}` : '',
-                    isSerie ? (i.codigoCompleto || i.codigo) : '',
-                    !isSerie ? (i.codigoCompleto || i.codigo) : '',
-                    isSerie ? i.nombre.toUpperCase() : `  ${i.nombre}`,
-                    tieneAcciones && i.sopOriginal ? 'X' : '',
-                    tieneAcciones && i.sopCopia ? 'X' : '',
-                    tieneAcciones && i.sopElectronico ? 'X' : '',
-                    tieneAcciones ? i.ag : '',
-                    tieneAcciones ? i.ac : '',
-                    tieneAcciones && i.disposicion === 'CT' ? 'X' : '',
-                    tieneAcciones && i.disposicion === 'M/D' ? 'X' : '',
-                    tieneAcciones && i.disposicion === 'S' ? 'X' : '',
-                    tieneAcciones && i.disposicion === 'E' ? 'X' : '',
-                    tieneAcciones ? (i.procedimiento || '') : ''
+                    `${serie.codOficina || ''} ${serie.dependencia}`,
+                    serie.codigoCompleto || serie.codigo,
+                    '',
+                    `${serie.nombre.toUpperCase()}${tiposSerie}`,
+                    !esComp && serie.sopOriginal !== false ? 'X' : '',
+                    !esComp && serie.sopCopia ? 'X' : '',
+                    !esComp && serie.sopElectronico ? 'X' : '',
+                    !esComp ? serie.ag : '',
+                    !esComp ? serie.ac : '',
+                    !esComp ? serie.disposicion : '',
+                    !esComp ? (serie.procedimiento || '') : ''
                 ]);
 
-                if (tieneAcciones) {
-                    tiposList.forEach(t => {
-                        bodyRows.push([
-                            '', '', '',
-                            `    • ${t}`,
-                            i.sopOriginal ? 'X' : '',
-                            i.sopCopia ? 'X' : '',
-                            i.sopElectronico ? 'X' : '',
-                            '', '', '', '', '', '', ''
-                        ]);
-                    });
-                }
+                hijas.forEach(sub => {
+                    const tiposSub = (Array.isArray(sub.tiposDocumentales) && sub.tiposDocumentales.length)
+                        ? '\n' + sub.tiposDocumentales.map(t => `    • ${t}`).join('\n')
+                        : '';
+                    bodyRows.push([
+                        '',
+                        '',
+                        sub.codigoCompleto || sub.codigo,
+                        `  ${sub.nombre}${tiposSub}`,
+                        sub.sopOriginal !== false ? 'X' : '',
+                        sub.sopCopia ? 'X' : '',
+                        sub.sopElectronico ? 'X' : '',
+                        sub.ag,
+                        sub.ac,
+                        sub.disposicion,
+                        sub.procedimiento || ''
+                    ]);
+                });
             });
 
             doc.autoTable({
-                startY: 23,
-                theme: 'grid',
-                styles: { fontSize: 7, cellPadding: 1.6, lineColor: [60, 60, 60], lineWidth: 0.2 },
-                headStyles: { fillColor: [200, 200, 200], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
-                head: [
-                    [
-                        { content: 'Dependencia', rowSpan: 2 },
-                        { content: 'CÓDIGO', colSpan: 2 },
-                        { content: 'SERIES DOCUMENTALES', rowSpan: 2 },
-                        { content: 'Tradición Doc.', colSpan: 3 },
-                        { content: 'Retención (años)', colSpan: 2 },
-                        { content: 'Disposición Final', colSpan: 4 },
-                        { content: 'PROCEDIMIENTO', rowSpan: 2 }
-                    ],
-                    ['SERIE', 'SUBSERIE', 'Orig.', 'Copia', 'Elect.', 'Gestión', 'Central', 'CT', 'M/D', 'S', 'E']
-                ],
+                startY: 32,
+                styles: { fontSize: 7, cellPadding: 1.8 },
+                headStyles: { fillColor: [15, 23, 42] },
+                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub.', 'Series, Subseries y Tipos Documentales', 'Orig.', 'Copia', 'Elect.', 'A.G.', 'A.C.', 'Disp.', 'Procedimiento']],
                 body: bodyRows
             });
 
-            doc.save('Tabla_Retencion_Documental_TRD_AGN.pdf');
+            doc.save(`TRD_Oficial_${depFilter || 'Consolidada'}.pdf`);
         }
 
         // =========================================================================
-        // USUARIOS, DEPENDENCIAS, MARCA Y AUDITORÍA
+        // USUARIOS, OFICINAS, MARCA BLANCA Y GOBERNANZA ANUAL
         // =========================================================================
-        document.getElementById('form-add-dep').addEventListener('submit', (e) => {
+        document.getElementById('form-add-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const name = document.getElementById('new-dep-name').value.trim();
-            if (name && !state.dependencias.includes(name)) {
-                state.dependencias.push(name);
-                saveLocalCache();
-                refreshAllViews();
-                e.target.reset();
-                notify('Oficina agregada');
-            }
+            const val = document.getElementById('new-dep-name').value.trim();
+            if (!val || state.dependencias.includes(val)) return;
+            state.dependencias.push(val);
+            saveLocalCache();
+            await logAudit('OFICINAS', `Dependencia creada: ${val}`);
+            e.target.reset();
+            refreshAllViews();
+            notify('Oficina productora agregada');
         });
+
+        function removeDependencia(dep) {
+            if (state.dependencias.length <= 1) return;
+            state.dependencias = state.dependencias.filter(d => d !== dep);
+            saveLocalCache();
+            refreshAllViews();
+        }
 
         document.getElementById('form-add-user').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const payload = {
+            const nuevo = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
-                username: document.getElementById('usr-username').value.trim(),
-                password: document.getElementById('usr-pass').value,
+                username: document.getElementById('usr-username').value.trim().toLowerCase(),
+                password: document.getElementById('usr-pass').value.trim(),
                 rol: document.getElementById('usr-rol').value,
                 dependencia: document.getElementById('usr-dep').value
             };
-            let nuevo = { id: Date.now(), ...payload };
+            let saved = { id: Date.now(), ...nuevo };
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('usuarios', { method: 'POST', body: payload });
-                    if (Array.isArray(rows) && rows[0]) nuevo = normalizeUserRow(rows[0]);
+                    const rows = await sbRest('usuarios', { method: 'POST', body: nuevo });
+                    if (Array.isArray(rows) && rows[0]) saved = normalizeUserRow(rows[0]);
                 } catch (_) {}
             }
-            state.usuarios.push(nuevo);
+            state.usuarios.push(saved);
             saveLocalCache();
-            refreshAllViews();
+            await logAudit('USUARIOS', `Usuario creado: ${nuevo.username} (${nuevo.rol})`);
             e.target.reset();
-            notify('Usuario creado');
+            refreshAllViews();
+            notify('Usuario registrado correctamente');
         });
 
-        function renderUsuariosYDeps() {
-            const ul = document.getElementById('lista-dependencias');
-            if (ul) {
-                ul.innerHTML = state.dependencias.map((d, i) => `
-                    <li class="py-2 flex items-center justify-between">
-                        <span class="font-semibold text-slate-700">${d}</span>
-                        <button onclick="eliminarDependencia(${i})" class="text-red-500 hover:text-red-700 text-xs"><i class="fas fa-times"></i></button>
-                    </li>
-                `).join('');
-            }
-            const tb = document.getElementById('usuarios-tbody');
-            if (tb) {
-                tb.innerHTML = state.usuarios.map(u => `
-                    <tr>
-                        <td class="py-2 px-3 font-bold">${u.nombre}</td>
-                        <td class="py-2 px-3 font-mono">${u.username}</td>
-                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${u.rol}</span></td>
-                        <td class="py-2 px-3">${u.dependencia}</td>
-                        <td class="py-2 px-3 text-right">
-                            ${u.username !== 'admin' ? `<button onclick="eliminarUsuario(${u.id})" class="text-red-600"><i class="fas fa-trash"></i></button>` : ''}
-                        </td>
-                    </tr>
-                `).join('');
-            }
-        }
-
-        function eliminarDependencia(idx) {
-            state.dependencias.splice(idx, 1);
-            saveLocalCache();
-            refreshAllViews();
-        }
-
-        async function eliminarUsuario(id) {
+        async function deleteUsuario(id) {
+            if (state.usuarios.length <= 1) return;
             if (state.cloudOnline) {
                 try { await sbRest('usuarios', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
             }
@@ -3580,130 +4110,176 @@ ON CONFLICT (username) DO NOTHING;`;
             refreshAllViews();
         }
 
+        function renderUsuarios() {
+            document.getElementById('lista-dependencias').innerHTML = state.dependencias.map(d => `
+                <li class="py-2.5 flex items-center justify-between">
+                    <span class="font-medium text-slate-700">${d}</span>
+                    <button onclick="removeDependencia('${d.replace(/'/g, "\\'")}')" class="text-red-500 hover:text-red-700 text-xs"><i class="fas fa-times"></i></button>
+                </li>
+            `).join('');
+
+            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
+                    <td class="py-2.5 px-3 font-mono">${u.username}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">${u.rol}</span></td>
+                    <td class="py-2.5 px-3 text-slate-600">${u.dependencia}</td>
+                    <td class="py-2.5 px-3 text-right">
+                        ${u.username !== 'admin' ? `<button onclick="deleteUsuario(${u.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
         document.getElementById('form-marca').addEventListener('submit', async (e) => {
             e.preventDefault();
-            state.config.nombre_entidad = document.getElementById('cfg-nombre').value.trim();
-            state.config.subtitulo = document.getElementById('cfg-subtitulo').value.trim();
-            state.config.nit = document.getElementById('cfg-nit').value.trim();
-            state.config.ciudad = document.getElementById('cfg-ciudad').value.trim();
-            state.config.color_primario = document.getElementById('cfg-color-prim').value;
-            state.config.color_secundario = document.getElementById('cfg-color-sec').value;
+            const logoFile = document.getElementById('cfg-logo-file').files[0];
+            const firmaFile = document.getElementById('cfg-firma-file').files[0];
 
-            const logoF = document.getElementById('cfg-logo-file').files[0];
-            if (logoF) state.config.logo_url = await uploadFileToStorage(logoF, 'branding');
-            const firmaF = document.getElementById('cfg-firma-file').files[0];
-            if (firmaF) state.config.firma_url = await uploadFileToStorage(firmaF, 'branding');
+            let logoUrl = state.config.logo_url;
+            let firmaUrl = state.config.firma_url;
+            if (logoFile) logoUrl = await uploadFileToStorage(logoFile, 'branding') || logoUrl;
+            if (firmaFile) firmaUrl = await uploadFileToStorage(firmaFile, 'branding') || firmaUrl;
 
+            const updated = {
+                id: 1,
+                nombre_entidad: document.getElementById('cfg-nombre').value.trim(),
+                subtitulo: document.getElementById('cfg-subtitulo').value.trim(),
+                nit: document.getElementById('cfg-nit').value.trim(),
+                ciudad: document.getElementById('cfg-ciudad').value.trim(),
+                color_primario: document.getElementById('cfg-color-prim').value,
+                color_secundario: document.getElementById('cfg-color-sec').value,
+                logo_url: logoUrl,
+                firma_url: firmaUrl
+            };
+
+            Object.assign(state.config, updated);
             if (state.cloudOnline) {
                 try {
                     await sbRest('configuracion', {
                         method: 'POST',
                         query: 'on_conflict=id',
-                        body: { id: 1, ...state.config }
+                        body: updated
                     });
                 } catch (_) {}
             }
-
             saveLocalCache();
             applyBranding();
-            await logAudit('CONFIGURACIÓN', 'Actualización de Marca Blanca e identidad institucional');
+            await logAudit('MARCA BLANCA', `Configuración actualizada para ${updated.nombre_entidad}`);
             notify('Identidad institucional actualizada');
         });
 
-        function renderAuditoria() {
-            const tb = document.getElementById('auditoria-tbody');
-            if (!tb) return;
-            tb.innerHTML = state.auditoria.length ? state.auditoria.map(a => `
-                <tr>
-                    <td class="py-2 px-3 font-mono text-slate-500">${a.fecha}</td>
-                    <td class="py-2 px-3 font-bold">${a.usuario}</td>
-                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-bold text-[10px]">${a.modulo}</span></td>
-                    <td class="py-2 px-3 text-slate-600">${a.detalle}</td>
-                </tr>
-            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin eventos registrados</td></tr>`;
-        }
-
-        // =========================================================================
-        // GOBERNANZA: COPIA DE RESPALDO, CIERRE 31 DIC / APERTURA 1 ENE Y REINICIO EN CEROS
-        // =========================================================================
-        async function generarCopiaRespaldoTotal() {
-            const fecha = new Date().toISOString().split('T')[0];
+        async function generarCopiaRespaldoTotal(nombreArchivoPersonalizado = null) {
             const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ Info: 'Sin radicados' }]), 'Radicados');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ Info: 'Sin registros FUID' }]), 'Inventario_FUID');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ Info: 'Sin préstamos' }]), 'Prestamos');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ Info: 'Sin TRD' }]), 'TRD');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ Info: 'Sin auditoría' }]), 'Auditoria');
 
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ info: 'Sin radicados' }]), 'Radicados');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ info: 'Sin FUID' }]), 'Inventario_FUID');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ info: 'Sin préstamos' }]), 'Prestamos');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ info: 'Sin TRD' }]), 'TRD_Jerarquica');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ info: 'Sin auditoría' }]), 'Auditoria_Ley594');
+            const fechaHoy = new Date().toISOString().split('T')[0];
+            const nombreFile = nombreArchivoPersonalizado || `Respaldo_Maestro_SGD_${state.vigenciaActiva}_${fechaHoy}.xlsx`;
+            XLSX.writeFile(wb, nombreFile);
 
-            XLSX.writeFile(wb, `Respaldo_Maestro_SGD_${fecha}.xlsx`);
-            await logAudit('RESPALDO MAESTRO', `Copia de respaldo descargada (${fecha})`);
-            notify('Copia de Respaldo Maestro descargada en Excel');
+            await logAudit('RESPALDO MAESTRO', `Copia de seguridad descargada: ${nombreFile}`);
+            notify('Copia de respaldo descargada en Excel');
         }
 
         async function ejecutarCierreVigenciaAnual() {
             const anioActual = state.vigenciaActiva || new Date().getFullYear();
-            const anioNuevo = Number(anioActual) + 1;
+            const nuevoAnio = anioActual + 1;
+
             const ok = confirm(
-                `¿Confirmar Cierre Oficial de Vigencia a 31 de Diciembre de ${anioActual} y Apertura a 1 de Enero de ${anioNuevo}?\n\n` +
-                `• Se descargará automáticamente la copia de respaldo consolidada de ${anioActual}.\n` +
-                `• Los consecutivos de radicación iniciarán en RAD-${anioNuevo}-0001.`
+                `CIERRE OFICIAL DE VIGENCIA ${anioActual} (31 DE DICIEMBRE) Y APERTURA ${nuevoAnio} (1 DE ENERO)\n\n` +
+                `Al confirmar se realizará automáticamente:\n` +
+                `1. Descarga de la Copia Histórica Completa a 31 de diciembre de ${anioActual}.\n` +
+                `2. Reinicio del consecutivo de radicación a RAD-${nuevoAnio}-0001.\n` +
+                `3. Limpieza de bandeja de radicados cerrados para iniciar vigencia 1 de enero de ${nuevoAnio} (conservando TRD, usuarios, oficinas, marca e inventario FUID).\n\n` +
+                `¿Desea ejecutar el cierre anual ahora?`
             );
             if (!ok) return;
 
-            await generarCopiaRespaldoTotal();
-            state.vigenciaActiva = anioNuevo;
-            localStorage.setItem('sgd_vigencia_activa', String(anioNuevo));
+            await generarCopiaRespaldoTotal(`Cierre_Vigencia_31_Dic_${anioActual}.xlsx`);
 
-            await logAudit('CIERRE ANUAL', `Cierre 31/12/${anioActual} y apertura oficial 01/01/${anioNuevo}`);
+            if (state.cloudOnline) {
+                try { await sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }); } catch (_) {}
+            }
+
+            state.radicados = [];
+            state.vigenciaActiva = nuevoAnio;
+            localStorage.setItem('sgd_vigencia_activa', String(nuevoAnio));
             saveLocalCache();
             applyBranding();
             refreshAllViews();
-            notify(`Vigencia ${anioActual} cerrada a 31 de diciembre. Sistema abierto al 1 de enero de ${anioNuevo}`);
+
+            await logAudit('CIERRE ANUAL', `Cierre 31-Dic-${anioActual} ejecutado. Apertura vigencia 01-Ene-${nuevoAnio} (RAD-${nuevoAnio}-0001)`);
+            notify(`Vigencia ${anioActual} cerrada. Sistema listo en 01-Ene-${nuevoAnio} (RAD-${nuevoAnio}-0001)`);
         }
 
         async function restablecerSistemaDesdeCeros() {
             const ok = confirm(
-                '⚠️ ATENCIÓN: Esta acción dejará todo el sistema completamente EN CEROS.\n\n' +
-                'Se eliminarán radicados, inventario FUID, préstamos, auditoría y series TRD de prueba.\n' +
-                '¿Desea continuar?'
+                '⚠️ RESTABLECER SISTEMA DESDE CEROS (LIMPIEZA DE DATOS PILOTO)\n\n' +
+                'Esta acción eliminará todos los Radicados, Inventario FUID, Préstamos, Series TRD y Bitácora de Auditoría.\n' +
+                'Se conservará únicamente su usuario Administrador, Oficinas y Marca Blanca.\n\n' +
+                '¿Está seguro de restablecer el sistema desde ceros?'
             );
             if (!ok) return;
 
             if (state.cloudOnline) {
                 try {
-                    await sbRest('radicados', { method: 'DELETE', query: 'id=neq.0' });
-                    await sbRest('fuid', { method: 'DELETE', query: 'id=neq.0' });
-                    await sbRest('prestamos', { method: 'DELETE', query: 'id=neq.0' });
-                    await sbRest('trd', { method: 'DELETE', query: 'id=neq.0' });
-                    await sbRest('auditoria', { method: 'DELETE', query: 'id=neq.0' });
+                    await Promise.all([
+                        sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
+                        sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
+                        sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
+                        sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {}),
+                        sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => {})
+                    ]);
                 } catch (_) {}
             }
 
             state.radicados = [];
             state.fuid = [];
             state.prestamos = [];
-            state.trd = [];
-            state.auditoria = [];
             trdDataJerarquica = [];
-
-            localStorage.removeItem('sgd_trd_jerarquica');
-            localStorage.removeItem('sgd_local_cache_v1');
+            state.auditoria = [];
             saveLocalCache();
             refreshAllViews();
-            notify('Sistema restablecido en ceros correctamente');
+            notify('Sistema restablecido desde ceros. Listo para operación real.');
+        }
+
+        function renderAuditoria() {
+            document.getElementById('auditoria-tbody').innerHTML = state.auditoria.length ? state.auditoria.map(a => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 font-mono text-slate-500">${a.fecha}</td>
+                    <td class="py-2 px-3 font-bold text-slate-700">${a.usuario}</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${a.modulo}</span></td>
+                    <td class="py-2 px-3 text-slate-600">${a.detalle}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin eventos registrados</td></tr>`;
         }
 
         // =========================================================================
-        // INICIALIZACIÓN SEGURA
+        // INICIALIZACIÓN SEGURA Y RÁPIDA AL CARGAR LA PÁGINA
         // =========================================================================
+        function refreshAllViews() {
+            populateSelects();
+            updateConsecutivoPreview();
+            renderDashboard();
+            renderBandeja();
+            renderFuid();
+            renderPrestamos();
+            renderTrd();
+            renderUsuarios();
+            renderAuditoria();
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             initSupabaseClient();
             loadLocalCache();
             applyBranding();
             resetInputsTiposDocumentales();
-            refreshAllViews();
             cambiarNivelTrd('SERIE_SIMPLE');
+            refreshAllViews();
             await verificarYConectarSupabase(false);
         });
     </script>
