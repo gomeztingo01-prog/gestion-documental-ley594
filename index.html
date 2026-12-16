@@ -44,24 +44,35 @@
                 <h1 id="login-entidad-titulo" class="text-xl font-extrabold tracking-tight">SISTEMA DE GESTIÓN DOCUMENTAL</h1>
                 <p id="login-entidad-subtitulo" class="text-xs text-slate-300 mt-1">Cumplimiento Ley 594 de 2000 • Acuerdo 060</p>
                 <div class="mt-3 flex flex-col items-center gap-1.5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px]">
-                        <span id="db-dot-login" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="db-text-login">Verificando conexión...</span>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px] max-w-full">
+                        <span id="db-dot-login" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                        <span id="db-text-login" class="truncate">Verificando conexión SQL...</span>
                     </div>
-                    <button type="button" onclick="toggleDbConfig()" class="text-[11px] text-blue-300 hover:text-white underline">
-                        <i class="fas fa-database mr-1"></i> Configurar URL / API Key Supabase
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="toggleDbConfig()" class="text-[11px] text-blue-300 hover:text-white underline">
+                            <i class="fas fa-database mr-1"></i> Configurar URL / API Key Supabase
+                        </button>
+                        <button type="button" onclick="verificarYConectarSupabase(true)" class="text-[11px] text-emerald-300 hover:text-white underline">
+                            <i class="fas fa-rotate mr-1"></i> Reintentar
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- PANEL CONEXIÓN SUPABASE -->
+            <!-- PANEL CONEXIÓN SUPABASE + DIAGNÓSTICO SQL -->
             <div id="db-config-panel" class="hidden bg-slate-100 px-6 py-4 border-b border-slate-200 space-y-2.5">
-                <p class="text-[11px] font-bold text-slate-700">Credenciales de tu Proyecto Supabase (Settings → API):</p>
-                <input type="text" id="input-sb-url" placeholder="Project URL (https://xxxx.supabase.co)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                <input type="text" id="input-sb-key" placeholder="Anon Public Key (eyJhbGci...)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs">
-                <button type="button" onclick="saveDbConfig()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-                    Conectar y Guardar Credenciales
-                </button>
+                <p class="text-[11px] font-bold text-slate-700">Credenciales de Supabase (Project Settings → API):</p>
+                <input type="text" id="input-sb-url" placeholder="Project URL (https://tuproyecto.supabase.co)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono">
+                <input type="text" id="input-sb-key" placeholder="Anon Public Key (eyJhbGci... o sb_publishable_...)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono">
+                <div id="db-diag-box" class="hidden p-2.5 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-700"></div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="saveDbConfig()" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                        Conectar y Guardar
+                    </button>
+                    <button type="button" onclick="copiarScriptSQL()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold" title="Copia el SQL para pegarlo en SQL Editor de Supabase">
+                        <i class="fas fa-code mr-1"></i> Copiar SQL Tablas
+                    </button>
+                </div>
             </div>
 
             <form id="login-form" class="p-8 space-y-5">
@@ -157,7 +168,7 @@
                 </div>
                 <div class="flex gap-2">
                     <button onclick="syncFromSupabase(true)" class="flex-1 py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium flex items-center justify-center gap-1.5 transition" title="Sincronizar nube">
-                        <i class="fas fa-rotate"></i> Sync
+                        <i class="fas fa-rotate"></i> Sync SQL
                     </button>
                     <button onclick="logout()" class="flex-1 py-2 px-3 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-medium flex items-center justify-center gap-1.5 transition">
                         <i class="fas fa-right-from-bracket"></i> Salir
@@ -720,7 +731,6 @@
                             </div>
                         </div>
 
-                        <!-- FORMULARIO CREACIÓN SERIE / SUBSERIE CON VISTA PREVIA DE CÓDIGO -->
                         <form id="form-trd-jerarquica" class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -773,7 +783,6 @@
                                     </select>
                                 </div>
 
-                                <!-- TIPOS DOCUMENTALES DINÁMICOS VARIABLES -->
                                 <div class="md:col-span-4 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
                                     <div class="flex items-center justify-between">
                                         <label class="text-[11px] font-extrabold text-slate-700 uppercase">
@@ -794,7 +803,6 @@
                             </div>
                         </form>
 
-                        <!-- FILTRO Y TABLA TRD -->
                         <div class="flex items-center justify-between">
                             <select id="trd-filter-dep" onchange="renderTrd()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none"></select>
                             <span id="trd-count-badge" class="text-xs font-bold text-slate-500">0 registros TRD</span>
@@ -1098,12 +1106,13 @@
 
     <script>
         // =========================================================================
-        // ESTADO GLOBAL Y CONFIGURACIÓN SUPABASE
+        // ESTADO GLOBAL Y CONEXIÓN DIRECTA REST/SQL SUPABASE (SIN LOCKS NI TIMEOUT CORTO)
         // =========================================================================
         const DEFAULT_SB_URL = '';
         const DEFAULT_SB_KEY = '';
 
         let sb = null;
+        let sbConfig = { url: '', key: '' };
         let trdNivelActual = 'SERIE';
         let trdDataJerarquica = [];
         let scannedDataUrlFUID = '';
@@ -1134,9 +1143,54 @@
             auditoria: []
         };
 
-        // =========================================================================
-        // NORMALIZADOR DE USUARIOS (COMPATIBLE CON CUALQUIER ESQUEMA SUPABASE)
-        // =========================================================================
+        // Cliente REST SQL directo (evita bloqueos de navigator.locks de Supabase JS en archivos locales)
+        async function sbRest(table, { method = 'GET', query = '', body = null, timeoutMs = 20000 } = {}) {
+            if (!sbConfig.url || !sbConfig.key) throw new Error('Sin credenciales Supabase');
+            const cleanUrl = sbConfig.url.replace(/\/+$/, '');
+            const endpoint = `${cleanUrl}/rest/v1/${table}${query ? (query.startsWith('?') ? query : '?' + query) : ''}`;
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+            const headers = {
+                'apikey': sbConfig.key,
+                'Authorization': `Bearer ${sbConfig.key}`,
+                'Content-Type': 'application/json'
+            };
+            if (method === 'POST' || method === 'PATCH') {
+                headers['Prefer'] = 'return=representation';
+            }
+
+            try {
+                const res = await fetch(endpoint, {
+                    method,
+                    headers,
+                    body: body ? JSON.stringify(body) : undefined,
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                const text = await res.text();
+                let data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+
+                if (!res.ok) {
+                    const msg = (data && (data.message || data.error || data.hint)) || `HTTP ${res.status}`;
+                    const err = new Error(msg);
+                    err.status = res.status;
+                    err.code = data?.code;
+                    throw err;
+                }
+                return data;
+            } catch (err) {
+                clearTimeout(timer);
+                if (err.name === 'AbortError') {
+                    throw new Error('La base de datos tardó más de 20s (Proyecto pausado o sin red)');
+                }
+                throw err;
+            }
+        }
+
         function normalizeUserRow(row, idx = 0) {
             return {
                 id: row.id ?? (Date.now() + idx),
@@ -1148,12 +1202,11 @@
             };
         }
 
-        // =========================================================================
-        // CONEXIÓN SUPABASE Y SINCRONIZACIÓN ROBUSTA
-        // =========================================================================
         function initSupabaseClient() {
-            const url = (localStorage.getItem('sgd_sb_url') || DEFAULT_SB_URL).trim();
+            const url = (localStorage.getItem('sgd_sb_url') || DEFAULT_SB_URL).trim().replace(/\/+$/, '');
             const key = (localStorage.getItem('sgd_sb_key') || DEFAULT_SB_KEY).trim();
+            sbConfig = { url, key };
+
             const uEl = document.getElementById('input-sb-url');
             const kEl = document.getElementById('input-sb-key');
             if (uEl) uEl.value = url;
@@ -1162,9 +1215,14 @@
             if (url && key && window.supabase) {
                 try {
                     sb = window.supabase.createClient(url, key, {
-                        auth: { persistSession: false }
+                        auth: {
+                            persistSession: false,
+                            autoRefreshToken: false,
+                            detectSessionInUrl: false,
+                            lock: async (_name, _acquireTimeout, fn) => await fn()
+                        }
                     });
-                } catch (e) {
+                } catch (_) {
                     sb = null;
                 }
             } else {
@@ -1176,30 +1234,42 @@
             document.getElementById('db-config-panel').classList.toggle('hidden');
         }
 
+        function setDiagMsg(html, isError = false) {
+            const box = document.getElementById('db-diag-box');
+            if (!box) return;
+            box.classList.remove('hidden', 'border-red-300', 'bg-red-50', 'text-red-800', 'border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+            if (isError) {
+                box.classList.add('border-red-300', 'bg-red-50', 'text-red-800');
+            } else {
+                box.classList.add('border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+            }
+            box.innerHTML = html;
+        }
+
         async function saveDbConfig() {
-            const url = document.getElementById('input-sb-url').value.trim();
+            const url = document.getElementById('input-sb-url').value.trim().replace(/\/+$/, '');
             const key = document.getElementById('input-sb-key').value.trim();
             if (!url || !key) {
                 notify('Ingrese tanto la Project URL como la Anon Public Key', 'error');
                 return;
             }
+            if (!url.startsWith('https://')) {
+                setDiagMsg('❌ La Project URL debe comenzar con <b>https://</b> (Ej: https://xyz.supabase.co)', true);
+                return;
+            }
             localStorage.setItem('sgd_sb_url', url);
             localStorage.setItem('sgd_sb_key', key);
             initSupabaseClient();
-            await verificarYConectarSupabase();
-            if (state.cloudOnline) {
-                notify('Conexión exitosa con Supabase Cloud');
-                document.getElementById('db-config-panel').classList.add('hidden');
-            }
+            await verificarYConectarSupabase(true);
         }
 
-        async function verificarYConectarSupabase() {
+        async function verificarYConectarSupabase(manual = false) {
             const dot = document.getElementById('db-dot-login');
             const txt = document.getElementById('db-text-login');
             const pillTxt = document.getElementById('header-nit-badge');
             const pillDot = document.getElementById('header-conn-dot');
 
-            if (!sb) {
+            if (!sbConfig.url || !sbConfig.key) {
                 state.cloudOnline = false;
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
                 if (txt) txt.textContent = 'Modo Local (Configura Supabase arriba)';
@@ -1209,27 +1279,168 @@
             }
 
             try {
-                if (txt) txt.textContent = 'Conectando con Supabase...';
-                const timeout = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('Tiempo agotado (8s) - Verifique URL/Key')), 8000)
-                );
-                const check = sb.from('usuarios').select('*').limit(5);
-                const { error } = await Promise.race([check, timeout]);
-                if (error) throw error;
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                if (txt) txt.textContent = 'Despertando SQL Supabase (espere...)';
+
+                // Petición REST directa (sin locks, con 25s para permitir despertar instancias pausadas)
+                await sbRest('usuarios', { query: 'select=id&limit=1', timeoutMs: 25000 });
 
                 state.cloudOnline = true;
                 await syncFromSupabase(false);
+
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                if (txt) txt.textContent = 'Conectado a Supabase Cloud';
-                if (pillTxt) pillTxt.textContent = 'Nube Conectada';
+                if (txt) txt.textContent = 'SQL Conectado (Supabase Cloud)';
+                if (pillTxt) pillTxt.textContent = 'SQL Conectado';
                 if (pillDot) pillDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+
+                if (manual) {
+                    setDiagMsg('✅ <b>Conexión SQL verificada con éxito.</b> Ya puedes iniciar sesión y guardar en la nube.', false);
+                    notify('Conexión SQL exitosa con Supabase');
+                }
             } catch (err) {
                 state.cloudOnline = false;
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400';
-                if (txt) txt.textContent = `Error BD: ${err.message || 'Sin conexión'}`;
+
+                let detalle = err.message || 'Sin conexión';
+                if (err.status === 401 || err.status === 403) {
+                    detalle = 'API Key inválida o RLS bloqueando acceso (Ejecuta el SQL de tablas)';
+                } else if (err.status === 404 || String(err.code).includes('PGRST205')) {
+                    detalle = 'Faltan tablas en Supabase (Usa "Copiar SQL Tablas" y ejecútalo en SQL Editor)';
+                }
+
+                if (txt) txt.textContent = `SQL Offline: ${detalle}`;
                 if (pillTxt) pillTxt.textContent = 'Modo Local';
                 if (pillDot) pillDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+
+                if (manual) {
+                    setDiagMsg(`❌ <b>No se pudo conectar:</b> ${detalle}<br><span class="text-[10px]">Revisa en Supabase que el proyecto no esté <b>Paused</b> y que hayas ejecutado el script SQL.</span>`, true);
+                    notify(detalle, 'error');
+                }
             }
+        }
+
+        function copiarScriptSQL() {
+            const sql = `-- EJECUTAR EN SUPABASE -> SQL EDITOR -> NEW QUERY -> RUN
+CREATE TABLE IF NOT EXISTS public.configuracion (
+    id BIGINT PRIMARY KEY DEFAULT 1,
+    nombre_entidad TEXT,
+    subtitulo TEXT,
+    nit TEXT,
+    ciudad TEXT,
+    color_primario TEXT DEFAULT '#0f172a',
+    color_secundario TEXT DEFAULT '#2563eb',
+    logo_url TEXT,
+    firma_url TEXT
+);
+
+CREATE TABLE IF NOT EXISTS public.usuarios (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nombre TEXT NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    rol TEXT DEFAULT 'ADMIN',
+    dependencia TEXT
+);
+
+CREATE TABLE IF NOT EXISTS public.radicados (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    numero TEXT NOT NULL,
+    fecha TEXT,
+    hora TEXT,
+    tipo TEXT,
+    dependencia TEXT,
+    remitente TEXT,
+    contacto TEXT,
+    asunto TEXT,
+    serie TEXT,
+    folios INT DEFAULT 1,
+    plazo INT DEFAULT 15,
+    estado TEXT DEFAULT 'Pendiente',
+    destino_final TEXT,
+    trazabilidad JSONB DEFAULT '[]'::jsonb,
+    archivo_url TEXT,
+    respuesta_texto TEXT,
+    respuesta_url TEXT
+);
+
+CREATE TABLE IF NOT EXISTS public.fuid (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    orden INT,
+    dependencia TEXT,
+    objeto TEXT,
+    serie TEXT,
+    asunto TEXT,
+    fecha_ini TEXT,
+    fecha_fin TEXT,
+    caja TEXT,
+    carpeta TEXT,
+    tomo TEXT,
+    otro TEXT,
+    folios INT DEFAULT 1,
+    soporte TEXT,
+    frecuencia TEXT,
+    notas TEXT,
+    archivo_url TEXT
+);
+
+CREATE TABLE IF NOT EXISTS public.prestamos (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    orden TEXT,
+    dependencia TEXT,
+    solicitante TEXT,
+    fecha_sol TEXT,
+    serie TEXT,
+    asunto TEXT,
+    ubicacion TEXT,
+    folios INT DEFAULT 1,
+    fecha_dev TEXT,
+    estado TEXT DEFAULT 'Prestado'
+);
+
+CREATE TABLE IF NOT EXISTS public.trd (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    tipo TEXT,
+    serie_id BIGINT,
+    dependencia TEXT,
+    cod_oficina TEXT,
+    codigo TEXT,
+    codigo_completo TEXT,
+    nombre TEXT,
+    ag INT DEFAULT 2,
+    ac INT DEFAULT 8,
+    disposicion TEXT DEFAULT 'CT',
+    tipos_documentales JSONB DEFAULT '[]'::jsonb,
+    procedimiento TEXT
+);
+
+CREATE TABLE IF NOT EXISTS public.auditoria (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    fecha TEXT,
+    usuario TEXT,
+    modulo TEXT,
+    detalle TEXT
+);
+
+-- Desactivar RLS para acceso directo desde la aplicación
+ALTER TABLE public.configuracion DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.usuarios DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.radicados DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.fuid DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.prestamos DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.trd DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.auditoria DISABLE ROW LEVEL SECURITY;
+
+-- Usuario administrador inicial
+INSERT INTO public.usuarios (nombre, username, password, rol, dependencia)
+VALUES ('Administrador Sistema', 'admin', '123', 'ADMIN', 'Dirección General')
+ON CONFLICT (username) DO NOTHING;`;
+
+            navigator.clipboard.writeText(sql).then(() => {
+                setDiagMsg('✅ <b>Script SQL copiado al portapapeles.</b> Pégalo en Supabase → SQL Editor y presiona <b>Run</b>.', false);
+                notify('Script SQL copiado al portapapeles');
+            }).catch(() => {
+                alert(sql);
+            });
         }
 
         function saveLocalCache() {
@@ -1264,35 +1475,38 @@
                 }
                 const rawTrd = localStorage.getItem('sgd_trd_jerarquica');
                 trdDataJerarquica = rawTrd ? JSON.parse(rawTrd) : [];
-            } catch (e) {
+            } catch (_) {
                 trdDataJerarquica = [];
             }
         }
 
         async function syncFromSupabase(showToast = false) {
-            if (!state.cloudOnline || !sb) {
-                if (showToast) notify('Trabajando en modo local', 'info');
+            if (!state.cloudOnline) {
+                if (showToast) {
+                    await verificarYConectarSupabase(true);
+                }
                 return;
             }
             try {
                 const [rCfg, rUsr, rRad, rFuid, rPrest, rTrd, rAud] = await Promise.all([
-                    sb.from('configuracion').select('*').limit(1),
-                    sb.from('usuarios').select('*'),
-                    sb.from('radicados').select('*').order('id', { ascending: false }),
-                    sb.from('fuid').select('*').order('id', { ascending: true }),
-                    sb.from('prestamos').select('*').order('id', { ascending: false }),
-                    sb.from('trd').select('*').order('id', { ascending: true }),
-                    sb.from('auditoria').select('*').order('id', { ascending: false }).limit(100)
+                    sbRest('configuracion', { query: 'select=*&limit=1' }).catch(() => []),
+                    sbRest('usuarios', { query: 'select=*' }).catch(() => []),
+                    sbRest('radicados', { query: 'select=*&order=id.desc' }).catch(() => []),
+                    sbRest('fuid', { query: 'select=*&order=id.asc' }).catch(() => []),
+                    sbRest('prestamos', { query: 'select=*&order=id.desc' }).catch(() => []),
+                    sbRest('trd', { query: 'select=*&order=id.asc' }).catch(() => []),
+                    sbRest('auditoria', { query: 'select=*&order=id.desc&limit=100' }).catch(() => [])
                 ]);
-                if (rCfg.data?.[0]) Object.assign(state.config, rCfg.data[0]);
-                if (rUsr.data?.length) {
-                    state.usuarios = rUsr.data.map((u, i) => normalizeUserRow(u, i));
+
+                if (Array.isArray(rCfg) && rCfg[0]) Object.assign(state.config, rCfg[0]);
+                if (Array.isArray(rUsr) && rUsr.length) {
+                    state.usuarios = rUsr.map((u, i) => normalizeUserRow(u, i));
                 }
-                if (rRad.data) state.radicados = rRad.data;
-                if (rFuid.data) state.fuid = rFuid.data;
-                if (rPrest.data) state.prestamos = rPrest.data;
-                if (rTrd.data) {
-                    trdDataJerarquica = rTrd.data.map(row => ({
+                if (Array.isArray(rRad)) state.radicados = rRad;
+                if (Array.isArray(rFuid)) state.fuid = rFuid;
+                if (Array.isArray(rPrest)) state.prestamos = rPrest;
+                if (Array.isArray(rTrd)) {
+                    trdDataJerarquica = rTrd.map(row => ({
                         id: row.id,
                         tipo: row.tipo || 'SERIE',
                         serieId: row.serie_id || null,
@@ -1309,13 +1523,14 @@
                             : (row.procedimiento ? row.procedimiento.split(',').map(s => s.trim()).filter(Boolean) : [])
                     }));
                 }
-                if (rAud.data) state.auditoria = rAud.data;
+                if (Array.isArray(rAud)) state.auditoria = rAud;
+
                 saveLocalCache();
                 applyBranding();
                 refreshAllViews();
-                if (showToast) notify('Datos sincronizados con Supabase');
-            } catch (e) {
-                if (showToast) notify('Error al sincronizar con la nube', 'error');
+                if (showToast) notify('Datos sincronizados con SQL Supabase');
+            } catch (_) {
+                if (showToast) notify('Error al sincronizar con SQL', 'error');
             }
         }
 
@@ -1388,16 +1603,16 @@
 
         async function logAudit(modulo, detalle) {
             const entry = {
-                id: Date.now(),
                 fecha: new Date().toLocaleString('es-CO'),
                 usuario: state.currentUser?.nombre || 'Sistema',
                 modulo,
                 detalle
             };
-            state.auditoria.unshift(entry);
+            const localEntry = { id: Date.now(), ...entry };
+            state.auditoria.unshift(localEntry);
             saveLocalCache();
-            if (state.cloudOnline && sb) {
-                try { await sb.from('auditoria').insert([entry]); } catch (_) {}
+            if (state.cloudOnline) {
+                try { await sbRest('auditoria', { method: 'POST', body: entry }); } catch (_) {}
             }
             renderAuditoria();
         }
@@ -1441,7 +1656,7 @@
                 ventanilla: ['Ventanilla Única de Radicación', 'Recepción, radicación oficial y sticker con código de barras/QR'],
                 bandeja: ['Bandeja de Gestión y Trazabilidad', 'Hoja de ruta, traslados entre oficinas y oficios de respuesta'],
                 archivo: ['Inventario Documental Oficial — FUID', 'Formato Único de Inventario Documental (AGN) y rótulos'],
-                prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfico de préstamos y devoluciones'],
+                prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfica de préstamos y devoluciones'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Series y subseries documentales bajo Acuerdo 004 de 2019'],
                 usuarios: ['Usuarios y Oficinas Productoras', 'Gestión de dependencias y roles operativos'],
                 marca: ['Marca Blanca y Gobernanza Anual', 'Identidad institucional, respaldo, cierre 31 Dic y reinicio'],
@@ -1455,7 +1670,7 @@
         }
 
         // =========================================================================
-        // LOGIN FLEXIBLE CON SUPABASE + RESPALDO MAESTRO GARANTIZADO
+        // LOGIN FLEXIBLE CON SQL REST + RESPALDO MAESTRO GARANTIZADO
         // =========================================================================
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1467,12 +1682,15 @@
                 const u = document.getElementById('login-user').value.trim().toLowerCase();
                 const p = document.getElementById('login-pass').value.trim();
 
-                if (state.cloudOnline && sb) {
-                    const { data, error } = await sb.from('usuarios').select('*');
-                    if (!error && Array.isArray(data) && data.length > 0) {
-                        state.usuarios = data.map((row, idx) => normalizeUserRow(row, idx));
-                        saveLocalCache();
-                    }
+                if (sbConfig.url && sbConfig.key) {
+                    try {
+                        const data = await sbRest('usuarios', { query: 'select=*', timeoutMs: 12000 });
+                        if (Array.isArray(data) && data.length > 0) {
+                            state.cloudOnline = true;
+                            state.usuarios = data.map((row, idx) => normalizeUserRow(row, idx));
+                            saveLocalCache();
+                        }
+                    } catch (_) {}
                 }
 
                 let found = state.usuarios.find(usr =>
@@ -1480,7 +1698,6 @@
                     String(usr.password || '').trim() === p
                 );
 
-                // Respaldo maestro garantizado para admin / 123 incluso si la tabla remota usa otra contraseña o esquema
                 if (!found && u === 'admin' && p === '123') {
                     found = state.usuarios.find(usr => String(usr.username || '').trim().toLowerCase() === 'admin') || {
                         id: 1,
@@ -1508,6 +1725,7 @@
                 document.getElementById('nav-ventanilla').classList.toggle('hidden', !canRadicar());
                 document.getElementById('header-btn-nuevo-rad').classList.toggle('hidden', !canRadicar());
 
+                if (state.cloudOnline) await syncFromSupabase(false);
                 refreshAllViews();
                 notify(`Bienvenido, ${found.nombre}`);
             } finally {
@@ -1928,13 +2146,13 @@
                 };
 
                 let saved = { ...nuevo, id: Date.now() };
-                if (state.cloudOnline && sb) {
-                    const { data, error } = await sb.from('radicados').insert([nuevo]).select().single();
-                    if (error) {
-                        notify(`Error al guardar en Supabase: ${error.message}`, 'error');
-                        return;
+                if (state.cloudOnline) {
+                    try {
+                        const rows = await sbRest('radicados', { method: 'POST', body: nuevo });
+                        if (Array.isArray(rows) && rows[0]) saved = rows[0];
+                    } catch (err) {
+                        notify(`Guardado local (Aviso SQL: ${err.message})`, 'info');
                     }
-                    if (data) saved = data;
                 }
 
                 state.radicados.unshift(saved);
@@ -2198,9 +2416,8 @@
                 trazabilidad: [...ensureTraza(rad), evento]
             };
 
-            if (state.cloudOnline && sb) {
-                const { error } = await sb.from('radicados').update(updates).eq('id', id);
-                if (error) { notify(`Error al actualizar trazabilidad: ${error.message}`, 'error'); return; }
+            if (state.cloudOnline) {
+                try { await sbRest('radicados', { method: 'PATCH', query: `id=eq.${id}`, body: updates }); } catch (_) {}
             }
 
             Object.assign(rad, updates);
@@ -2354,7 +2571,9 @@
                     observacion: `Oficio firmado por ${firmante}.`
                 }]
             };
-            if (state.cloudOnline && sb) await sb.from('radicados').update(updates).eq('id', id);
+            if (state.cloudOnline) {
+                try { await sbRest('radicados', { method: 'PATCH', query: `id=eq.${id}`, body: updates }); } catch (_) {}
+            }
             Object.assign(rad, updates);
             saveLocalCache();
             await logAudit('RESPUESTA OFICIAL', `Oficio generado para ${rad.numero}`);
@@ -2449,8 +2668,7 @@
             }
 
             const depItems = state.fuid.filter(u => u.dependencia === dep);
-            const item = {
-                id: Date.now(),
+            const payload = {
                 orden: depItems.length + 1,
                 dependencia: dep,
                 objeto: document.getElementById('fuid-objeto').value,
@@ -2469,9 +2687,12 @@
                 archivo_url: archivoUrl
             };
 
-            if (state.cloudOnline && sb) {
-                const { data, error } = await sb.from('fuid').insert([item]).select().single();
-                if (!error && data) Object.assign(item, data);
+            let item = { id: Date.now(), ...payload };
+            if (state.cloudOnline) {
+                try {
+                    const rows = await sbRest('fuid', { method: 'POST', body: payload });
+                    if (Array.isArray(rows) && rows[0]) item = rows[0];
+                } catch (_) {}
             }
 
             state.fuid.push(item);
@@ -2533,7 +2754,9 @@
 
         async function eliminarFuidItem(id) {
             if (!confirm('¿Eliminar esta unidad del FUID?')) return;
-            if (state.cloudOnline && sb) await sb.from('fuid').delete().eq('id', id);
+            if (state.cloudOnline) {
+                try { await sbRest('fuid', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
+            }
             state.fuid = state.fuid.filter(u => u.id !== id);
             saveLocalCache();
             refreshAllViews();
@@ -2653,8 +2876,7 @@
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
             const serieVal = document.getElementById('prest-serie').value;
-            const item = {
-                id: Date.now(),
+            const payload = {
                 orden: document.getElementById('prest-orden').value,
                 dependencia: document.getElementById('prest-dep').value,
                 solicitante: document.getElementById('prest-solicitante').value.trim(),
@@ -2667,9 +2889,12 @@
                 estado: 'Prestado'
             };
 
-            if (state.cloudOnline && sb) {
-                const { data, error } = await sb.from('prestamos').insert([item]).select().single();
-                if (!error && data) Object.assign(item, data);
+            let item = { id: Date.now(), ...payload };
+            if (state.cloudOnline) {
+                try {
+                    const rows = await sbRest('prestamos', { method: 'POST', body: payload });
+                    if (Array.isArray(rows) && rows[0]) item = rows[0];
+                } catch (_) {}
             }
 
             state.prestamos.unshift(item);
@@ -2707,7 +2932,9 @@
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
             p.estado = 'Devuelto';
-            if (state.cloudOnline && sb) await sb.from('prestamos').update({ estado: 'Devuelto' }).eq('id', id);
+            if (state.cloudOnline) {
+                try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: { estado: 'Devuelto' } }); } catch (_) {}
+            }
             saveLocalCache();
             await logAudit('DEVOLUCIÓN', `Documento devuelto al archivo: ${p.asunto}`);
             refreshAllViews();
@@ -2866,19 +3093,24 @@
                 procedimiento: tiposDoc.join(', ')
             };
 
-            if (state.cloudOnline && sb) {
-                const { data, error } = await sb.from('trd').insert([{
-                    tipo: item.tipo,
-                    serie_id: item.serieId,
-                    dependencia: item.dependencia,
-                    codigo: item.codigoCompleto,
-                    nombre: item.nombre,
-                    ag: item.ag,
-                    ac: item.ac,
-                    disposicion: item.disposicion,
-                    procedimiento: item.procedimiento
-                }]).select().single();
-                if (!error && data) item.id = data.id;
+            if (state.cloudOnline) {
+                try {
+                    const rows = await sbRest('trd', {
+                        method: 'POST',
+                        body: {
+                            tipo: item.tipo,
+                            serie_id: item.serieId,
+                            dependencia: item.dependencia,
+                            codigo: item.codigoCompleto,
+                            nombre: item.nombre,
+                            ag: item.ag,
+                            ac: item.ac,
+                            disposicion: item.disposicion,
+                            procedimiento: item.procedimiento
+                        }
+                    });
+                    if (Array.isArray(rows) && rows[0]) item.id = rows[0].id;
+                } catch (_) {}
             }
 
             trdDataJerarquica.push(item);
@@ -2940,7 +3172,9 @@
 
         async function eliminarTrdItem(id) {
             if (!confirm('¿Eliminar este registro de la TRD?')) return;
-            if (state.cloudOnline && sb) await sb.from('trd').delete().eq('id', id);
+            if (state.cloudOnline) {
+                try { await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
+            }
             trdDataJerarquica = trdDataJerarquica.filter(i => String(i.id) !== String(id) && String(i.serieId) !== String(id));
             saveLocalCache();
             refreshAllViews();
@@ -3034,15 +3268,20 @@
 
         document.getElementById('form-add-user').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const nuevo = {
-                id: Date.now(),
+            const payload = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
                 username: document.getElementById('usr-username').value.trim(),
                 password: document.getElementById('usr-pass').value,
                 rol: document.getElementById('usr-rol').value,
                 dependencia: document.getElementById('usr-dep').value
             };
-            if (state.cloudOnline && sb) await sb.from('usuarios').insert([nuevo]);
+            let nuevo = { id: Date.now(), ...payload };
+            if (state.cloudOnline) {
+                try {
+                    const rows = await sbRest('usuarios', { method: 'POST', body: payload });
+                    if (Array.isArray(rows) && rows[0]) nuevo = normalizeUserRow(rows[0]);
+                } catch (_) {}
+            }
             state.usuarios.push(nuevo);
             saveLocalCache();
             refreshAllViews();
@@ -3082,7 +3321,10 @@
             refreshAllViews();
         }
 
-        function eliminarUsuario(id) {
+        async function eliminarUsuario(id) {
+            if (state.cloudOnline) {
+                try { await sbRest('usuarios', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
+            }
             state.usuarios = state.usuarios.filter(u => u.id !== id);
             saveLocalCache();
             refreshAllViews();
@@ -3101,6 +3343,16 @@
             if (logoF) state.config.logo_url = await uploadFileToStorage(logoF, 'branding');
             const firmaF = document.getElementById('cfg-firma-file').files[0];
             if (firmaF) state.config.firma_url = await uploadFileToStorage(firmaF, 'branding');
+
+            if (state.cloudOnline) {
+                try {
+                    await sbRest('configuracion', {
+                        method: 'POST',
+                        query: 'on_conflict=id',
+                        body: { id: 1, ...state.config }
+                    });
+                } catch (_) {}
+            }
 
             saveLocalCache();
             applyBranding();
@@ -3168,16 +3420,14 @@
             );
             if (!ok) return;
 
-            if (state.cloudOnline && sb) {
+            if (state.cloudOnline) {
                 try {
-                    await sb.from('radicados').delete().neq('id', 0);
-                    await sb.from('fuid').delete().neq('id', 0);
-                    await sb.from('prestamos').delete().neq('id', 0);
-                    await sb.from('trd').delete().neq('id', 0);
-                    await sb.from('auditoria').delete().neq('id', 0);
-                } catch (e) {
-                    console.warn('Limpieza nube:', e);
-                }
+                    await sbRest('radicados', { method: 'DELETE', query: 'id=neq.0' });
+                    await sbRest('fuid', { method: 'DELETE', query: 'id=neq.0' });
+                    await sbRest('prestamos', { method: 'DELETE', query: 'id=neq.0' });
+                    await sbRest('trd', { method: 'DELETE', query: 'id=neq.0' });
+                    await sbRest('auditoria', { method: 'DELETE', query: 'id=neq.0' });
+                } catch (_) {}
             }
 
             state.radicados = [];
@@ -3204,7 +3454,7 @@
             resetInputsTiposDocumentales();
             refreshAllViews();
             cambiarNivelTrd('SERIE');
-            await verificarYConectarSupabase();
+            await verificarYConectarSupabase(false);
         });
     </script>
 </body>
