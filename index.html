@@ -709,125 +709,449 @@
                     </div>
                 </section>
 
-                <!-- 6. TABLAS DE RETENCIÓN DOCUMENTAL (TRD) JERÁRQUICAS CON CODIFICACIÓN AGN -->
-                <section id="view-trd" class="view-section hidden space-y-5">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                            <div>
-                                <h2 class="text-base font-extrabold text-slate-800">Tablas de Retención Documental (TRD) — Acuerdo 004</h2>
-                                <p class="text-xs text-slate-500">Codificación jerárquica AGN: Oficina (100.05) + Serie (20) + Subserie (01) → <span class="font-mono font-bold text-blue-700">100.05-20.01</span> + Tipos Documentales variables</p>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                <button onclick="descargarPlantillaTRDExcel()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
-                                    <i class="fas fa-file-arrow-down"></i> Plantilla TRD
-                                </button>
-                                <label class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                                    <i class="fas fa-file-upload"></i> Importar Excel TRD
-                                    <input type="file" accept=".xlsx,.xls,.csv" onchange="importarTRDExcel(event)" class="hidden">
-                                </label>
-                                <button onclick="exportTrdPDF()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
-                                    <i class="fas fa-file-pdf"></i> Formato TRD PDF
-                                </button>
-                            </div>
-                        </div>
+                // =========================================================================
+// TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — ESTRUCTURA OFICIAL AGN (ACUERDO 004)
+// Soporta:
+// 1. Oficina (100.05) -> Serie (20) -> Subseries (01, 02...) -> Tipos Doc (•)
+// 2. Oficina (100.05) -> Serie Directa (sin subseries) -> Tipos Doc (•)
+// =========================================================================
 
-                        <form id="form-trd-jerarquica" class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-xs font-extrabold text-slate-700 mr-1">1. Nivel a Registrar:</span>
-                                    <button type="button" id="btn-nivel-serie" onclick="cambiarNivelTrd('SERIE')" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition">1. Serie Documental</button>
-                                    <button type="button" id="btn-nivel-subserie" onclick="cambiarNivelTrd('SUBSERIE')" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition">2. Subserie Documental</button>
-                                </div>
-                                <div class="px-3 py-1.5 rounded-lg bg-blue-900 text-white text-xs font-mono flex items-center gap-2">
-                                    <span class="text-blue-200 font-sans text-[11px]">Código Completo resultante:</span>
-                                    <strong id="trd-preview-codigo" class="text-amber-300">100.05-20</strong>
-                                </div>
-                            </div>
+function agregarInputTipoDocumental(valorInicial = '') {
+    const cont = document.getElementById('trd-tipos-doc-container');
+    if (!cont) return;
+    const div = document.createElement('div');
+    div.className = 'flex items-center gap-1.5';
+    div.innerHTML = `
+        <span class="text-slate-400 font-bold text-xs pl-1">•</span>
+        <input type="text" class="trd-tipo-doc-input flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ej: Contrato / Afiliación EPS" value="${valorInicial}">
+        <button type="button" onclick="this.parentElement.remove()" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs" title="Quitar">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    cont.appendChild(div);
+}
 
-                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Oficina Productora *</label>
-                                    <select id="trd-dep" onchange="actualizarPreviewCodigoTrd()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none"></select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Cód. Oficina / Área *</label>
-                                    <input type="text" id="trd-cod-oficina" oninput="actualizarPreviewCodigoTrd()" placeholder="Ej: 100.05" value="100.05" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
-                                </div>
-                                <div id="wrap-serie-padre" class="hidden md:col-span-2">
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Serie Padre *</label>
-                                    <select id="trd-serie-padre" onchange="actualizarPreviewCodigoTrd()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none"></select>
-                                </div>
-                                <div>
-                                    <label id="lbl-trd-codigo" class="block text-[11px] font-bold text-slate-600 mb-1">Código de la Serie *</label>
-                                    <input type="text" id="trd-codigo" oninput="actualizarPreviewCodigoTrd()" required placeholder="Ej: 20" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono outline-none">
-                                </div>
-                                <div>
-                                    <label id="lbl-trd-nombre" class="block text-[11px] font-bold text-slate-600 mb-1">Nombre Serie *</label>
-                                    <input type="text" id="trd-nombre" required placeholder="Ej: HISTORIAS" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Retención Gestión (Años)</label>
-                                    <input type="number" id="trd-ag" min="0" value="2" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Retención Central (Años)</label>
-                                    <input type="number" id="trd-ac" min="0" value="8" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Disposición Final</label>
-                                    <select id="trd-disposicion" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs outline-none">
-                                        <option value="CT">CT — Conservación Total</option>
-                                        <option value="E">E — Eliminación</option>
-                                        <option value="M/D">M/D — Digitalización / Microfilmación</option>
-                                        <option value="S">S — Selección</option>
-                                    </select>
-                                </div>
+function resetInputsTiposDocumentales() {
+    const cont = document.getElementById('trd-tipos-doc-container');
+    if (!cont) return;
+    cont.innerHTML = '';
+    agregarInputTipoDocumental('');
+    agregarInputTipoDocumental('');
+}
 
-                                <div class="md:col-span-4 bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-                                    <div class="flex items-center justify-between">
-                                        <label class="text-[11px] font-extrabold text-slate-700 uppercase">
-                                            <i class="fas fa-list-check text-blue-600 mr-1"></i> Tipos Documentales que conforman esta Serie / Subserie (Variables)
-                                        </label>
-                                        <button type="button" onclick="agregarInputTipoDocumental()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold flex items-center gap-1">
-                                            <i class="fas fa-plus"></i> Agregar Tipo Documental
-                                        </button>
-                                    </div>
-                                    <div id="trd-tipos-doc-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
-                                </div>
-                            </div>
+function obtenerTiposDocumentalesFormulario() {
+    return Array.from(document.querySelectorAll('.trd-tipo-doc-input'))
+        .map(inp => inp.value.trim())
+        .filter(Boolean);
+}
 
-                            <div class="flex justify-end">
-                                <button type="submit" class="px-5 py-2.5 rounded-xl brand-btn text-xs font-bold flex items-center gap-1.5 shadow-xs">
-                                    <i class="fas fa-save"></i> Guardar en TRD
-                                </button>
-                            </div>
-                        </form>
+function cambiarNivelTrd(nivel) {
+    trdNivelActual = nivel;
+    const isSub = nivel === 'SUBSERIE';
+    document.getElementById('wrap-serie-padre').classList.toggle('hidden', !isSub);
 
-                        <div class="flex items-center justify-between">
-                            <select id="trd-filter-dep" onchange="renderTrd()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none"></select>
-                            <span id="trd-count-badge" class="text-xs font-bold text-slate-500">0 registros TRD</span>
-                        </div>
+    document.getElementById('btn-nivel-serie').className = !isSub
+        ? 'px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition'
+        : 'px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition';
 
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-900 text-white text-[10px] uppercase">
-                                        <th class="py-2.5 px-3">Nivel</th>
-                                        <th class="py-2.5 px-3">Código Completo</th>
-                                        <th class="py-2.5 px-3">Serie / Subserie Documental</th>
-                                        <th class="py-2.5 px-3">Dependencia</th>
-                                        <th class="py-2.5 px-3 text-center">Gestión</th>
-                                        <th class="py-2.5 px-3 text-center">Central</th>
-                                        <th class="py-2.5 px-3 text-center">Disp. Final</th>
-                                        <th class="py-2.5 px-3">Tipos Documentales</th>
-                                        <th class="py-2.5 px-3 text-right">Eliminar</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="trd-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
+    document.getElementById('btn-nivel-subserie').className = isSub
+        ? 'px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition'
+        : 'px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition';
+
+    document.getElementById('lbl-trd-codigo').textContent = isSub ? 'Cód. Subserie *' : 'Cód. Serie *';
+    document.getElementById('trd-codigo').placeholder = isSub ? 'Ej: 01' : 'Ej: 20';
+    document.getElementById('lbl-trd-nombre').textContent = isSub ? 'Nombre Subserie *' : 'Nombre Serie *';
+    document.getElementById('trd-nombre').placeholder = isSub ? 'Ej: Historias Laborales' : 'Ej: HISTORIAS';
+
+    actualizarSelectSeriesPadre();
+    actualizarPreviewCodigoTrd();
+}
+
+function actualizarSelectSeriesPadre() {
+    const sel = document.getElementById('trd-serie-padre');
+    if (!sel) return;
+    const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
+    sel.innerHTML = series.length
+        ? series.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre} (${s.dependencia})</option>`).join('')
+        : `<option value="">-- Cree primero una Serie --</option>`;
+}
+
+function calcularCodigoCompletoTrd() {
+    const codOfi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
+    const codNivel = (document.getElementById('trd-codigo')?.value || '').trim();
+
+    if (trdNivelActual === 'SERIE') {
+        if (codOfi && codNivel) return `${codOfi}-${codNivel}`;
+        return codNivel || codOfi || '100.05-20';
+    } else {
+        const padreId = document.getElementById('trd-serie-padre')?.value;
+        const padre = trdDataJerarquica.find(s => String(s.id) === String(padreId));
+        const baseSerie = padre
+            ? (padre.codigoCompleto || (codOfi ? `${codOfi}-${padre.codigo}` : padre.codigo))
+            : (codOfi || '100.05-20');
+        return codNivel ? `${baseSerie}.${codNivel}` : `${baseSerie}.01`;
+    }
+}
+
+function actualizarPreviewCodigoTrd() {
+    const prevEl = document.getElementById('trd-preview-codigo');
+    if (prevEl) prevEl.textContent = calcularCodigoCompletoTrd();
+
+    if (trdNivelActual === 'SUBSERIE') {
+        const padreId = document.getElementById('trd-serie-padre')?.value;
+        const padre = trdDataJerarquica.find(s => String(s.id) === String(padreId));
+        if (padre) {
+            const depEl = document.getElementById('trd-dep');
+            const codOfiEl = document.getElementById('trd-cod-oficina');
+            if (depEl && padre.dependencia) depEl.value = padre.dependencia;
+            if (codOfiEl && padre.codOficina) codOfiEl.value = padre.codOficina;
+        }
+    }
+}
+
+document.getElementById('form-trd-jerarquica').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const seriePadreId = trdNivelActual === 'SUBSERIE' ? document.getElementById('trd-serie-padre').value : null;
+    if (trdNivelActual === 'SUBSERIE' && !seriePadreId) {
+        notify('Debe seleccionar una Serie Padre válida', 'error');
+        return;
+    }
+
+    const codOficina = document.getElementById('trd-cod-oficina').value.trim();
+    const codigoCorto = document.getElementById('trd-codigo').value.trim();
+    const codigoCompleto = calcularCodigoCompletoTrd();
+    const tiposDoc = obtenerTiposDocumentalesFormulario();
+    const procedimientoTexto = document.getElementById('trd-procedimiento').value.trim();
+
+    const duplicado = trdDataJerarquica.some(x =>
+        x.tipo === trdNivelActual &&
+        String(x.serieId || '') === String(seriePadreId || '') &&
+        String(x.codigoCompleto).toLowerCase() === codigoCompleto.toLowerCase()
+    );
+    if (duplicado) {
+        notify(`Ya existe un registro con el código ${codigoCompleto}`, 'error');
+        return;
+    }
+
+    const item = {
+        id: Date.now(),
+        tipo: trdNivelActual,
+        serieId: seriePadreId,
+        dependencia: document.getElementById('trd-dep').value,
+        codOficina,
+        codigo: codigoCorto,
+        codigoCompleto,
+        nombre: document.getElementById('trd-nombre').value.trim(),
+        sopOriginal: document.getElementById('trd-sop-original').checked,
+        sopCopia: document.getElementById('trd-sop-copia').checked,
+        sopElectronico: document.getElementById('trd-sop-electronico').checked,
+        ag: parseInt(document.getElementById('trd-ag').value) || 0,
+        ac: parseInt(document.getElementById('trd-ac').value) || 0,
+        disposicion: document.getElementById('trd-disposicion').value,
+        tiposDocumentales: tiposDoc,
+        procedimiento: procedimientoTexto
+    };
+
+    if (state.cloudOnline) {
+        try {
+            const rows = await sbRest('trd', {
+                method: 'POST',
+                body: {
+                    tipo: item.tipo,
+                    serie_id: item.serieId,
+                    dependencia: item.dependencia,
+                    cod_oficina: item.codOficina,
+                    codigo: item.codigo,
+                    codigo_completo: item.codigoCompleto,
+                    nombre: item.nombre,
+                    ag: item.ag,
+                    ac: item.ac,
+                    disposicion: item.disposicion,
+                    tipos_documentales: item.tiposDocumentales,
+                    procedimiento: item.procedimiento
+                }
+            });
+            if (Array.isArray(rows) && rows[0]) item.id = rows[0].id;
+        } catch (_) {}
+    }
+
+    trdDataJerarquica.push(item);
+    saveLocalCache();
+    await logAudit('TABLAS TRD', `${item.tipo} creada: ${item.codigoCompleto} - ${item.nombre}`);
+    document.getElementById('trd-codigo').value = '';
+    document.getElementById('trd-nombre').value = '';
+    document.getElementById('trd-procedimiento').value = '';
+    resetInputsTiposDocumentales();
+    refreshAllViews();
+    notify(`${item.tipo} (${item.codigoCompleto}) guardada en la TRD`);
+});
+
+function renderTrd() {
+    const depFilter = document.getElementById('trd-filter-dep')?.value || '';
+    const items = depFilter
+        ? trdDataJerarquica.filter(i => i.dependencia === depFilter || i.dependencia === 'Todas las Dependencias')
+        : trdDataJerarquica;
+
+    const ordenados = [];
+    items.filter(i => i.tipo === 'SERIE').forEach(serie => {
+        const subseriesHijas = items.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(serie.id));
+        ordenados.push({ ...serie, tieneSubseries: subseriesHijas.length > 0 });
+        subseriesHijas.forEach(sub => ordenados.push({ ...sub, tieneSubseries: false }));
+    });
+    items.filter(i => i.tipo === 'SUBSERIE' && !ordenados.some(o => String(o.id) === String(i.id)))
+         .forEach(sub => ordenados.push({ ...sub, tieneSubseries: false }));
+
+    const badge = document.getElementById('trd-count-badge');
+    if (badge) badge.textContent = `${ordenados.length} registro(s) TRD`;
+
+    const tbody = document.getElementById('trd-tbody');
+    if (!tbody) return;
+
+    if (!ordenados.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series TRD cargadas. Registre una Serie o Subserie arriba.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = ordenados.map(i => {
+        const isSerie = i.tipo === 'SERIE';
+        const codSerieCol = isSerie ? (i.codigoCompleto || i.codigo) : '';
+        const codSubCol = !isSerie ? (i.codigoCompleto || i.codigo) : '';
+        const tiposList = Array.isArray(i.tiposDocumentales) ? i.tiposDocumentales : [];
+
+        // Si es una Serie contenedora con subseries y no tiene retención propia definida, no muestra números vacíos innecesarios
+        const mostrarRetencion = !isSerie || !i.tieneSubseries || tiposList.length > 0;
+
+        let html = `
+            <tr class="${isSerie ? 'bg-slate-100/90 font-bold text-slate-900' : 'bg-white hover:bg-slate-50 font-semibold text-slate-800'}">
+                <td class="py-2.5 px-2.5 border-r border-slate-200 text-[11px]">
+                    ${isSerie ? `<span class="font-mono text-slate-500 block">${i.codOficina || ''}</span>${i.dependencia}` : ''}
+                </td>
+                <td class="py-2.5 px-2 border-r border-slate-200 font-mono text-blue-800 text-center whitespace-nowrap">${codSerieCol}</td>
+                <td class="py-2.5 px-2 border-r border-slate-200 font-mono text-indigo-700 text-center whitespace-nowrap">${codSubCol}</td>
+                <td class="py-2.5 px-3 border-r border-slate-200 ${!isSerie ? 'pl-6' : 'uppercase'}">
+                    ${i.nombre}
+                </td>
+                <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${mostrarRetencion && i.sopOriginal ? 'X' : ''}</td>
+                <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${mostrarRetencion && i.sopCopia ? 'X' : ''}</td>
+                <td class="py-2.5 px-1.5 border-r border-slate-200 text-center">${mostrarRetencion && i.sopElectronico ? 'X' : ''}</td>
+                <td class="py-2.5 px-2 border-r border-slate-200 text-center">${mostrarRetencion ? i.ag : ''}</td>
+                <td class="py-2.5 px-2 border-r border-slate-200 text-center">${mostrarRetencion ? i.ac : ''}</td>
+                <td class="py-2.5 px-2 border-r border-slate-200 text-center font-extrabold text-slate-800">${mostrarRetencion ? i.disposicion : ''}</td>
+                <td class="py-2.5 px-3 border-r border-slate-200 text-[11px] font-normal text-slate-600 max-w-xs">${i.procedimiento || ''}</td>
+                <td class="py-2.5 px-2 text-right">
+                    <button onclick="eliminarTrdItem(${i.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+
+        // Filas hijas con viñetas (•) para cada Tipo Documental (igual al formato AGN)
+        if (tiposList.length > 0) {
+            tiposList.forEach(tipoDoc => {
+                html += `
+                    <tr class="bg-white hover:bg-slate-50/70 text-slate-600 text-[11px]">
+                        <td class="py-1.5 px-2.5 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-2 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-2 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-3 border-r border-slate-200 pl-10">• ${tipoDoc}</td>
+                        <td class="py-1.5 px-1.5 border-r border-slate-200 text-center">${i.sopOriginal ? 'X' : ''}</td>
+                        <td class="py-1.5 px-1.5 border-r border-slate-200 text-center">${i.sopCopia ? 'X' : ''}</td>
+                        <td class="py-1.5 px-1.5 border-r border-slate-200 text-center">${i.sopElectronico ? 'X' : ''}</td>
+                        <td class="py-1.5 px-2 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-2 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-2 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-3 border-r border-slate-200"></td>
+                        <td class="py-1.5 px-2"></td>
+                    </tr>
+                `;
+            });
+        }
+
+        return html;
+    }).join('');
+}
+
+async function eliminarTrdItem(id) {
+    if (!confirm('¿Eliminar este registro de la TRD?')) return;
+    if (state.cloudOnline) {
+        try { await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
+    }
+    trdDataJerarquica = trdDataJerarquica.filter(i => String(i.id) !== String(id) && String(i.serieId) !== String(id));
+    saveLocalCache();
+    refreshAllViews();
+}
+
+function descargarPlantillaTRDExcel() {
+    const sample = [
+        {
+            Nivel: 'SERIE',
+            Cod_Oficina: '100.05',
+            Codigo: '100.05-20',
+            Nombre: 'HISTORIAS',
+            Dependencia: 'Talento Humano',
+            Original: 'X',
+            Copia: '',
+            Electronico: '',
+            Gestion_Anos: 2,
+            Central_Anos: 80,
+            Disposicion: 'CT',
+            Tipos_Documentales: '',
+            Procedimiento: ''
+        },
+        {
+            Nivel: 'SUBSERIE',
+            Cod_Oficina: '100.05',
+            Codigo: '100.05-20.01',
+            Nombre: 'Historias Laborales',
+            Dependencia: 'Talento Humano',
+            Original: 'X',
+            Copia: '',
+            Electronico: 'X',
+            Gestion_Anos: 2,
+            Central_Anos: 80,
+            Disposicion: 'CT',
+            Tipos_Documentales: 'Contrato, Afiliación EPS, Certificados laborales',
+            Procedimiento: 'Conservación total en soporte físico y electrónico por valor histórico y prestacional.'
+        },
+        {
+            Nivel: 'SERIE',
+            Cod_Oficina: '100.05',
+            Codigo: '100.05-05',
+            Nombre: 'CIRCULARES',
+            Dependencia: 'Dirección General',
+            Original: 'X',
+            Copia: 'X',
+            Electronico: 'X',
+            Gestion_Anos: 2,
+            Central_Anos: 8,
+            Disposicion: 'CT',
+            Tipos_Documentales: 'Circular normativa, Circular informativa',
+            Procedimiento: 'Se conservan las circulares normativas de carácter general.'
+        }
+    ];
+    const ws = XLSX.utils.json_to_sheet(sample);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD');
+    XLSX.writeFile(wb, 'Plantilla_Carga_TRD_AGN.xlsx');
+}
+
+function importarTRDExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'binary' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        let lastSerieId = null;
+        rows.forEach((r, idx) => {
+            const nivel = String(r.Nivel || 'SERIE').toUpperCase().includes('SUB') ? 'SUBSERIE' : 'SERIE';
+            const newId = Date.now() + idx;
+            if (nivel === 'SERIE') lastSerieId = newId;
+            const cod = String(r.Codigo || '').trim();
+            const tiposStr = String(r.Tipos_Documentales || '');
+            trdDataJerarquica.push({
+                id: newId,
+                tipo: nivel,
+                serieId: nivel === 'SUBSERIE' ? lastSerieId : null,
+                dependencia: r.Dependencia || 'Todas las Dependencias',
+                codOficina: String(r.Cod_Oficina || '').trim(),
+                codigo: cod,
+                codigoCompleto: cod,
+                nombre: String(r.Nombre || '').trim(),
+                sopOriginal: String(r.Original || '').toUpperCase() === 'X',
+                sopCopia: String(r.Copia || '').toUpperCase() === 'X',
+                sopElectronico: String(r.Electronico || '').toUpperCase() === 'X',
+                ag: Number(r.Gestion_Anos || 0),
+                ac: Number(r.Central_Anos || 0),
+                disposicion: r.Disposicion || 'CT',
+                tiposDocumentales: tiposStr.split(',').map(s => s.trim()).filter(Boolean),
+                procedimiento: String(r.Procedimiento || '').trim()
+            });
+        });
+        saveLocalCache();
+        refreshAllViews();
+        notify(`${rows.length} registros TRD importados`);
+    };
+    reader.readAsBinaryString(file);
+}
+
+function exportTrdPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+    const c = state.config || {};
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 13, { align: 'center' });
+    doc.setFontSize(9.5);
+    doc.text('TABLA DE RETENCIÓN DOCUMENTAL (TRD) — FORMATO OFICIAL AGN', 140, 18.5, { align: 'center' });
+
+    const bodyRows = [];
+    const ordenados = [];
+    trdDataJerarquica.filter(i => i.tipo === 'SERIE').forEach(serie => {
+        const subseriesHijas = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(serie.id));
+        ordenados.push({ ...serie, tieneSubseries: subseriesHijas.length > 0 });
+        subseriesHijas.forEach(sub => ordenados.push({ ...sub, tieneSubseries: false }));
+    });
+
+    ordenados.forEach(i => {
+        const isSerie = i.tipo === 'SERIE';
+        const tiposList = Array.isArray(i.tiposDocumentales) ? i.tiposDocumentales : [];
+        const mostrarRet = !isSerie || !i.tieneSubseries || tiposList.length > 0;
+
+        bodyRows.push([
+            isSerie ? `${i.codOficina ? i.codOficina + ' ' : ''}${i.dependencia}` : '',
+            isSerie ? (i.codigoCompleto || i.codigo) : '',
+            !isSerie ? (i.codigoCompleto || i.codigo) : '',
+            isSerie ? i.nombre.toUpperCase() : `  ${i.nombre}`,
+            mostrarRet && i.sopOriginal ? 'X' : '',
+            mostrarRet && i.sopCopia ? 'X' : '',
+            mostrarRet && i.sopElectronico ? 'X' : '',
+            mostrarRet ? i.ag : '',
+            mostrarRet ? i.ac : '',
+            mostrarRet && i.disposicion === 'CT' ? 'X' : '',
+            mostrarRet && i.disposicion === 'M/D' ? 'X' : '',
+            mostrarRet && i.disposicion === 'S' ? 'X' : '',
+            mostrarRet && i.disposicion === 'E' ? 'X' : '',
+            i.procedimiento || ''
+        ]);
+
+        tiposList.forEach(t => {
+            bodyRows.push([
+                '', '', '',
+                `    • ${t}`,
+                i.sopOriginal ? 'X' : '',
+                i.sopCopia ? 'X' : '',
+                i.sopElectronico ? 'X' : '',
+                '', '', '', '', '', '', ''
+            ]);
+        });
+    });
+
+    doc.autoTable({
+        startY: 23,
+        theme: 'grid',
+        styles: { fontSize: 7, cellPadding: 1.6, lineColor: [60, 60, 60], lineWidth: 0.2 },
+        headStyles: { fillColor: [200, 200, 200], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
+        head: [
+            [
+                { content: 'Dependencia', rowSpan: 2 },
+                { content: 'CÓDIGO', colSpan: 2 },
+                { content: 'SERIES DOCUMENTALES', rowSpan: 2 },
+                { content: 'Tradición Doc.', colSpan: 3 },
+                { content: 'Retención (años)', colSpan: 2 },
+                { content: 'Disposición Final', colSpan: 4 },
+                { content: 'PROCEDIMIENTO', rowSpan: 2 }
+            ],
+            ['SERIE', 'SUBSERIE', 'Orig.', 'Copia', 'Elect.', 'Gestión', 'Central', 'CT', 'M/D', 'S', 'E']
+        ],
+        body: bodyRows
+    });
+
+    doc.save('Tabla_Retencion_Documental_TRD_AGN.pdf');
+}
+
 
                 <!-- 7. USUARIOS Y OFICINAS -->
                 <section id="view-usuarios" class="view-section hidden space-y-5">
