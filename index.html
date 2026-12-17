@@ -295,6 +295,57 @@
                         </div>
                     </div>
 
+                    <!-- CONTROL DE VENCIMIENTOS PQRSD — SEMÁFORO DE TÉRMINOS (LEY 1755 DE 2015) -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+                                    <i class="fas fa-traffic-light"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-800">Semáforo de Vencimientos PQRSD — Ventanilla Única (Ley 1755 de 2015)</h3>
+                                    <p class="text-[11px] text-slate-500">Cálculo automático en días hábiles colombianos (excluye sábados, domingos y festivos oficiales)</p>
+                                </div>
+                            </div>
+                            <button onclick="switchTab('bandeja')" class="text-xs font-bold text-blue-600 hover:underline">Gestionar en Bandeja →</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div onclick="filtrarBandejaPorSemaforo('VERDE')" class="cursor-pointer p-4 rounded-xl bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200 transition flex items-center justify-between">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-emerald-800">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> En Plazo (&gt; 3 días háb.)
+                                    </span>
+                                    <p id="kpi-sem-verde" class="text-2xl font-extrabold text-emerald-950 mt-1">0</p>
+                                    <p class="text-[11px] text-emerald-700">Radicados activos dentro de término</p>
+                                </div>
+                                <i class="fas fa-circle-check text-2xl text-emerald-500/70"></i>
+                            </div>
+
+                            <div onclick="filtrarBandejaPorSemaforo('AMARILLO')" class="cursor-pointer p-4 rounded-xl bg-amber-50/80 hover:bg-amber-100/70 border border-amber-200 transition flex items-center justify-between">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-amber-800">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span> Próximos a Vencer (≤ 3 días)
+                                    </span>
+                                    <p id="kpi-sem-amarillo" class="text-2xl font-extrabold text-amber-950 mt-1">0</p>
+                                    <p class="text-[11px] text-amber-700">Requieren atención prioritaria</p>
+                                </div>
+                                <i class="fas fa-triangle-exclamation text-2xl text-amber-500/70"></i>
+                            </div>
+
+                            <div onclick="filtrarBandejaPorSemaforo('ROJO')" class="cursor-pointer p-4 rounded-xl bg-rose-50/80 hover:bg-rose-100/70 border border-rose-200 transition flex items-center justify-between">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-rose-800">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span> Término Vencido
+                                    </span>
+                                    <p id="kpi-sem-rojo" class="text-2xl font-extrabold text-rose-950 mt-1">0</p>
+                                    <p class="text-[11px] text-rose-700">Superaron el plazo legal hábil</p>
+                                </div>
+                                <i class="fas fa-circle-exclamation text-2xl text-rose-500/70"></i>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- FILA 2 -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
@@ -351,6 +402,7 @@
                                         <th class="py-2.5 px-3">Radicado</th>
                                         <th class="py-2.5 px-3">Asunto</th>
                                         <th class="py-2.5 px-3">Oficina Actual</th>
+                                        <th class="py-2.5 px-3">Estado de Vencimiento</th>
                                         <th class="py-2.5 px-3">Estado / Destino Final</th>
                                     </tr>
                                 </thead>
@@ -366,7 +418,7 @@
                         <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
                             <div>
                                 <h2 class="text-base font-bold text-slate-800">Ventanilla Única de Radicación (Acuerdo 060)</h2>
-                                <p class="text-xs text-slate-500">Inicia la trazabilidad oficial del documento y genera sticker adhesivo (95 × 58 mm)</p>
+                                <p class="text-xs text-slate-500">Inicia la trazabilidad oficial del documento, control de vencimientos Ley 1755 y sticker (95 × 58 mm)</p>
                             </div>
                             <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-mono text-xs font-bold" id="preview-consecutivo">RAD-2026-0001</span>
                         </div>
@@ -383,6 +435,22 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Dependencia Destino Inicial *</label>
                                 <select id="rad-dependencia" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Clasificación PQRSD (Ley 1755 de 2015) *</label>
+                                <select id="rad-clasificacion-pqrsd" onchange="aplicarTerminoLegalPQRSD()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="Derecho de Petición General" data-dias="15">Derecho de Petición General (15 días hábiles)</option>
+                                    <option value="Solicitud de Información o Documentos" data-dias="10">Solicitud de Información o Documentos (10 días hábiles)</option>
+                                    <option value="Consulta" data-dias="30">Consulta (30 días hábiles)</option>
+                                    <option value="Término Especial / Personalizado" data-dias="">Término Especial / Manual</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Fecha Límite Estimada (Días Hábiles Colombia)</label>
+                                <div id="rad-fecha-limite-preview" class="w-full px-3.5 py-2.5 bg-blue-50/70 border border-blue-200 rounded-xl text-xs font-bold text-blue-900 flex items-center justify-between">
+                                    <span>Calculando...</span>
+                                    <span class="text-[10px] font-normal text-blue-700">Excluye fines de semana y festivos</span>
+                                </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Remitente / Destinatario *</label>
@@ -406,8 +474,8 @@
                                     <input type="number" id="rad-folios" min="1" value="1" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">Plazo (Días)</label>
-                                    <input type="number" id="rad-plazo" min="1" value="15" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Plazo (Días Hábiles) *</label>
+                                    <input type="number" id="rad-plazo" min="1" value="15" required oninput="sincronizarSelectorDesdePlazoManual()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
                             </div>
                             <div class="md:col-span-2">
@@ -415,7 +483,7 @@
                                 <input type="file" id="rad-archivo" accept=".pdf,.png,.jpg,.jpeg" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 bg-slate-50">
                             </div>
                             <div class="md:col-span-2 pt-2 flex justify-end gap-3">
-                                <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">Limpiar</button>
+                                <button type="reset" onclick="setTimeout(aplicarTerminoLegalPQRSD, 10)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">Limpiar</button>
                                 <button type="submit" id="btn-submit-radicado" class="px-6 py-2.5 rounded-xl brand-btn text-xs font-bold shadow-md flex items-center gap-2">
                                     <i class="fas fa-stamp"></i> Radicar, Iniciar Traza y Sticker
                                 </button>
@@ -437,6 +505,13 @@
                                 <option value="Respondido">Respondido</option>
                                 <option value="Archivado / Destino Final">Destino Final / Archivo</option>
                             </select>
+                            <select id="filter-semaforo" onchange="renderBandeja()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold outline-none">
+                                <option value="">Semáforo: Todos</option>
+                                <option value="VERDE">🟢 En Plazo (&gt; 3 días háb.)</option>
+                                <option value="AMARILLO">🟡 Próximo a vencer (≤ 3 días)</option>
+                                <option value="ROJO">🔴 Vencido</option>
+                                <option value="CERRADO">⚪ Cerrado / Respondido</option>
+                            </select>
                         </div>
                         <button onclick="exportRadicadosExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
                             <i class="fas fa-file-excel"></i> Exportar Excel
@@ -452,6 +527,7 @@
                                         <th class="py-3 px-4">Fecha / Tipo</th>
                                         <th class="py-3 px-4">Remitente / Asunto</th>
                                         <th class="py-3 px-4">Oficina Actual</th>
+                                        <th class="py-3 px-4">Estado de Vencimiento</th>
                                         <th class="py-3 px-4">Estado y Destino Final</th>
                                         <th class="py-3 px-4 text-right">Acciones</th>
                                     </tr>
@@ -1478,6 +1554,288 @@
         };
 
         // =========================================================================
+        // MOTOR DE CALENDARIO LABORAL COLOMBIANO Y VENCIMIENTOS PQRSD (LEY 1755)
+        // =========================================================================
+        const _festivosColombiaCache = {};
+
+        function parseLocalDateISO(isoStr) {
+            if (!isoStr) return new Date();
+            const clean = String(isoStr).slice(0, 10);
+            const [y, m, d] = clean.split('-').map(Number);
+            if (!y || !m || !d) return new Date();
+            return new Date(y, m - 1, d, 0, 0, 0, 0);
+        }
+
+        function formatLocalDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function addCalendarDays(dateObj, days) {
+            const res = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+            res.setDate(res.getDate() + days);
+            return res;
+        }
+
+        function trasladarALunesEmiliani(dateObj) {
+            const day = dateObj.getDay(); // 0=Dom, 1=Lun, ... 6=Sáb
+            if (day === 1) return dateObj;
+            const offset = day === 0 ? 1 : (8 - day);
+            return addCalendarDays(dateObj, offset);
+        }
+
+        function calcularDomingoPascua(year) {
+            // Algoritmo gregoriano estándar de Meeus/Jones/Butcher
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day);
+        }
+
+        function getFestivosColombiaSet(year) {
+            if (_festivosColombiaCache[year]) return _festivosColombiaCache[year];
+            const set = new Set();
+            const add = (dt) => set.add(formatLocalDateISO(dt));
+
+            // 1. Festivos fijos (inamovibles)
+            add(new Date(year, 0, 1));   // 1 de enero: Año Nuevo
+            add(new Date(year, 4, 1));   // 1 de mayo: Día del Trabajo
+            add(new Date(year, 6, 20));  // 20 de julio: Independencia de Colombia
+            add(new Date(year, 7, 7));   // 7 de agosto: Batalla de Boyacá
+            add(new Date(year, 11, 8));  // 8 de diciembre: Inmaculada Concepción
+            add(new Date(year, 11, 25)); // 25 de diciembre: Navidad
+
+            // 2. Festivos trasladables a lunes (Ley 51 de 1983 - Ley Emiliani)
+            add(trasladarALunesEmiliani(new Date(year, 0, 6)));   // Reyes Magos
+            add(trasladarALunesEmiliani(new Date(year, 2, 19)));  // San José
+            add(trasladarALunesEmiliani(new Date(year, 5, 29)));  // San Pedro y San Pablo
+            add(trasladarALunesEmiliani(new Date(year, 7, 15)));  // Asunción de la Virgen
+            add(trasladarALunesEmiliani(new Date(year, 9, 12)));  // Día de la Raza
+            add(trasladarALunesEmiliani(new Date(year, 10, 1)));  // Todos los Santos
+            add(trasladarALunesEmiliani(new Date(year, 10, 11))); // Independencia de Cartagena
+
+            // 3. Festivos móviles ligados al Domingo de Pascua
+            const pascua = calcularDomingoPascua(year);
+            add(addCalendarDays(pascua, -3));                         // Jueves Santo
+            add(addCalendarDays(pascua, -2));                         // Viernes Santo
+            add(trasladarALunesEmiliani(addCalendarDays(pascua, 39))); // Ascensión del Señor
+            add(trasladarALunesEmiliani(addCalendarDays(pascua, 60))); // Corpus Christi
+            add(trasladarALunesEmiliani(addCalendarDays(pascua, 68))); // Sagrado Corazón de Jesús
+
+            _festivosColombiaCache[year] = set;
+            return set;
+        }
+
+        function esDiaHabilColombia(dateObj) {
+            const dow = dateObj.getDay();
+            if (dow === 0 || dow === 6) return false; // Excluir domingos y sábados
+            const festivos = getFestivosColombiaSet(dateObj.getFullYear());
+            return !festivos.has(formatLocalDateISO(dateObj));
+        }
+
+        function sumarDiasHabilesColombia(fechaInicioISO, numDiasHabiles) {
+            const plazo = Math.max(1, parseInt(numDiasHabiles, 10) || 15);
+            let cursor = parseLocalDateISO(fechaInicioISO);
+            let contados = 0;
+            // En términos administrativos (Ley 1755 / CPACA), el plazo comienza a correr al día hábil siguiente de la radicación
+            while (contados < plazo) {
+                cursor = addCalendarDays(cursor, 1);
+                if (esDiaHabilColombia(cursor)) {
+                    contados++;
+                }
+            }
+            return formatLocalDateISO(cursor);
+        }
+
+        function contarDiasHabilesEntre(fechaDesdeISO, fechaHastaISO) {
+            const d1 = parseLocalDateISO(fechaDesdeISO);
+            const d2 = parseLocalDateISO(fechaHastaISO);
+            const t1 = d1.getTime();
+            const t2 = d2.getTime();
+            if (t1 === t2) return 0;
+
+            const step = t2 > t1 ? 1 : -1;
+            let cursor = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+            let diasHabiles = 0;
+
+            while (cursor.getTime() !== t2) {
+                cursor = addCalendarDays(cursor, step);
+                if (esDiaHabilColombia(cursor)) {
+                    diasHabiles += step;
+                }
+            }
+            return diasHabiles;
+        }
+
+        function inferirClasificacionPQRSD(rad) {
+            if (rad?.clasificacion_pqrsd) return rad.clasificacion_pqrsd;
+            const traza = Array.isArray(rad?.trazabilidad) ? rad.trazabilidad : [];
+            if (traza[0]?.clasificacion_pqrsd) return traza[0].clasificacion_pqrsd;
+            const plazo = parseInt(rad?.plazo, 10) || 15;
+            if (plazo === 10) return 'Solicitud de Información o Documentos';
+            if (plazo === 30) return 'Consulta';
+            if (plazo === 15) return 'Derecho de Petición General';
+            return `Término Especial (${plazo} d. háb.)`;
+        }
+
+        function calcularEstadoVencimientoRadicado(rad, fechaReferenciaISO = null) {
+            const fechaRad = String(rad.fecha || formatLocalDateISO(new Date())).slice(0, 10);
+            const plazoHabiles = Math.max(1, parseInt(rad.plazo, 10) || 15);
+            const fechaLimite = sumarDiasHabilesColombia(fechaRad, plazoHabiles);
+            const hoyISO = fechaReferenciaISO || formatLocalDateISO(new Date());
+            const clasificacion = inferirClasificacionPQRSD(rad);
+
+            const cerrado = rad.estado === 'Respondido' || rad.estado === 'Archivado / Destino Final';
+            if (cerrado) {
+                const ultimoMov = Array.isArray(rad.trazabilidad) && rad.trazabilidad.length
+                    ? String(rad.trazabilidad[rad.trazabilidad.length - 1].fecha || hoyISO).slice(0, 10)
+                    : hoyISO;
+                const diffCierre = contarDiasHabilesEntre(ultimoMov, fechaLimite);
+                return {
+                    fechaRad,
+                    fechaLimite,
+                    plazoHabiles,
+                    clasificacion,
+                    diasTranscurridos: plazoHabiles,
+                    diasRestantes: 0,
+                    diasRetraso: diffCierre < 0 ? Math.abs(diffCierre) : 0,
+                    semaforo: 'CERRADO',
+                    etiqueta: diffCierre < 0 ? `Cerrado (${Math.abs(diffCierre)} d. extemp.)` : 'Cerrado en término'
+                };
+            }
+
+            const diasTranscurridos = Math.max(0, contarDiasHabilesEntre(fechaRad, hoyISO));
+            const diasRestantes = contarDiasHabilesEntre(hoyISO, fechaLimite);
+            const diasRetraso = diasRestantes < 0 ? Math.abs(diasRestantes) : 0;
+
+            let semaforo = 'VERDE';
+            let etiqueta = `${diasRestantes} d. hábiles rest.`;
+
+            if (diasRestantes < 0) {
+                semaforo = 'ROJO';
+                etiqueta = `Vencido (${diasRetraso} d. retraso)`;
+            } else if (diasRestantes <= 3) {
+                semaforo = 'AMARILLO';
+                etiqueta = diasRestantes === 0
+                    ? 'Vence HOY (0 d. háb.)'
+                    : `Por vencer (${diasRestantes} d. háb.)`;
+            }
+
+            return {
+                fechaRad,
+                fechaLimite,
+                plazoHabiles,
+                clasificacion,
+                diasTranscurridos,
+                diasRestantes,
+                diasRetraso,
+                semaforo,
+                etiqueta
+            };
+        }
+
+        function badgeSemaforoVencimiento(rad) {
+            const info = calcularEstadoVencimientoRadicado(rad);
+            if (info.semaforo === 'CERRADO') {
+                return `
+                    <div class="inline-flex flex-col">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span> ${info.etiqueta}
+                        </span>
+                        <span class="text-[10px] text-slate-400 mt-0.5">Límite: ${info.fechaLimite}</span>
+                    </div>
+                `;
+            }
+            if (info.semaforo === 'ROJO') {
+                return `
+                    <div class="inline-flex flex-col">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-extrabold text-[10px]">
+                            <span class="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span> ${info.etiqueta}
+                        </span>
+                        <span class="text-[10px] text-rose-600 font-semibold mt-0.5">Venció: ${info.fechaLimite} (${info.plazoHabiles}d)</span>
+                    </div>
+                `;
+            }
+            if (info.semaforo === 'AMARILLO') {
+                return `
+                    <div class="inline-flex flex-col">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[10px]">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> ${info.etiqueta}
+                        </span>
+                        <span class="text-[10px] text-amber-700 font-semibold mt-0.5">Límite: ${info.fechaLimite} (${info.plazoHabiles}d)</span>
+                    </div>
+                `;
+            }
+            return `
+                <div class="inline-flex flex-col">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px]">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${info.etiqueta}
+                    </span>
+                    <span class="text-[10px] text-slate-500 mt-0.5">Límite: ${info.fechaLimite} (${info.plazoHabiles}d)</span>
+                </div>
+            `;
+        }
+
+        function actualizarPreviewFechaLimiteVentanilla() {
+            const previewEl = document.getElementById('rad-fecha-limite-preview');
+            const plazoEl = document.getElementById('rad-plazo');
+            if (!previewEl || !plazoEl) return;
+            const hoyISO = formatLocalDateISO(new Date());
+            const plazo = Math.max(1, parseInt(plazoEl.value, 10) || 15);
+            const fechaLimite = sumarDiasHabilesColombia(hoyISO, plazo);
+            previewEl.innerHTML = `
+                <span><i class="fas fa-calendar-check mr-1"></i> ${fechaLimite} (${plazo} días hábiles)</span>
+                <span class="text-[10px] font-normal text-blue-700">Excluye fines de semana y festivos</span>
+            `;
+        }
+
+        function aplicarTerminoLegalPQRSD() {
+            const sel = document.getElementById('rad-clasificacion-pqrsd');
+            const plazoEl = document.getElementById('rad-plazo');
+            if (!sel || !plazoEl) return;
+            const opt = sel.options[sel.selectedIndex];
+            const dias = opt?.getAttribute('data-dias');
+            if (dias) {
+                plazoEl.value = dias;
+            }
+            actualizarPreviewFechaLimiteVentanilla();
+        }
+
+        function sincronizarSelectorDesdePlazoManual() {
+            const sel = document.getElementById('rad-clasificacion-pqrsd');
+            const plazoEl = document.getElementById('rad-plazo');
+            if (!sel || !plazoEl) return;
+            const val = String(parseInt(plazoEl.value, 10) || '');
+            if (val === '15') sel.value = 'Derecho de Petición General';
+            else if (val === '10') sel.value = 'Solicitud de Información o Documentos';
+            else if (val === '30') sel.value = 'Consulta';
+            else sel.value = 'Término Especial / Personalizado';
+            actualizarPreviewFechaLimiteVentanilla();
+        }
+
+        function filtrarBandejaPorSemaforo(color) {
+            switchTab('bandeja');
+            const filterSem = document.getElementById('filter-semaforo');
+            if (filterSem) {
+                filterSem.value = color;
+                renderBandeja();
+            }
+        }
+
+        // =========================================================================
         // MOTOR DE PERMISOS INDIVIDUALES POR MÓDULO (RETROCOMPATIBLE)
         // =========================================================================
         function getLegacyModulesByRole(rol) {
@@ -2097,8 +2455,8 @@ ON CONFLICT (username) DO NOTHING;`;
 
             const titles = {
                 dashboard: ['Panel de Control Documental', 'Indicadores analíticos en tiempo real y cumplimiento Ley 594'],
-                ventanilla: ['Ventanilla Única de Radicación', 'Recepción, radicación oficial y sticker con código de barras/QR'],
-                bandeja: ['Bandeja de Gestión y Trazabilidad', 'Hoja de ruta, traslados entre oficinas y oficios de respuesta'],
+                ventanilla: ['Ventanilla Única de Radicación', 'Recepción, radicación oficial, control PQRSD y sticker con código de barras/QR'],
+                bandeja: ['Bandeja de Gestión y Trazabilidad', 'Hoja de ruta, semáforo de vencimientos PQRSD, traslados y oficios de respuesta'],
                 archivo: ['Inventario Documental Oficial — FUID', 'Formato Único de Inventario Documental (AGN) y rótulos'],
                 prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfico de préstamos y devoluciones'],
                 trd: ['Tablas de Retención Documental (TRD)', 'Series y subseries documentales bajo Acuerdo 004 de 2019'],
@@ -2301,6 +2659,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
             actualizarSelectSeriesPadre();
             actualizarPreviewCodigoTrd();
+            actualizarPreviewFechaLimiteVentanilla();
         }
 
         function updateConsecutivoPreview() {
@@ -2335,6 +2694,21 @@ ON CONFLICT (username) DO NOTHING;`;
             const total = rads.length;
             const cerrados = rads.filter(r => r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final').length;
             const pendientes = total - cerrados;
+
+            // Conteo Semáforo de Vencimientos PQRSD (Ley 1755)
+            let semVerde = 0, semAmarillo = 0, semRojo = 0;
+            rads.forEach(r => {
+                const estVenc = calcularEstadoVencimientoRadicado(r);
+                if (estVenc.semaforo === 'VERDE') semVerde++;
+                else if (estVenc.semaforo === 'AMARILLO') semAmarillo++;
+                else if (estVenc.semaforo === 'ROJO') semRojo++;
+            });
+            const elSemV = document.getElementById('kpi-sem-verde');
+            const elSemA = document.getElementById('kpi-sem-amarillo');
+            const elSemR = document.getElementById('kpi-sem-rojo');
+            if (elSemV) elSemV.textContent = semVerde;
+            if (elSemA) elSemA.textContent = semAmarillo;
+            if (elSemR) elSemR.textContent = semRojo;
 
             const fuidBase = !canManageArchivo()
                 ? state.fuid.filter(u => u.dependencia === state.currentUser?.dependencia)
@@ -2533,9 +2907,10 @@ ON CONFLICT (username) DO NOTHING;`;
                     <td class="py-2.5 px-3 font-mono font-bold text-blue-700">${r.numero}</td>
                     <td class="py-2.5 px-3 font-medium text-slate-700 truncate max-w-[200px]">${r.asunto}</td>
                     <td class="py-2.5 px-3 text-slate-600 font-medium">${r.dependencia}</td>
+                    <td class="py-2.5 px-3">${badgeSemaforoVencimiento(r)}</td>
                     <td class="py-2.5 px-3">${badgeEstado(r.estado)}</td>
                 </tr>
-            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Aún no hay radicados asignados</td></tr>`;
+            `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Aún no hay radicados asignados</td></tr>`;
         }
 
         function badgeEstado(est) {
@@ -2560,10 +2935,13 @@ ON CONFLICT (username) DO NOTHING;`;
 
             try {
                 const numero = document.getElementById('preview-consecutivo').textContent;
-                const fechaActual = new Date().toISOString().split('T')[0];
+                const fechaActual = formatLocalDateISO(new Date());
                 const horaActual = new Date().toTimeString().slice(0, 5);
                 const tipoCom = document.getElementById('rad-tipo').value;
                 const foliosVal = parseInt(document.getElementById('rad-folios').value) || 1;
+                const plazoVal = Math.max(1, parseInt(document.getElementById('rad-plazo').value, 10) || 15);
+                const clasifPqrsd = document.getElementById('rad-clasificacion-pqrsd')?.value || 'Derecho de Petición General';
+                const fechaLimiteCalc = sumarDiasHabilesColombia(fechaActual, plazoVal);
                 const serieSel = document.getElementById('rad-serie').value;
 
                 const fileInput = document.getElementById('rad-archivo');
@@ -2578,7 +2956,9 @@ ON CONFLICT (username) DO NOTHING;`;
                     destino: depDestino,
                     accion: 'Radicación Inicial',
                     usuario: state.currentUser?.nombre || 'Ventanilla Única',
-                    observacion: `Radicado ${tipoCom} con ${foliosVal} folio(s) remitido a ${depDestino}.`
+                    clasificacion_pqrsd: clasifPqrsd,
+                    fecha_limite: fechaLimiteCalc,
+                    observacion: `Radicado ${tipoCom} (${clasifPqrsd}, plazo ${plazoVal} días hábiles, vence ${fechaLimiteCalc}) con ${foliosVal} folio(s) remitido a ${depDestino}.`
                 }];
 
                 const nuevo = {
@@ -2592,7 +2972,7 @@ ON CONFLICT (username) DO NOTHING;`;
                     asunto: document.getElementById('rad-asunto').value.trim(),
                     serie: serieSel && !serieSel.includes('Sin series') ? serieSel : '',
                     folios: foliosVal,
-                    plazo: parseInt(document.getElementById('rad-plazo').value) || 15,
+                    plazo: plazoVal,
                     estado: 'Pendiente',
                     destino_final: `En trámite — ${depDestino}`,
                     trazabilidad: trazaInicial,
@@ -2611,12 +2991,14 @@ ON CONFLICT (username) DO NOTHING;`;
                     }
                 }
 
+                saved.clasificacion_pqrsd = clasifPqrsd;
                 state.radicados.unshift(saved);
                 saveLocalCache();
-                await logAudit('RADICACIÓN', `Radicado ${numero} (${nuevo.tipo}) asignado a ${nuevo.dependencia}`);
+                await logAudit('RADICACIÓN', `Radicado ${numero} (${clasifPqrsd} - ${plazoVal} d. háb., límite ${fechaLimiteCalc}) asignado a ${nuevo.dependencia}`);
                 await generarStickerPDF(saved);
-                notify(`Radicado ${numero} registrado con trazabilidad iniciada`);
+                notify(`Radicado ${numero} registrado • Fecha límite hábil: ${fechaLimiteCalc}`);
                 e.target.reset();
+                aplicarTerminoLegalPQRSD();
                 refreshAllViews();
             } finally {
                 btn.disabled = false;
@@ -2629,6 +3011,7 @@ ON CONFLICT (username) DO NOTHING;`;
             const W = 95, H = 58;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [W, H] });
             const c = state.config || {};
+            const infoVenc = calcularEstadoVencimientoRadicado(rad);
 
             doc.setFillColor(255, 255, 255);
             doc.rect(0, 0, W, H, 'F');
@@ -2685,7 +3068,7 @@ ON CONFLICT (username) DO NOTHING;`;
             try {
                 if (typeof qrcode === 'function') {
                     const qr = qrcode(0, 'M');
-                    qr.addData(`RAD:${numRad}|FECHA:${rad.fecha}|DEST:${rad.dependencia}`);
+                    qr.addData(`RAD:${numRad}|FECHA:${rad.fecha}|LIMITE:${infoVenc.fechaLimite}|DEST:${rad.dependencia}`);
                     qr.make();
                     doc.addImage(qr.createDataURL(3, 0), 'GIF', W - 16.5, 17.2, 12.5, 12.5);
                 }
@@ -2705,12 +3088,12 @@ ON CONFLICT (username) DO NOTHING;`;
                 y += rowH;
             };
 
-            drawRow('TIPO:', rad.tipo);
+            drawRow('TIPO:', `${rad.tipo} (${infoVenc.clasificacion})`);
             drawRow('FECHA / HORA:', `${rad.fecha || ''}  ${rad.hora || ''}`);
             drawRow('REMITENTE:', rad.remitente);
             drawRow('DESTINATARIO:', rad.dependencia);
             drawRow('ASUNTO:', rad.asunto);
-            drawRow('FOLIOS / PLAZO:', `${String(rad.folios || 1).padStart(2, '0')} FOLIOS • ${rad.plazo || 15} DÍAS`);
+            drawRow('FOLIOS / PLAZO:', `${String(rad.folios || 1).padStart(2, '0')} FOL. • ${infoVenc.plazoHabiles} D. HÁB. (VENCE ${infoVenc.fechaLimite})`);
             drawRow('SERIE TRD:', rad.serie || 'POR CLASIFICAR');
 
             doc.setFont('helvetica', 'bold');
@@ -2726,20 +3109,28 @@ ON CONFLICT (username) DO NOTHING;`;
             const q = (document.getElementById('filter-search').value || '').toLowerCase();
             const dep = document.getElementById('filter-dep').value;
             const est = document.getElementById('filter-estado').value;
+            const semFilter = document.getElementById('filter-semaforo')?.value || '';
 
             const filtered = getVisibleRadicados().filter(r => {
                 const matchQ = !q || r.numero.toLowerCase().includes(q) || (r.remitente || '').toLowerCase().includes(q) || (r.asunto || '').toLowerCase().includes(q);
                 const matchDep = !dep || r.dependencia === dep;
                 const matchEst = !est || r.estado === est;
-                return matchQ && matchDep && matchEst;
+                const infoVenc = calcularEstadoVencimientoRadicado(r);
+                const matchSem = !semFilter || infoVenc.semaforo === semFilter;
+                return matchQ && matchDep && matchEst && matchSem;
             });
 
             document.getElementById('bandeja-tbody').innerHTML = filtered.length ? filtered.map(r => {
                 const traza = ensureTraza(r);
+                const clasif = inferirClasificacionPQRSD(r);
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">${r.numero}</td>
-                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${r.fecha}<br><span class="text-[10px]">${r.tipo} • ${r.folios} fol.</span></td>
+                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">
+                            ${r.fecha}<br>
+                            <span class="text-[10px]">${r.tipo} • ${r.folios} fol.</span>
+                            <span class="block text-[10px] font-semibold text-slate-600">${clasif}</span>
+                        </td>
                         <td class="py-3 px-4">
                             <p class="font-bold text-slate-800">${r.remitente}</p>
                             <p class="text-slate-500 truncate max-w-xs">${r.asunto}</p>
@@ -2748,6 +3139,9 @@ ON CONFLICT (username) DO NOTHING;`;
                         <td class="py-3 px-4">
                             <span class="font-semibold text-slate-700">${r.dependencia}</span>
                             <p class="text-[10px] text-slate-400">${traza.length} paso(s) en traza</p>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            ${badgeSemaforoVencimiento(r)}
                         </td>
                         <td class="py-3 px-4">
                             ${badgeEstado(r.estado)}
@@ -2765,7 +3159,7 @@ ON CONFLICT (username) DO NOTHING;`;
                         </td>
                     </tr>
                 `;
-            }).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay radicados para mostrar en esta bandeja</td></tr>`;
+            }).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay radicados para mostrar en esta bandeja</td></tr>`;
         }
 
         function toggleTrazaFields() {
@@ -2780,9 +3174,10 @@ ON CONFLICT (username) DO NOTHING;`;
             if (!rad) return;
             state.activeTrazaRadId = id;
             rad.trazabilidad = ensureTraza(rad);
+            const infoVenc = calcularEstadoVencimientoRadicado(rad);
 
             document.getElementById('traza-rad-id').value = id;
-            document.getElementById('traza-modal-sub').textContent = `${rad.numero} • Serie TRD: ${rad.serie || 'No asignada'}`;
+            document.getElementById('traza-modal-sub').textContent = `${rad.numero} • ${infoVenc.clasificacion} (${infoVenc.plazoHabiles} d. hábiles • Límite: ${infoVenc.fechaLimite})`;
             document.getElementById('traza-resumen-card').innerHTML = `
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase">Remitente / Asunto</span>
@@ -2790,9 +3185,10 @@ ON CONFLICT (username) DO NOTHING;`;
                     <p class="text-slate-600">${rad.asunto}</p>
                 </div>
                 <div>
-                    <span class="text-[10px] font-bold text-slate-400 uppercase">Oficina Actual</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Oficina Actual y Término</span>
                     <p class="font-bold text-blue-700">${rad.dependencia}</p>
-                    <p class="text-slate-500">Folios: ${rad.folios} • Plazo: ${rad.plazo} días</p>
+                    <p class="text-slate-500">Folios: ${rad.folios} • Plazo: ${infoVenc.plazoHabiles} días hábiles</p>
+                    <div class="mt-1">${badgeSemaforoVencimiento(rad)}</div>
                 </div>
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase">Estado y Destino Final</span>
@@ -2837,7 +3233,7 @@ ON CONFLICT (username) DO NOTHING;`;
 
             const accion = document.getElementById('traza-accion').value;
             const nota = document.getElementById('traza-nota').value.trim();
-            const fechaHora = `${new Date().toISOString().split('T')[0]} ${new Date().toTimeString().slice(0, 5)}`;
+            const fechaHora = `${formatLocalDateISO(new Date())} ${new Date().toTimeString().slice(0, 5)}`;
             const origenActual = rad.dependencia;
 
             let nuevaDep = origenActual;
@@ -2894,6 +3290,7 @@ ON CONFLICT (username) DO NOTHING;`;
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ unit: 'mm', format: 'letter' });
             const c = state.config;
+            const infoVenc = calcularEstadoVencimientoRadicado(rad);
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(12);
@@ -2903,9 +3300,9 @@ ON CONFLICT (username) DO NOTHING;`;
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8.5);
-            doc.text(`Radicado: ${rad.numero}   |   Fecha Ingreso: ${rad.fecha} ${rad.hora || ''}   |   Folios: ${rad.folios}`, 14, 31);
+            doc.text(`Radicado: ${rad.numero}   |   Fecha Ingreso: ${rad.fecha} ${rad.hora || ''}   |   Fecha Límite Hábil: ${infoVenc.fechaLimite}`, 14, 31);
             doc.text(`Remitente: ${rad.remitente}   |   Asunto: ${rad.asunto}`, 14, 36);
-            doc.text(`Serie TRD: ${rad.serie || 'N/A'}   |   Destino Final Actual: ${rad.destino_final || rad.dependencia}`, 14, 41);
+            doc.text(`Clasificación: ${infoVenc.clasificacion}   |   Destino Final Actual: ${rad.destino_final || rad.dependencia}`, 14, 41);
 
             const traza = ensureTraza(rad);
             doc.autoTable({
@@ -3018,7 +3415,7 @@ ON CONFLICT (username) DO NOTHING;`;
             doc.text(rad.dependencia, 20, yFirma + 10);
             doc.save(`Respuesta_${rad.numero}.pdf`);
 
-            const fechaHora = `${new Date().toISOString().split('T')[0]} ${new Date().toTimeString().slice(0, 5)}`;
+            const fechaHora = `${formatLocalDateISO(new Date())} ${new Date().toTimeString().slice(0, 5)}`;
             const updates = {
                 estado: 'Respondido',
                 respuesta_texto: texto,
@@ -3044,7 +3441,18 @@ ON CONFLICT (username) DO NOTHING;`;
         });
 
         function exportRadicadosExcel() {
-            const ws = XLSX.utils.json_to_sheet(getVisibleRadicados());
+            const rows = getVisibleRadicados().map(r => {
+                const v = calcularEstadoVencimientoRadicado(r);
+                return {
+                    ...r,
+                    clasificacion_pqrsd: v.clasificacion,
+                    fecha_limite_habil: v.fechaLimite,
+                    dias_habiles_restantes: v.diasRestantes,
+                    dias_retraso: v.diasRetraso,
+                    estado_vencimiento: v.etiqueta
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Radicados');
             XLSX.writeFile(wb, `Radicados_SGD_${state.vigenciaActiva}.xlsx`);
@@ -3306,433 +3714,396 @@ ON CONFLICT (username) DO NOTHING;`;
                 doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(6.2);
-                doc.text('Oficina productora', x + 1.5, cy + 5.5);
-                doc.text('Código:', x + 24, cy + 3.8);
-                doc.line(x + 34, cy + 4.1, x + w - 2, cy + 4.1);
+                doc.text('OFICINA PRODUCTORA:', x + 1.5, cy + 3.8);
                 doc.setFont('helvetica', 'bold');
-                doc.text(String(info.codOfi || '').slice(0, 25), x + 35, cy + 3.6);
-                doc.setFont('helvetica', 'normal');
-                doc.text('Nombre:', x + 24, cy + 8.1);
-                doc.line(x + 34, cy + 8.4, x + w - 2, cy + 8.4);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(info.nomOfi || '').slice(0, 34), x + 35, cy + 7.9);
+                doc.setFontSize(6.4);
+                doc.text(`${info.codOfi ? info.codOfi + ' ' : ''}${info.nomOfi}`.toUpperCase().slice(0, 56), x + 1.5, cy + 7.8);
                 cy += 9.5;
 
                 doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
-                doc.text('Serie', x + 1.5, cy + 5.5);
-                doc.text('Código:', x + 24, cy + 3.8);
-                doc.line(x + 34, cy + 4.1, x + w - 2, cy + 4.1);
+                doc.setFontSize(6.2);
+                doc.text('SERIE:', x + 1.5, cy + 3.8);
                 doc.setFont('helvetica', 'bold');
-                doc.text(String(info.codSerie || '').slice(0, 25), x + 35, cy + 3.6);
-                doc.setFont('helvetica', 'normal');
-                doc.text('Nombre:', x + 24, cy + 8.1);
-                doc.line(x + 34, cy + 8.4, x + w - 2, cy + 8.4);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(info.nomSerie || '').slice(0, 34), x + 35, cy + 7.9);
+                doc.text(`${info.codSerie ? info.codSerie + ' - ' : ''}${info.nomSerie}`.toUpperCase().slice(0, 56), x + 1.5, cy + 7.8);
                 cy += 9.5;
 
                 doc.rect(x, cy, w, 9.5);
                 doc.setFont('helvetica', 'normal');
-                doc.text('Subserie', x + 1.5, cy + 5.5);
-                doc.text('Código:', x + 24, cy + 3.8);
-                doc.line(x + 34, cy + 4.1, x + w - 2, cy + 4.1);
+                doc.setFontSize(6.2);
+                doc.text('SUBSERIE:', x + 1.5, cy + 3.8);
                 doc.setFont('helvetica', 'bold');
-                doc.text(String(info.codSub || '').slice(0, 25), x + 35, cy + 3.6);
-                doc.setFont('helvetica', 'normal');
-                doc.text('Nombre:', x + 24, cy + 8.1);
-                doc.line(x + 34, cy + 8.4, x + w - 2, cy + 8.4);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(info.nomSub || '').slice(0, 34), x + 35, cy + 7.9);
+                doc.text(`${info.codSub ? info.codSub + ' - ' : ''}${info.nomSub}`.toUpperCase().slice(0, 56), x + 1.5, cy + 7.8);
                 cy += 9.5;
 
-                doc.rect(x, cy, w, 12);
+                doc.rect(x, cy, w, 13.5);
                 doc.setFont('helvetica', 'normal');
-                doc.setFontSize(5.8);
-                doc.text('Identificador:', x + 1.5, cy + 3.3);
-                doc.line(x + 15.5, cy + 3.6, x + 52, cy + 3.6);
+                doc.setFontSize(6.2);
+                doc.text('TÍTULO DEL EXPEDIENTE:', x + 1.5, cy + 3.8);
                 doc.setFont('helvetica', 'bold');
-                doc.text(String(u.orden || idx + 1), x + 17, cy + 3.2);
+                doc.setFontSize(6.2);
+                const tituloLines = doc.splitTextToSize(String(u.asunto || '').toUpperCase(), w - 3).slice(0, 2);
+                doc.text(tituloLines, x + 1.5, cy + 7.6);
+                cy += 13.5;
 
-                doc.setFont('helvetica', 'normal');
-                doc.text('Nombre:', x + 54, cy + 3.3);
-                doc.line(x + 64, cy + 3.6, x + w - 2, cy + 3.6);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(u.asunto || '').slice(0, 22), x + 65, cy + 3.2);
-
-                doc.setFont('helvetica', 'normal');
-                doc.text('Fechas extremas:', x + 1.5, cy + 7.2);
-                doc.text('Inicial:', x + 22, cy + 7.2);
-                doc.line(x + 30, cy + 7.5, x + 54, cy + 7.5);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(u.fecha_ini || ''), x + 31, cy + 7.1);
-
-                doc.setFont('helvetica', 'normal');
-                doc.text('Final:', x + 57, cy + 7.2);
-                doc.line(x + 64, cy + 7.5, x + w - 2, cy + 7.5);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(u.fecha_fin || ''), x + 65, cy + 7.1);
-
-                doc.setFont('helvetica', 'normal');
-                doc.text('N° de caja:', x + 1.5, cy + 10.9);
-                doc.line(x + 14, cy + 11.2, x + 30, cy + 11.2);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(u.caja || ''), x + 16, cy + 10.8);
-
-                doc.setFont('helvetica', 'normal');
-                doc.text('N° de carpeta:', x + 33, cy + 10.9);
-                doc.line(x + 49, cy + 11.2, x + 64, cy + 11.2);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(u.carpeta || ''), x + 51, cy + 10.8);
-
-                doc.setFont('helvetica', 'normal');
-                doc.text('N° de folios:', x + 67, cy + 10.9);
-                doc.line(x + 81, cy + 11.2, x + w - 2, cy + 11.2);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(u.folios || ''), x + 83, cy + 10.8);
-                cy += 12;
-
-                const remH = (y + h) - cy;
-                doc.setFillColor(232, 234, 237);
-                doc.rect(x, cy, w, 4.5, 'FD');
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(5.4);
-                doc.text('DATOS DE LA TRANSFERENCIA', x + w / 2, cy + 2.3, { align: 'center' });
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(4.5);
-                doc.text('(Espacio exclusivo para diligenciar por el funcionario del Archivo Central)', x + w / 2, cy + 4.1, { align: 'center' });
-
-                const subY = cy + 4.5;
-                const rowSubH = (remH - 4.5) / 2;
+                const footH = (y + h) - cy;
                 const colW = w / 3;
-                ['No. de orden', 'No. de caja', 'No. de transferencia'].forEach((lbl, cIdx) => {
-                    const cx = x + cIdx * colW;
-                    doc.rect(cx, subY, colW, rowSubH);
-                    doc.setFontSize(5);
-                    doc.text(lbl, cx + colW / 2, subY + rowSubH - 0.7, { align: 'center' });
-                    doc.rect(cx, subY + rowSubH, colW, rowSubH);
-                });
+                doc.rect(x, cy, colW, footH);
+                doc.rect(x + colW, cy, colW, footH);
+                doc.rect(x + colW * 2, cy, colW, footH);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(6.2);
+                doc.text('FECHA:', x + 1.5, cy + 3.6);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.fecha_ini || ''), x + 1.5, cy + 6.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('FOLIO:', x + colW + 1.5, cy + 3.6);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`1 - ${u.folios || 1}`, x + colW + 1.5, cy + 6.8);
+
+                doc.setFont('helvetica', 'normal');
+                doc.text('CARPETA:', x + colW * 2 + 1.5, cy + 3.6);
+                doc.setFont('helvetica', 'bold');
+                doc.text(String(u.carpeta || ''), x + colW * 2 + 1.5, cy + 6.8);
             });
 
-            doc.save(`Rotulos_Carpetas_8xCarta_${dep || 'FUID'}.pdf`);
-            notify('Rótulos de carpeta (8 por hoja carta) generados con el logo oficial');
+            doc.save(`Rotulos_Carpetas_FUID_${dep || 'General'}.pdf`);
+            notify('Rótulos oficiales de carpeta generados (8 por hoja Carta)');
         }
 
-        function generarRotulosCajaFUID() {
+        async function generarRotulosCajaFUID() {
             const dep = document.getElementById('fuid-dependencia')?.value || '';
-            const caja = document.getElementById('fuid-select-caja')?.value || '';
-            if (!caja) { notify('Seleccione primero un número de Caja en el desplegable', 'info'); return; }
+            const cajaSel = document.getElementById('fuid-select-caja')?.value || '';
+            let items = dep ? state.fuid.filter(u => u.dependencia === dep) : state.fuid;
+            if (cajaSel) items = items.filter(u => String(u.caja) === String(cajaSel));
 
-            const items = state.fuid.filter(u => (!dep || u.dependencia === dep) && u.caja === caja);
-            if (!items.length) { notify('No hay carpetas asociadas a esa caja', 'info'); return; }
+            if (!items.length) {
+                notify('Registre unidades con número de Caja en el FUID para generar el rótulo', 'info');
+                return;
+            }
 
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ unit: 'mm', format: 'letter' });
             const c = state.config || {};
-            const infoBase = parsearSerieTrdFuid(items[0].serie, dep || items[0].dependencia);
+            const logoData = await loadImageAsDataURL(c.logo_url);
 
-            const x = 22, w = 172;
-            let y = 18;
+            const porCaja = {};
+            items.forEach(u => {
+                const k = u.caja || 'S/N';
+                if (!porCaja[k]) porCaja[k] = [];
+                porCaja[k].push(u);
+            });
 
-            doc.setDrawColor(15, 15, 15);
-            doc.setLineWidth(0.35);
+            Object.entries(porCaja).forEach(([numCaja, lista], pageIdx) => {
+                if (pageIdx > 0) doc.addPage();
+                const first = lista[0];
+                const info = parsearSerieTrdFuid(first.serie, first.dependencia);
+                const fechasIni = lista.map(i => i.fecha_ini).filter(Boolean).sort();
+                const fechasFin = lista.map(i => i.fecha_fin).filter(Boolean).sort();
+                const fIniCaja = fechasIni[0] || '';
+                const fFinCaja = fechasFin[fechasFin.length - 1] || '';
+                const totalCarpetas = lista.length;
 
-            doc.rect(x, y, w, 10);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(13);
-            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), x + w / 2, y + 6.8, { align: 'center' });
-            y += 10;
+                const x = 14, y = 14, w = 188, h = 250;
+                doc.setDrawColor(20, 20, 20);
+                doc.setLineWidth(0.4);
+                doc.rect(x, y, w, h);
 
-            const col1W = 48, col2W = w - col1W;
-            doc.rect(x, y, col1W, 11);
-            doc.rect(x + col1W, y, col2W, 11);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.text('Código', x + col1W / 2, y + 4.5, { align: 'center' });
-            doc.text('Dependencia', x + col1W / 2, y + 9, { align: 'center' });
-            doc.text('NOMBRE DEPENDENCIA', x + col1W + col2W / 2, y + 7, { align: 'center' });
-            y += 11;
-
-            doc.rect(x, y, col1W, 10);
-            doc.rect(x + col1W, y, col2W, 10);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(10);
-            doc.text(infoBase.codOfi || '---', x + col1W / 2, y + 6.5, { align: 'center' });
-            doc.text((infoBase.nomOfi || dep || items[0].dependencia || '').toUpperCase(), x + col1W + col2W / 2, y + 6.5, { align: 'center' });
-            y += 16;
-
-            doc.rect(x, y, col1W, 14);
-            doc.rect(x + col1W, y, col2W, 14);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(14);
-            doc.text('No. CAJA', x + col1W / 2, y + 9, { align: 'center' });
-            doc.setFontSize(22);
-            doc.text(String(caja), x + col1W + col2W / 2, y + 10, { align: 'center' });
-            y += 20;
-
-            doc.rect(x, y, col1W, 11);
-            doc.rect(x + col1W, y, col2W, 11);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.text('Código', x + col1W / 2, y + 4.5, { align: 'center' });
-            doc.text('Serie/Subserie', x + col1W / 2, y + 9, { align: 'center' });
-            doc.text('NOMBRE SERIE/SUBSERIE', x + col1W + col2W / 2, y + 7, { align: 'center' });
-            y += 11;
-
-            const seriesUnicas = [...new Set(items.map(i => i.serie).filter(Boolean))];
-            const codSerieCaja = seriesUnicas.map(s => s.split(' - ')[0]).join(' / ');
-            const nomSerieCaja = seriesUnicas.map(s => (s.split(' - ')[1] || s)).join(' / ');
-
-            doc.rect(x, y, col1W, 9);
-            doc.rect(x + col1W, y, col2W, 9);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(8.5);
-            doc.text(codSerieCaja.slice(0, 26), x + col1W / 2, y + 6, { align: 'center' });
-            doc.text(nomSerieCaja.toUpperCase().slice(0, 62), x + col1W + col2W / 2, y + 6, { align: 'center' });
-            y += 9;
-
-            const totalFilasTabla = Math.max(12, items.length);
-            const rowH = 7.5;
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.5);
-            for (let r = 0; r < totalFilasTabla; r++) {
-                const u = items[r];
-                doc.rect(x, y, col1W, rowH);
-                doc.rect(x + col1W, y, col2W, rowH);
-                if (u) {
-                    doc.text(`Carpeta ${u.carpeta || (r + 1)}`, x + col1W / 2, y + 5, { align: 'center' });
-                    doc.text(`${u.asunto} (${u.folios} fol.)`.slice(0, 68), x + col1W + 3, y + 5);
+                const logoW = 36, headH = 26;
+                doc.rect(x, y, logoW, headH);
+                doc.rect(x + logoW, y, w - logoW, headH);
+                if (logoData) {
+                    try { doc.addImage(logoData, 'PNG', x + 3, y + 2, logoW - 6, headH - 4); } catch (_) {}
                 }
-                y += rowH;
-            }
-            y += 6;
 
-            const halfW = w / 2;
-            const subLabelW = 46;
-            const subValW = halfW - subLabelW;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text('RÓTULO PARA CAJA DE ARCHIVO', x + logoW + (w - logoW) / 2, y + 11, { align: 'center' });
+                doc.setFontSize(10.5);
+                doc.text('GESTIÓN DOCUMENTAL', x + logoW + (w - logoW) / 2, y + 19, { align: 'center' });
 
-            const carpetasOrd = items.map(u => u.carpeta || String(u.orden || '')).filter(Boolean);
-            const primeraUnid = carpetasOrd[0] || '1';
-            const ultimaUnid = carpetasOrd[carpetasOrd.length - 1] || String(items.length);
+                let cy = y + headH;
 
-            const fechasIni = items.map(u => u.fecha_ini).filter(Boolean).sort();
-            const fechasFin = items.map(u => u.fecha_fin).filter(Boolean).sort();
-            const fechaMin = fechasIni[0] || '---';
-            const fechaMax = fechasFin[fechasFin.length - 1] || '---';
+                const drawBox = (label, value, boxH = 16) => {
+                    doc.rect(x, cy, w, boxH);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    doc.text(label, x + 3, cy + 5.5);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.text(String(value || '').toUpperCase().slice(0, 88), x + 3, cy + 12);
+                    cy += boxH;
+                };
 
-            doc.rect(x, y, halfW, 8);
-            doc.rect(x + halfW, y, halfW, 8);
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.text('No. TOTAL UNIDADES', x + 3, y + 5.5);
-            doc.setFont('helvetica', 'bold');
-            doc.text(String(items.length), x + halfW + halfW / 2, y + 5.5, { align: 'center' });
-            y += 8;
+                drawBox('OFICINA PRODUCTORA:', `${info.codOfi ? info.codOfi + ' ' : ''}${info.nomOfi}`, 17);
+                drawBox('SERIE:', `${info.codSerie ? info.codSerie + ' - ' : ''}${info.nomSerie}`, 16);
+                drawBox('SUBSERIE:', `${info.codSub ? info.codSub + ' - ' : ''}${info.nomSub}`, 16);
 
-            doc.rect(x, y, subLabelW, 8);
-            doc.rect(x + subLabelW, y, subValW, 8);
-            doc.rect(x + halfW, y, subLabelW, 8);
-            doc.rect(x + halfW + subLabelW, y, subValW, 8);
-            doc.setFont('helvetica', 'normal');
-            doc.text('1° No. Unid.', x + subLabelW / 2, y + 5.5, { align: 'center' });
-            doc.setFont('helvetica', 'bold');
-            doc.text(String(primeraUnid), x + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
-            doc.setFont('helvetica', 'normal');
-            doc.text('Últ. No. Unid.', x + halfW + subLabelW / 2, y + 5.5, { align: 'center' });
-            doc.setFont('helvetica', 'bold');
-            doc.text(String(ultimaUnid), x + halfW + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
-            y += 8;
+                const col3 = w / 3;
+                const row3H = 16;
+                doc.rect(x, cy, col3, row3H);
+                doc.rect(x + col3, cy, col3, row3H);
+                doc.rect(x + col3 * 2, cy, col3, row3H);
 
-            doc.rect(x, y, subLabelW, 8);
-            doc.rect(x + subLabelW, y, subValW, 8);
-            doc.rect(x + halfW, y, subLabelW, 8);
-            doc.rect(x + halfW + subLabelW, y, subValW, 8);
-            doc.setFont('helvetica', 'normal');
-            doc.text('Fecha Inicial', x + subLabelW / 2, y + 5.5, { align: 'center' });
-            doc.setFont('helvetica', 'bold');
-            doc.text(String(fechaMin), x + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
-            doc.setFont('helvetica', 'normal');
-            doc.text('Fecha Final', x + halfW + subLabelW / 2, y + 5.5, { align: 'center' });
-            doc.setFont('helvetica', 'bold');
-            doc.text(String(fechaMax), x + halfW + subLabelW + subValW / 2, y + 5.5, { align: 'center' });
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.text('FECHA INICIAL:', x + 3, cy + 5.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.text(fIniCaja, x + 3, cy + 12);
 
-            doc.save(`Rotulo_Caja_${caja}.pdf`);
-            notify(`Rótulo oficial de Caja #${caja} descargado`);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.text('FECHA FINAL:', x + col3 + 3, cy + 5.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.text(fFinCaja, x + col3 + 3, cy + 12);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.text('TOTAL CARPETAS:', x + col3 * 2 + 3, cy + 5.5);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text(String(totalCarpetas), x + col3 * 2 + 3, cy + 12.5);
+                cy += row3H;
+
+                const tablaY = cy;
+                const tablaH = 128;
+                doc.rect(x, tablaY, w, tablaH);
+
+                const wOrd = 14, wCarp = 18, wFol = 22, wTit = w - wOrd - wCarp - wFol;
+                const headTblH = 10;
+
+                doc.setFillColor(241, 245, 249);
+                doc.rect(x, tablaY, wOrd, headTblH, 'FD');
+                doc.rect(x + wOrd, tablaY, wTit, headTblH, 'FD');
+                doc.rect(x + wOrd + wTit, tablaY, wCarp, headTblH, 'FD');
+                doc.rect(x + wOrd + wTit + wCarp, tablaY, wFol, headTblH, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.8);
+                doc.text('N°', x + wOrd / 2, tablaY + 6.5, { align: 'center' });
+                doc.text('TÍTULO DEL EXPEDIENTE / ASUNTO', x + wOrd + 3, tablaY + 6.5);
+                doc.text('CARPETA', x + wOrd + wTit + wCarp / 2, tablaY + 6.5, { align: 'center' });
+                doc.text('FOLIOS', x + wOrd + wTit + wCarp + wFol / 2, tablaY + 6.5, { align: 'center' });
+
+                const maxFilas = 14;
+                const filaH = (tablaH - headTblH) / maxFilas;
+                for (let i = 0; i < maxFilas; i++) {
+                    const fy = tablaY + headTblH + i * filaH;
+                    doc.rect(x, fy, wOrd, filaH);
+                    doc.rect(x + wOrd, fy, wTit, filaH);
+                    doc.rect(x + wOrd + wTit, fy, wCarp, filaH);
+                    doc.rect(x + wOrd + wTit + wCarp, fy, wFol, filaH);
+
+                    const itemFila = lista[i];
+                    if (itemFila) {
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(7.8);
+                        doc.text(String(i + 1), x + wOrd / 2, fy + 5.6, { align: 'center' });
+                        doc.text(String(itemFila.asunto || '').toUpperCase().slice(0, 66), x + wOrd + 2.5, fy + 5.6);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text(String(itemFila.carpeta || ''), x + wOrd + wTit + wCarp / 2, fy + 5.6, { align: 'center' });
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(`1-${itemFila.folios || 1}`, x + wOrd + wTit + wCarp + wFol / 2, fy + 5.6, { align: 'center' });
+                    }
+                }
+                cy += tablaH;
+
+                const footCajaH = (y + h) - cy;
+                const halfW = w / 2;
+                doc.rect(x, cy, halfW, footCajaH);
+                doc.rect(x + halfW, cy, halfW, footCajaH);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
+                doc.text('N° DE CAJA:', x + 4, cy + 7);
+                doc.setFontSize(22);
+                doc.text(String(numCaja), x + halfW / 2, cy + 22, { align: 'center' });
+
+                doc.setFontSize(9);
+                doc.text('CONSECUTIVO DE CAJA:', x + halfW + 4, cy + 7);
+                doc.setFontSize(18);
+                doc.text(`${pageIdx + 1} DE ${Object.keys(porCaja).length}`, x + halfW + halfW / 2, cy + 22, { align: 'center' });
+            });
+
+            doc.save(`Rotulo_Caja_${cajaSel || 'Todas'}_${dep || 'General'}.pdf`);
+            notify('Rótulo oficial de caja generado');
         }
 
-        function exportFuidPDF() {
-            const dep = document.getElementById('fuid-dependencia')?.value || '';
-            const items = dep ? state.fuid.filter(u => u.dependencia === dep) : state.fuid;
+        async function exportFuidPDF() {
+            const dep = document.getElementById('fuid-dependencia')?.value || 'Todas';
+            const objeto = document.getElementById('fuid-objeto')?.value || 'Inventario Documental';
+            const items = dep !== 'Todas' ? state.fuid.filter(u => u.dependencia === dep) : state.fuid;
+            if (!items.length) { notify('No hay registros FUID para exportar', 'info'); return; }
+
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            const c = state.config;
+
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text(`${(state.config.nombre_entidad || 'ENTIDAD').toUpperCase()} — FORMATO ÚNICO DE INVENTARIO DOCUMENTAL (FUID)`, 140, 14, { align: 'center' });
-            doc.setFontSize(8.5);
-            doc.text(`Oficina Productora: ${dep || 'Consolidado'}   |   Objeto: ${document.getElementById('fuid-objeto')?.value || ''}`, 14, 21);
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 12, { align: 'center' });
+            doc.setFontSize(9.5);
+            doc.text('FORMATO ÚNICO DE INVENTARIO DOCUMENTAL — FUID (ARCHIVO GENERAL DE LA NACIÓN)', 140, 17, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.text(`Oficina Productora: ${dep}   |   Objeto: ${objeto}   |   Fecha: ${formatLocalDateISO(new Date())}`, 14, 24);
 
             doc.autoTable({
-                startY: 26,
-                styles: { fontSize: 7.5 },
+                startY: 28,
+                styles: { fontSize: 7, cellPadding: 1.5 },
                 headStyles: { fillColor: [15, 23, 42] },
-                head: [['Orden', 'Código/Serie TRD', 'Asunto', 'F. Inicial', 'F. Final', 'Caja', 'Carp.', 'Tomo', 'Folios', 'Soporte', 'Frec.']],
-                body: items.map((u, i) => [i + 1, u.serie, u.asunto, u.fecha_ini, u.fecha_fin, u.caja, u.carpeta, u.tomo, u.folios, u.soporte, u.frecuencia])
+                head: [['Orden', 'Código', 'Serie / Subserie / Asunto', 'Fecha Ini.', 'Fecha Fin.', 'Caja', 'Carp.', 'Tomo', 'Folios', 'Soporte', 'Frec.', 'Notas']],
+                body: items.map((u, i) => [
+                    i + 1, (u.serie || '').split(' - ')[0], u.asunto, u.fecha_ini, u.fecha_fin,
+                    u.caja || '', u.carpeta || '', u.tomo || '', u.folios, u.soporte, u.frecuencia, u.notas || ''
+                ])
             });
-            doc.save(`FUID_${dep || 'Consolidado'}.pdf`);
+            doc.save(`FUID_Oficial_${dep}.pdf`);
         }
 
         function exportFuidExcel() {
-            const dep = document.getElementById('fuid-dependencia')?.value || '';
-            const items = dep ? state.fuid.filter(u => u.dependencia === dep) : state.fuid;
-            const ws = XLSX.utils.json_to_sheet(items);
+            const ws = XLSX.utils.json_to_sheet(state.fuid);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'FUID');
-            XLSX.writeFile(wb, `FUID_${dep || 'Consolidado'}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, 'FUID_AGN');
+            XLSX.writeFile(wb, `FUID_Oficial_${state.vigenciaActiva}.xlsx`);
         }
 
         // =========================================================================
-        // MÓDULO DE CONSULTA Y PRÉSTAMOS
+        // CONSULTA Y PRÉSTAMOS
         // =========================================================================
+        function parseMetaPrestamo(rawUbicacion) {
+            const txt = String(rawUbicacion || '');
+            const parts = txt.split(' | ');
+            const meta = { topo: txt, doc: '', servicio: 'Préstamo Físico', entrega: '', fEntrega: '', fReal: '', obs: '', fDesde: '', fHasta: '', tomos: '1' };
+            if (parts.length > 1) {
+                meta.topo = parts[0];
+                parts.slice(1).forEach(p => {
+                    if (p.startsWith('Doc:')) meta.doc = p.replace('Doc:', '').trim();
+                    else if (p.startsWith('Serv:')) meta.servicio = p.replace('Serv:', '').trim();
+                    else if (p.startsWith('Ent:')) meta.entrega = p.replace('Ent:', '').trim();
+                    else if (p.startsWith('FEnt:')) meta.fEntrega = p.replace('FEnt:', '').trim();
+                    else if (p.startsWith('FReal:')) meta.fReal = p.replace('FReal:', '').trim();
+                    else if (p.startsWith('Fol:')) {
+                        const r = p.replace('Fol:', '').trim().split('-');
+                        meta.fDesde = r[0] || '';
+                        meta.fHasta = r[1] || r[0] || '';
+                    }
+                    else if (p.startsWith('Tomos:')) meta.tomos = p.replace('Tomos:', '').trim();
+                    else if (p.startsWith('Obs:')) meta.obs = p.replace('Obs:', '').trim();
+                });
+            }
+            return meta;
+        }
+
         document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para Consulta y Préstamos', 'error'); return; }
-            const depSol = document.getElementById('prest-dep').value;
-            if (!depSol) { notify('Debe registrar al menos una Dependencia en Usuarios y Oficinas', 'error'); return; }
+            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para Préstamos', 'error'); return; }
+            const depVal = document.getElementById('prest-dep').value;
+            if (!depVal) { notify('Debe crear al menos una dependencia antes de registrar préstamos', 'error'); return; }
 
-            const asuntoVal = document.getElementById('prest-asunto').value.trim();
-            const docCarpeta = document.getElementById('prest-doc-carpeta').value.trim();
-            const fDesde = parseInt(document.getElementById('prest-folio-desde').value) || 1;
-            const fHasta = parseInt(document.getElementById('prest-folio-hasta').value) || fDesde;
-            const tomosVal = parseInt(document.getElementById('prest-tomos').value) || 1;
-            const servicioVal = document.getElementById('prest-servicio').value;
-            const entregaFunc = document.getElementById('prest-entrega-func').value.trim();
-            const fechaEntrega = document.getElementById('prest-fecha-entrega').value;
             const bod = document.getElementById('prest-bod').value.trim();
             const cuer = document.getElementById('prest-cuer').value.trim();
             const torre = document.getElementById('prest-torre').value.trim();
             const piso = document.getElementById('prest-piso').value.trim();
-            const cajaTopo = document.getElementById('prest-caja-topo').value.trim();
-            const obsVal = document.getElementById('prest-observaciones').value.trim();
+            const cajaT = document.getElementById('prest-caja-topo').value.trim();
+            const topoStr = [bod && `B:${bod}`, cuer && `C:${cuer}`, torre && `T:${torre}`, piso && `P:${piso}`, cajaT && `Caja:${cajaT}`].filter(Boolean).join(' ') || 'Archivo Gestión';
 
-            const topoParts = [];
-            if (bod) topoParts.push(`B:${bod}`);
-            if (cuer) topoParts.push(`C:${cuer}`);
-            if (torre) topoParts.push(`T:${torre}`);
-            if (piso) topoParts.push(`P:${piso}`);
-            if (cajaTopo) topoParts.push(`Caja:${cajaTopo}`);
-            const ubicacionStr = topoParts.join(' ');
+            const fDesde = parseInt(document.getElementById('prest-folio-desde').value) || 1;
+            const fHasta = parseInt(document.getElementById('prest-folio-hasta').value) || fDesde;
+            const tomos = parseInt(document.getElementById('prest-tomos').value) || 1;
+            const docCarp = document.getElementById('prest-doc-carpeta').value.trim();
+            const serv = document.getElementById('prest-servicio').value;
+            const entFunc = document.getElementById('prest-entrega-func').value.trim();
+            const fEnt = document.getElementById('prest-fecha-entrega').value;
+            const obs = document.getElementById('prest-observaciones').value.trim();
+            const expNombre = document.getElementById('prest-asunto').value.trim();
 
-            const metaObj = {
-                doc_carpeta: docCarpeta,
-                folio_desde: fDesde,
-                folio_hasta: fHasta,
-                tomos: tomosVal,
-                servicio: servicioVal,
-                funcionario_entrega: entregaFunc,
-                fecha_entrega: fechaEntrega,
-                bod, cuer, torre, piso, caja: cajaTopo,
-                observaciones: obsVal
-            };
+            const ubicacionEmpaquetada = `${topoStr} | Doc:${docCarp} | Serv:${serv} | Ent:${entFunc} | FEnt:${fEnt} | Fol:${fDesde}-${fHasta} | Tomos:${tomos} | Obs:${obs}`;
 
-            const dbPayload = {
+            const payload = {
                 orden: document.getElementById('prest-orden').value,
-                dependencia: depSol,
+                dependencia: depVal,
                 solicitante: document.getElementById('prest-solicitante').value.trim(),
                 fecha_sol: document.getElementById('prest-fecha-sol').value,
-                serie: JSON.stringify(metaObj),
-                asunto: asuntoVal,
-                ubicacion: ubicacionStr,
-                folios: Math.max(1, (fHasta - fDesde) + 1),
+                serie: expNombre,
+                asunto: expNombre,
+                ubicacion: ubicacionEmpaquetada,
+                folios: Math.max(1, fHasta - fDesde + 1),
                 fecha_dev: document.getElementById('prest-fecha-dev').value,
                 estado: 'Prestado'
             };
 
-            let item = { id: Date.now(), ...dbPayload, ...metaObj };
+            let item = { id: Date.now(), ...payload };
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('prestamos', { method: 'POST', body: dbPayload });
-                    if (Array.isArray(rows) && rows[0]) item = { ...rows[0], ...metaObj };
+                    const rows = await sbRest('prestamos', { method: 'POST', body: payload });
+                    if (Array.isArray(rows) && rows[0]) item = rows[0];
                 } catch (_) {}
             }
 
             state.prestamos.unshift(item);
             saveLocalCache();
-            await logAudit('PRÉSTAMOS', `Préstamo #${item.orden} registrado: ${item.asunto} (${item.dependencia})`);
+            await logAudit('PRÉSTAMO ARCHIVO', `Orden ${item.orden} - ${expNombre} (${docCarp}) solicitado por ${item.solicitante}`);
             e.target.reset();
             refreshAllViews();
-            notify('Préstamo y ubicación topográfica registrados');
+            notify('Préstamo registrado en la planilla oficial');
         });
 
-        function parsePrestamoMeta(p) {
-            if (p && typeof p.serie === 'string' && p.serie.trim().startsWith('{')) {
-                try { return JSON.parse(p.serie); } catch (_) {}
-            }
-            return {
-                doc_carpeta: p.doc_carpeta || '',
-                folio_desde: p.folio_desde || 1,
-                folio_hasta: p.folio_hasta || p.folios || 1,
-                tomos: p.tomos || 1,
-                servicio: p.servicio || 'Préstamo Físico',
-                funcionario_entrega: p.funcionario_entrega || '',
-                fecha_entrega: p.fecha_entrega || '',
-                observaciones: p.observaciones || ''
-            };
-        }
-
         function renderPrestamos() {
-            const list = getVisiblePrestamos();
-            document.getElementById('prestamos-tbody').innerHTML = list.length ? list.map(p => {
-                const meta = parsePrestamoMeta(p);
+            const items = getVisiblePrestamos();
+            document.getElementById('prestamos-tbody').innerHTML = items.length ? items.map(p => {
+                const m = parseMetaPrestamo(p.ubicacion);
+                const folLabel = m.fDesde ? `Fol. ${m.fDesde}-${m.fHasta} (${m.tomos || 1} t.)` : `${p.folios || 1} fol.`;
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-3 font-mono font-bold text-slate-800">#${p.orden}</td>
-                        <td class="py-3 px-3">
-                            <p class="font-bold text-slate-800">${p.asunto}</p>
-                            <p class="text-[11px] text-slate-500">Doc: ${meta.doc_carpeta || (typeof p.serie === 'string' && !p.serie.startsWith('{') ? p.serie : 'N/A')}</p>
+                        <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${p.orden}</td>
+                        <td class="py-2.5 px-3">
+                            <p class="font-bold text-slate-800">${p.asunto || p.serie}</p>
+                            <p class="text-[11px] text-blue-700 font-semibold">${m.doc || 'Sin ref.'} • <span class="text-slate-500">${m.servicio}</span></p>
                         </td>
-                        <td class="py-3 px-3">
-                            <p class="font-bold text-slate-800">${p.dependencia}</p>
+                        <td class="py-2.5 px-3">
+                            <p class="font-semibold text-slate-700">${p.dependencia}</p>
                             <p class="text-[11px] text-slate-500">${p.solicitante} (${p.fecha_sol})</p>
                         </td>
-                        <td class="py-3 px-3 text-[11px] text-slate-700">
-                            <p>Folios: ${meta.folio_desde} a ${meta.folio_hasta}</p>
-                            <p class="text-slate-500">Tomos: ${meta.tomos}</p>
+                        <td class="py-2.5 px-3 font-medium text-slate-700">${folLabel}</td>
+                        <td class="py-2.5 px-3 text-[11px] text-slate-600">
+                            ${m.entrega ? `<span class="font-semibold">${m.entrega}</span><br><span class="text-[10px] text-slate-400">${m.fEntrega || ''}</span>` : '<span class="text-slate-400">Pendiente</span>'}
                         </td>
-                        <td class="py-3 px-3 text-[11px]">
-                            <p class="font-semibold text-slate-800">${meta.servicio || 'Préstamo Físico'}</p>
-                            <p class="text-slate-500">${meta.funcionario_entrega || 'Pendiente entrega'}</p>
+                        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700">${m.topo}</td>
+                        <td class="py-2.5 px-3 text-[11px]">
+                            <span class="text-slate-600">Prev: ${p.fecha_dev}</span>
+                            ${m.fReal ? `<br><span class="font-bold text-emerald-700">Real: ${m.fReal}</span>` : ''}
                         </td>
-                        <td class="py-3 px-3 font-mono text-[11px] text-slate-700">${p.ubicacion || '-'}</td>
-                        <td class="py-3 px-3 text-[11px] text-slate-700">Prev: ${p.fecha_dev}</td>
-                        <td class="py-3 px-3">
-                            ${p.estado === 'Devuelto'
-                                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Devuelto</span>`
-                                : `<span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-[10px]">Prestado</span>`}
-                        </td>
-                        <td class="py-3 px-3 text-right">
-                            <button type="button" onclick="openModalGestionPrestamo(${p.id})" class="px-3 py-1.5 rounded-lg brand-btn text-[11px] font-bold shadow-xs">
-                                Gestionar
+                        <td class="py-2.5 px-3">${p.estado === 'Devuelto'
+                            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Devuelto</span>'
+                            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Prestado</span>'}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            <button onclick="openModalGestionPrestamo(${p.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">
+                                <i class="fas fa-pen-to-square"></i> Gestionar
                             </button>
+                            ${p.estado !== 'Devuelto' ? `<button onclick="marcarPrestamoDevuelto(${p.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Devolver</button>` : ''}
                         </td>
                     </tr>
                 `;
-            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">Sin préstamos registrados</td></tr>`;
+            }).join('') : `<tr><td colspan="9" class="py-6 text-center text-slate-400">Sin registros de préstamos</td></tr>`;
         }
 
         function openModalGestionPrestamo(id) {
-            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para gestionar préstamos', 'error'); return; }
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
-            const meta = parsePrestamoMeta(p);
+            const m = parseMetaPrestamo(p.ubicacion);
             document.getElementById('edit-prest-id').value = id;
-            document.getElementById('modal-prest-sub').textContent = `Orden #${p.orden} • ${p.asunto}`;
+            document.getElementById('modal-prest-sub').textContent = `Orden ${p.orden} • ${p.asunto || p.serie}`;
             document.getElementById('edit-prest-estado').value = p.estado || 'Prestado';
-            document.getElementById('edit-prest-fecha-real').value = meta.fecha_real_devolucion || new Date().toISOString().split('T')[0];
-            document.getElementById('edit-prest-servicio').value = meta.servicio || 'Préstamo Físico';
-            document.getElementById('edit-prest-entrega').value = meta.funcionario_entrega || state.currentUser?.nombre || '';
-            document.getElementById('edit-prest-ubicacion').value = p.ubicacion || '';
-            document.getElementById('edit-prest-obs').value = meta.observaciones || '';
-
+            document.getElementById('edit-prest-fecha-real').value = m.fReal || formatLocalDateISO(new Date());
+            document.getElementById('edit-prest-servicio').value = m.servicio || 'Préstamo Físico';
+            document.getElementById('edit-prest-entrega').value = m.entrega || (state.currentUser?.nombre || '');
+            document.getElementById('edit-prest-ubicacion').value = m.topo || '';
+            document.getElementById('edit-prest-obs').value = m.obs || '';
             const modal = document.getElementById('modal-gestion-prestamo');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3746,117 +4117,130 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-gestion-prestamo').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('prestamos')) { notify('No tiene permisos para actualizar préstamos', 'error'); return; }
             const id = Number(document.getElementById('edit-prest-id').value);
             const p = state.prestamos.find(x => x.id === id);
             if (!p) return;
-
-            const prevMeta = parsePrestamoMeta(p);
+            const m = parseMetaPrestamo(p.ubicacion);
             const nuevoEstado = document.getElementById('edit-prest-estado').value;
-            const nuevaUbicacion = document.getElementById('edit-prest-ubicacion').value.trim();
-            const nuevoMeta = {
-                ...prevMeta,
-                servicio: document.getElementById('edit-prest-servicio').value,
-                funcionario_entrega: document.getElementById('edit-prest-entrega').value.trim(),
-                fecha_real_devolucion: document.getElementById('edit-prest-fecha-real').value,
-                observaciones: document.getElementById('edit-prest-obs').value.trim()
-            };
+            const fReal = nuevoEstado === 'Devuelto' ? document.getElementById('edit-prest-fecha-real').value : '';
+            const nuevaUbicacion = `${document.getElementById('edit-prest-ubicacion').value.trim()} | Doc:${m.doc} | Serv:${document.getElementById('edit-prest-servicio').value} | Ent:${document.getElementById('edit-prest-entrega').value.trim()} | FEnt:${m.fEntrega} | FReal:${fReal} | Fol:${m.fDesde}-${m.fHasta} | Tomos:${m.tomos} | Obs:${document.getElementById('edit-prest-obs').value.trim()}`;
 
-            const updates = {
-                estado: nuevoEstado,
-                ubicacion: nuevaUbicacion,
-                serie: JSON.stringify(nuevoMeta)
-            };
-
+            const updates = { estado: nuevoEstado, ubicacion: nuevaUbicacion };
             if (state.cloudOnline) {
                 try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: updates }); } catch (_) {}
             }
-            Object.assign(p, updates, nuevoMeta);
+            Object.assign(p, updates);
             saveLocalCache();
-            await logAudit('PRÉSTAMOS', `Préstamo #${p.orden} actualizado a ${nuevoEstado}`);
+            await logAudit('GESTIÓN PRÉSTAMO', `Orden ${p.orden} actualizada a ${nuevoEstado}`);
             closeModalGestionPrestamo();
             refreshAllViews();
-            notify(`Préstamo #${p.orden} actualizado`);
+            notify('Control de préstamo actualizado');
         });
+
+        async function marcarPrestamoDevuelto(id) {
+            const p = state.prestamos.find(x => x.id === id);
+            if (!p) return;
+            const m = parseMetaPrestamo(p.ubicacion);
+            const fReal = formatLocalDateISO(new Date());
+            const nuevaUbicacion = `${m.topo} | Doc:${m.doc} | Serv:${m.servicio} | Ent:${m.entrega} | FEnt:${m.fEntrega} | FReal:${fReal} | Fol:${m.fDesde}-${m.fHasta} | Tomos:${m.tomos} | Obs:${m.obs}`;
+            if (state.cloudOnline) {
+                try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: { estado: 'Devuelto', ubicacion: nuevaUbicacion } }); } catch (_) {}
+            }
+            p.estado = 'Devuelto';
+            p.ubicacion = nuevaUbicacion;
+            saveLocalCache();
+            await logAudit('DEVOLUCIÓN PRÉSTAMO', `Orden ${p.orden} devuelta a archivo el ${fReal}`);
+            refreshAllViews();
+            notify('Devolución registrada');
+        }
 
         function exportPrestamosExcel() {
             const rows = getVisiblePrestamos().map(p => {
-                const m = parsePrestamoMeta(p);
+                const m = parseMetaPrestamo(p.ubicacion);
                 return {
                     Orden: p.orden,
-                    Expediente_Serie: p.asunto,
-                    Documento_Carpeta: m.doc_carpeta,
-                    Dependencia: p.dependencia,
-                    Solicitante: p.solicitante,
+                    Expediente_Serie: p.asunto || p.serie,
+                    Documento_Carpeta: m.doc,
+                    Dependencia_Solicitante: p.dependencia,
+                    Funcionario_Solicitante: p.solicitante,
                     Fecha_Solicitud: p.fecha_sol,
-                    Folio_Desde: m.folio_desde,
-                    Folio_Hasta: m.folio_hasta,
+                    Folios: m.fDesde ? `${m.fDesde} - ${m.fHasta}` : p.folios,
                     Tomos: m.tomos,
                     Servicio: m.servicio,
-                    Funcionario_Entrega: m.funcionario_entrega,
-                    Ubicacion_Topografica: p.ubicacion,
-                    Fecha_Prev_Devolucion: p.fecha_dev,
+                    Funcionario_Entrega: m.entrega,
+                    Ubicacion_Topografica: m.topo,
+                    Fecha_Prevista_Devolucion: p.fecha_dev,
+                    Fecha_Real_Devolucion: m.fReal,
                     Estado: p.estado,
-                    Observaciones: m.observaciones
+                    Observaciones: m.obs
                 };
             });
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Prestamos');
-            XLSX.writeFile(wb, `Control_Prestamos_${state.vigenciaActiva}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, 'Prestamos_Archivo');
+            XLSX.writeFile(wb, `Control_Prestamos_Archivo_${state.vigenciaActiva}.xlsx`);
         }
 
         function exportPrestamosPDF() {
+            const items = getVisiblePrestamos();
+            if (!items.length) { notify('No hay préstamos para exportar', 'info'); return; }
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            const c = state.config;
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text(`${(state.config.nombre_entidad || 'ENTIDAD').toUpperCase()} — FORMATO CONSULTA, PRÉSTAMO Y DEVOLUCIÓN`, 140, 14, { align: 'center' });
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 12, { align: 'center' });
+            doc.setFontSize(9.5);
+            doc.text('FORMATO DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN DE DOCUMENTOS', 140, 17, { align: 'center' });
+
             doc.autoTable({
-                startY: 20,
-                styles: { fontSize: 7.2 },
+                startY: 23,
+                styles: { fontSize: 7, cellPadding: 1.5 },
                 headStyles: { fillColor: [15, 23, 42] },
-                head: [['Orden', 'Expediente / Doc', 'Dependencia / Solicitante', 'Folios/Tomos', 'Servicio / Entrega', 'Ubicación', 'Devolución', 'Estado']],
-                body: getVisiblePrestamos().map(p => {
-                    const m = parsePrestamoMeta(p);
-                    return [
-                        p.orden,
-                        `${p.asunto}\n${m.doc_carpeta || ''}`,
-                        `${p.dependencia}\n${p.solicitante} (${p.fecha_sol})`,
-                        `${m.folio_desde}-${m.folio_hasta} (${m.tomos}t)`,
-                        `${m.servicio || ''}\n${m.funcionario_entrega || ''}`,
-                        p.ubicacion || '-',
-                        p.fecha_dev,
-                        p.estado
-                    ];
+                head: [['Orden', 'Expediente / Doc', 'Dependencia', 'Solicitante', 'F. Sol.', 'Folios', 'Servicio', 'Ubic. Topográfica', 'F. Dev. Prev.', 'Estado']],
+                body: items.map(p => {
+                    const m = parseMetaPrestamo(p.ubicacion);
+                    return [p.orden, `${p.asunto || p.serie} (${m.doc})`, p.dependencia, p.solicitante, p.fecha_sol, m.fDesde ? `${m.fDesde}-${m.fHasta}` : p.folios, m.servicio, m.topo, p.fecha_dev, p.estado];
                 })
             });
-            doc.save(`Planilla_Prestamos_${state.vigenciaActiva}.pdf`);
+            doc.save(`Formato_Prestamos_Archivo_${state.vigenciaActiva}.pdf`);
         }
 
         // =========================================================================
         // TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — SERIES SIMPLES Y COMPLEJAS (AGN)
         // =========================================================================
-        function initTiposDocumentalesInputs() {
-            const cont = document.getElementById('trd-tipos-doc-container');
-            if (!cont || cont.children.length > 0) return;
-            agregarInputTipoDocumental('Ej: Comunicación Oficial');
-            agregarInputTipoDocumental('Ej: Acta / Soporte');
+        function initTrdForm() {
+            cambiarNivelTrd('SERIE_SIMPLE');
+            renderTrdTiposDocInputs(['']);
         }
 
-        function agregarInputTipoDocumental(placeholder = 'Nombre del tipo documental...') {
+        function renderTrdTiposDocInputs(lista = ['']) {
             const cont = document.getElementById('trd-tipos-doc-container');
             if (!cont) return;
-            const row = document.createElement('div');
-            row.className = 'flex items-center gap-1.5';
-            row.innerHTML = `
-                <span class="text-slate-400 font-bold text-xs">•</span>
-                <input type="text" class="trd-tipo-doc-input flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500" placeholder="${placeholder}">
-                <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1 text-red-500 hover:bg-red-50 rounded-lg text-xs" title="Quitar">
-                    <i class="fas fa-times"></i>
-                </button>
-            `;
-            cont.appendChild(row);
+            const items = lista.length ? lista : [''];
+            cont.innerHTML = items.map((val, idx) => `
+                <div class="flex items-center gap-1.5">
+                    <span class="text-blue-600 font-extrabold text-xs">•</span>
+                    <input type="text" value="${val}" placeholder="Tipo documental ${idx + 1} (Ej: Resolución)" class="trd-tipo-doc-input flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                    ${items.length > 1 ? `<button type="button" onclick="eliminarInputTipoDocumental(${idx})" class="text-red-500 hover:text-red-700 px-1.5 text-xs"><i class="fas fa-times"></i></button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function getValoresTiposDocActuales() {
+            return Array.from(document.querySelectorAll('.trd-tipo-doc-input')).map(i => i.value);
+        }
+
+        function agregarInputTipoDocumental() {
+            const actuales = getValoresTiposDocActuales();
+            actuales.push('');
+            renderTrdTiposDocInputs(actuales);
+        }
+
+        function eliminarInputTipoDocumental(idx) {
+            const actuales = getValoresTiposDocActuales();
+            actuales.splice(idx, 1);
+            renderTrdTiposDocInputs(actuales);
         }
 
         function cambiarNivelTrd(modo) {
@@ -3866,6 +4250,13 @@ ON CONFLICT (username) DO NOTHING;`;
             const btnSimple = document.getElementById('btn-nivel-serie-simple');
             const btnCompleja = document.getElementById('btn-nivel-serie-compleja');
             const btnSub = document.getElementById('btn-nivel-subserie');
+            const activeCls = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition';
+            const inactiveCls = 'px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition';
+
+            if (btnSimple) btnSimple.className = modo === 'SERIE_SIMPLE' ? activeCls : inactiveCls;
+            if (btnCompleja) btnCompleja.className = modo === 'SERIE_COMPLEJA' ? activeCls : inactiveCls;
+            if (btnSub) btnSub.className = modo === 'SUBSERIE' ? activeCls : inactiveCls;
+
             const wrapPadre = document.getElementById('wrap-serie-padre');
             const bloqueAcciones = document.getElementById('trd-bloque-acciones');
             const ayuda = document.getElementById('trd-modo-ayuda');
@@ -3873,34 +4264,27 @@ ON CONFLICT (username) DO NOTHING;`;
             const lblNom = document.getElementById('lbl-trd-nombre');
             const btnGuardar = document.getElementById('btn-guardar-trd');
 
-            [btnSimple, btnCompleja, btnSub].forEach(b => {
-                if (b) b.className = 'px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition';
-            });
-
             if (modo === 'SERIE_SIMPLE') {
-                btnSimple.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition';
                 wrapPadre.classList.add('hidden');
                 bloqueAcciones.classList.remove('hidden');
                 lblCod.textContent = 'Cód. Serie Simple *';
                 lblNom.textContent = 'Nombre Serie Simple *';
-                ayuda.innerHTML = '<strong>Serie Simple:</strong> No tiene subseries. Las acciones (retención, disposición final, procedimiento y tipos documentales •) se aplican directamente a esta serie.';
-                btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar Serie Simple en TRD';
+                btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Serie Simple en TRD`;
+                ayuda.innerHTML = `<strong>Serie Simple:</strong> No tiene subseries. Las acciones (retención, disposición final, procedimiento y tipos documentales •) se aplican directamente a esta serie.`;
             } else if (modo === 'SERIE_COMPLEJA') {
-                btnCompleja.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold transition';
                 wrapPadre.classList.add('hidden');
                 bloqueAcciones.classList.add('hidden');
                 lblCod.textContent = 'Cód. Serie Compleja *';
                 lblNom.textContent = 'Nombre Serie Compleja *';
-                ayuda.innerHTML = '<strong>Serie Compleja (Contenedora):</strong> Solo agrupa subseries (ej. <em>CONTRATOS</em> o <em>HISTORIAS LABORALES</em>). Sus tiempos de retención, disposición final y tipos documentales se definen en cada una de sus subseries.';
-                btnGuardar.innerHTML = '<i class="fas fa-folder-plus"></i> Guardar Serie Compleja (Contenedora)';
+                btnGuardar.innerHTML = `<i class="fas fa-folder-tree"></i> Guardar Serie Compleja Contenedora`;
+                ayuda.innerHTML = `<strong>Serie Compleja (Contenedora):</strong> Solo lleva su código y nombre como encabezado agrupador; sus acciones (retención, disposición, procedimiento y tipos documentales •) se definen en cada una de sus <strong>Subseries</strong>.`;
             } else {
-                btnSub.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold transition';
                 wrapPadre.classList.remove('hidden');
                 bloqueAcciones.classList.remove('hidden');
                 lblCod.textContent = 'Cód. Subserie *';
                 lblNom.textContent = 'Nombre Subserie *';
-                ayuda.innerHTML = '<strong>Subserie:</strong> Pertenece a una Serie Compleja. Aquí defines sus tiempos de retención, disposición final, procedimiento y tipos documentales (•).';
-                btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar Subserie en TRD';
+                btnGuardar.innerHTML = `<i class="fas fa-save"></i> Guardar Subserie en TRD`;
+                ayuda.innerHTML = `<strong>Subserie Documental:</strong> Pertenece a una Serie Compleja y define su propio soporte, años de retención, disposición final, procedimiento y tipos documentales (•).`;
                 actualizarSelectSeriesPadre();
             }
             actualizarPreviewCodigoTrd();
@@ -3911,16 +4295,15 @@ ON CONFLICT (username) DO NOTHING;`;
             if (!sel) return;
             const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
             sel.innerHTML = series.length
-                ? series.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre}${s.esCompleja ? ' (Compleja)' : ''}</option>`).join('')
-                : `<option value="">-- Primero crea una Serie Compleja --</option>`;
+                ? series.map(s => `<option value="${s.id}">${s.codigoCompleto || s.codigo} - ${s.nombre} (${s.dependencia})</option>`).join('')
+                : `<option value="">-- Primero cree una Serie Compleja --</option>`;
         }
 
         function actualizarPreviewCodigoTrd() {
-            const codOfi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
-            const cod = (document.getElementById('trd-codigo')?.value || '05').trim();
             const prev = document.getElementById('trd-preview-codigo');
             if (!prev) return;
-
+            const codOfi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
+            const cod = (document.getElementById('trd-codigo')?.value || '00').trim();
             if (trdModoRegistro !== 'SUBSERIE') {
                 prev.textContent = codOfi ? `${codOfi}-${cod}` : cod;
             } else {
@@ -3933,47 +4316,33 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-trd-jerarquica').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('trd')) { notify('No tiene permisos para modificar Tablas TRD', 'error'); return; }
+            if (!hasModuleAccess('trd')) { notify('No tiene permisos para modificar TRD', 'error'); return; }
             const dep = document.getElementById('trd-dep').value;
-            const codOficina = document.getElementById('trd-cod-oficina').value.trim();
-            const codigo = document.getElementById('trd-codigo').value.trim();
-            const nombre = document.getElementById('trd-nombre').value.trim();
+            const codOfi = document.getElementById('trd-cod-oficina').value.trim();
+            const cod = document.getElementById('trd-codigo').value.trim();
+            const nombre = document.getElementById('trd-nombre').value.trim().toUpperCase();
+            const codigoCompleto = document.getElementById('trd-preview-codigo').textContent;
+
             const esCompleja = trdModoRegistro === 'SERIE_COMPLEJA';
-            const esSubserie = trdModoRegistro === 'SUBSERIE';
-
             let serieId = null;
-            let codigoCompleto = codOficina ? `${codOficina}-${codigo}` : codigo;
 
-            if (esSubserie) {
-                serieId = document.getElementById('trd-serie-padre').value;
-                const padre = trdDataJerarquica.find(s => String(s.id) === String(serieId));
-                if (!padre) { notify('Seleccione primero una Serie Compleja padre válida', 'error'); return; }
-                const base = padre.codigoCompleto || padre.codigo;
-                codigoCompleto = `${base}.${codigo}`;
-                padre.esCompleja = true;
+            if (trdModoRegistro === 'SUBSERIE') {
+                serieId = Number(document.getElementById('trd-serie-padre').value);
+                if (!serieId) { notify('Seleccione una Serie Compleja Padre', 'error'); return; }
             }
 
-            const tiposDoc = esCompleja
-                ? []
-                : Array.from(document.querySelectorAll('.trd-tipo-doc-input'))
-                    .map(inp => inp.value.trim())
-                    .filter(Boolean);
-
-            const sopOrig = !esCompleja && document.getElementById('trd-sop-original').checked;
-            const sopCop = !esCompleja && document.getElementById('trd-sop-copia').checked;
-            const sopElec = !esCompleja && document.getElementById('trd-sop-electronico').checked;
-
+            const tiposDoc = esCompleja ? [] : getValoresTiposDocActuales().map(t => t.trim()).filter(Boolean);
             const agVal = esCompleja ? 0 : (parseInt(document.getElementById('trd-ag').value) || 0);
             const acVal = esCompleja ? 0 : (parseInt(document.getElementById('trd-ac').value) || 0);
             const dispVal = esCompleja ? '' : document.getElementById('trd-disposicion').value;
             const procVal = esCompleja ? '' : document.getElementById('trd-procedimiento').value.trim();
 
             const dbPayload = {
-                tipo: esSubserie ? 'SUBSERIE' : 'SERIE',
-                serie_id: serieId ? Number(serieId) : null,
+                tipo: trdNivelActual,
+                serie_id: serieId,
                 dependencia: dep,
-                cod_oficina: codOficina,
-                codigo,
+                cod_oficina: codOfi,
+                codigo: cod,
                 codigo_completo: codigoCompleto,
                 nombre,
                 ag: agVal,
@@ -3985,17 +4354,17 @@ ON CONFLICT (username) DO NOTHING;`;
 
             let item = {
                 id: Date.now(),
-                tipo: dbPayload.tipo,
+                tipo: trdNivelActual,
                 esCompleja,
-                serieId: dbPayload.serie_id,
+                serieId,
                 dependencia: dep,
-                codOficina,
-                codigo,
+                codOficina: codOfi,
+                codigo: cod,
                 codigoCompleto,
                 nombre,
-                sopOriginal: sopOrig,
-                sopCopia: sopCop,
-                sopElectronico: sopElec,
+                sopOriginal: esCompleja ? false : document.getElementById('trd-sop-original').checked,
+                sopCopia: esCompleja ? false : document.getElementById('trd-sop-copia').checked,
+                sopElectronico: esCompleja ? false : document.getElementById('trd-sop-electronico').checked,
                 ag: agVal,
                 ac: acVal,
                 disposicion: dispVal,
@@ -4012,307 +4381,396 @@ ON CONFLICT (username) DO NOTHING;`;
 
             trdDataJerarquica.push(item);
             saveLocalCache();
-            await logAudit('TABLAS TRD', `${trdModoRegistro} ${codigoCompleto} - ${nombre} creada`);
+            await logAudit('TRD ACUERDO 004', `${trdModoRegistro} ${codigoCompleto} - ${nombre} agregada`);
+
             document.getElementById('trd-codigo').value = '';
             document.getElementById('trd-nombre').value = '';
             document.getElementById('trd-procedimiento').value = '';
-            document.getElementById('trd-tipos-doc-container').innerHTML = '';
-            initTiposDocumentalesInputs();
+            renderTrdTiposDocInputs(['']);
             refreshAllViews();
-            notify(`${esCompleja ? 'Serie Compleja' : (esSubserie ? 'Subserie' : 'Serie Simple')} guardada en TRD`);
+            notify(`${trdModoRegistro === 'SERIE_COMPLEJA' ? 'Serie Compleja' : (trdModoRegistro === 'SUBSERIE' ? 'Subserie' : 'Serie Simple')} guardada correctamente`);
         });
 
         function renderTrd() {
             const filterDep = document.getElementById('trd-filter-dep')?.value || '';
-            const series = trdDataJerarquica.filter(i =>
-                i.tipo === 'SERIE' && (!filterDep || i.dependencia === filterDep || i.dependencia === 'Todas las Dependencias')
-            );
+            const tbody = document.getElementById('trd-tbody');
+            if (!tbody) return;
+
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE' && (!filterDep || i.dependencia === filterDep));
             document.getElementById('trd-count-badge').textContent = `${trdDataJerarquica.length} registros TRD`;
 
-            const rowsHtml = [];
-            series.forEach(s => {
-                const subs = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
-                const esCompleja = Boolean(s.esCompleja) || subs.length > 0;
+            if (!series.length) {
+                tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series TRD registradas aún. Agrega una Serie Simple o Compleja arriba o importa un Excel.</td></tr>`;
+                return;
+            }
 
-                if (esCompleja) {
-                    rowsHtml.push(`
-                        <tr class="bg-slate-100/90 font-bold border-t border-slate-300">
-                            <td class="py-2.5 px-2.5 text-[11px] text-slate-700 border-r border-slate-200">${s.dependencia}</td>
+            let html = '';
+            series.forEach(s => {
+                const subseries = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
+                const tieneSubseries = subseries.length > 0 || s.esCompleja;
+
+                if (tieneSubseries) {
+                    html += `
+                        <tr class="bg-blue-50/70 font-bold text-slate-900">
+                            <td class="py-2.5 px-2.5 border-r border-slate-200 text-[11px]">${s.dependencia}</td>
                             <td class="py-2.5 px-2 text-center font-mono text-blue-800 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
-                            <td class="py-2.5 px-2 text-center text-slate-400 border-r border-slate-200">—</td>
-                            <td class="py-2.5 px-3 border-r border-slate-200">
-                                <span class="text-slate-900 uppercase">${s.nombre}</span>
-                                <span class="ml-1.5 px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-extrabold">SERIE COMPLEJA</span>
-                            </td>
-                            <td colspan="7" class="py-2.5 px-3 text-[11px] italic font-normal text-slate-500 border-r border-slate-200">
-                                Serie contenedora — La retención, disposición y tipologías se definen en sus subseries (${subs.length})
+                            <td class="py-2.5 px-2 text-center border-r border-slate-200 text-slate-400">—</td>
+                            <td colspan="8" class="py-2.5 px-3 border-r border-slate-200">
+                                <span class="text-blue-950 font-extrabold uppercase">${s.nombre}</span>
+                                <span class="ml-2 px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-bold">SERIE COMPLEJA</span>
                             </td>
                             <td class="py-2.5 px-2 text-right">
-                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 text-red-600 hover:bg-red-50 rounded" title="Eliminar serie completa"><i class="fas fa-trash"></i></button>
+                                <button onclick="eliminarTrdItem(${s.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100" title="Eliminar serie completa"><i class="fas fa-trash"></i></button>
                             </td>
                         </tr>
-                    `);
+                    `;
 
-                    subs.forEach(sub => {
-                        const tiposHtml = (sub.tiposDocumentales || []).map(t => `<p class="text-[11px] font-normal text-slate-600 pl-3">• ${t}</p>`).join('');
-                        rowsHtml.push(`
-                            <tr class="hover:bg-slate-50">
-                                <td class="py-2 px-2.5 text-[11px] text-slate-500 border-r border-slate-200">${sub.dependencia}</td>
+                    subseries.forEach(sub => {
+                        const tiposHtml = (sub.tiposDocumentales || []).map(t => `<div class="pl-3 text-slate-600 text-[11px]">• ${t}</div>`).join('');
+                        html += `
+                            <tr class="hover:bg-slate-50 align-top">
+                                <td class="py-2 px-2.5 border-r border-slate-200 text-[11px] text-slate-400">↳</td>
                                 <td class="py-2 px-2 text-center font-mono text-slate-400 border-r border-slate-200">${s.codigo}</td>
                                 <td class="py-2 px-2 text-center font-mono font-bold text-indigo-700 border-r border-slate-200">${sub.codigo}</td>
                                 <td class="py-2 px-3 border-r border-slate-200">
-                                    <p class="font-bold text-slate-800 pl-2">↳ ${sub.nombre}</p>
+                                    <p class="font-bold text-slate-800">${sub.nombre}</p>
                                     ${tiposHtml}
                                 </td>
-                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold">${sub.sopOriginal !== false ? 'X' : ''}</td>
-                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold">${sub.sopCopia ? 'X' : ''}</td>
-                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold">${sub.sopElectronico ? 'X' : ''}</td>
-                                <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${sub.ag}</td>
-                                <td class="py-2 px-2 text-center font-bold border-r border-slate-200">${sub.ac}</td>
-                                <td class="py-2 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-extrabold text-[10px]">${sub.disposicion}</span></td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold text-emerald-700">${sub.sopOriginal ? 'X' : ''}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold text-emerald-700">${sub.sopCopia ? 'X' : ''}</td>
+                                <td class="py-2 px-1.5 text-center border-r border-slate-200 font-bold text-emerald-700">${sub.sopElectronico ? 'X' : ''}</td>
+                                <td class="py-2 px-2 text-center font-extrabold border-r border-slate-200">${sub.ag}</td>
+                                <td class="py-2 px-2 text-center font-extrabold border-r border-slate-200">${sub.ac}</td>
+                                <td class="py-2 px-2 text-center font-extrabold text-blue-700 border-r border-slate-200">${sub.disposicion}</td>
                                 <td class="py-2 px-3 text-[11px] text-slate-600 border-r border-slate-200 max-w-xs">${sub.procedimiento || ''}</td>
                                 <td class="py-2 px-2 text-right">
-                                    <button onclick="eliminarTrdItem(${sub.id})" class="p-1 text-red-600 hover:bg-red-50 rounded"><i class="fas fa-trash"></i></button>
+                                    <button onclick="eliminarTrdItem(${sub.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100"><i class="fas fa-trash"></i></button>
                                 </td>
                             </tr>
-                        `);
+                        `;
                     });
                 } else {
-                    const tiposHtml = (s.tiposDocumentales || []).map(t => `<p class="text-[11px] font-normal text-slate-600 pl-2">• ${t}</p>`).join('');
-                    rowsHtml.push(`
-                        <tr class="hover:bg-slate-50 border-t border-slate-300">
-                            <td class="py-2.5 px-2.5 text-[11px] text-slate-700 border-r border-slate-200">${s.dependencia}</td>
+                    const tiposHtml = (s.tiposDocumentales || []).map(t => `<div class="pl-3 text-slate-600 text-[11px]">• ${t}</div>`).join('');
+                    html += `
+                        <tr class="hover:bg-slate-50 align-top">
+                            <td class="py-2.5 px-2.5 border-r border-slate-200 text-[11px] font-semibold text-slate-700">${s.dependencia}</td>
                             <td class="py-2.5 px-2 text-center font-mono font-bold text-blue-800 border-r border-slate-200">${s.codigoCompleto || s.codigo}</td>
-                            <td class="py-2.5 px-2 text-center text-slate-400 border-r border-slate-200">—</td>
+                            <td class="py-2.5 px-2 text-center border-r border-slate-200 text-slate-400">—</td>
                             <td class="py-2.5 px-3 border-r border-slate-200">
-                                <p class="font-bold text-slate-900 uppercase">${s.nombre} <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px]">SERIE SIMPLE</span></p>
+                                <div class="flex items-center gap-1.5">
+                                    <p class="font-extrabold text-slate-900 uppercase">${s.nombre}</p>
+                                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold">SERIE SIMPLE</span>
+                                </div>
                                 ${tiposHtml}
                             </td>
-                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${s.sopOriginal !== false ? 'X' : ''}</td>
-                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${s.sopCopia ? 'X' : ''}</td>
-                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold">${s.sopElectronico ? 'X' : ''}</td>
-                            <td class="py-2.5 px-2 text-center font-bold border-r border-slate-200">${s.ag}</td>
-                            <td class="py-2.5 px-2 text-center font-bold border-r border-slate-200">${s.ac}</td>
-                            <td class="py-2.5 px-2 text-center border-r border-slate-200"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-extrabold text-[10px]">${s.disposicion}</span></td>
+                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold text-emerald-700">${s.sopOriginal ? 'X' : ''}</td>
+                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold text-emerald-700">${s.sopCopia ? 'X' : ''}</td>
+                            <td class="py-2.5 px-1.5 text-center border-r border-slate-200 font-bold text-emerald-700">${s.sopElectronico ? 'X' : ''}</td>
+                            <td class="py-2.5 px-2 text-center font-extrabold border-r border-slate-200">${s.ag}</td>
+                            <td class="py-2.5 px-2 text-center font-extrabold border-r border-slate-200">${s.ac}</td>
+                            <td class="py-2.5 px-2 text-center font-extrabold text-blue-700 border-r border-slate-200">${s.disposicion}</td>
                             <td class="py-2.5 px-3 text-[11px] text-slate-600 border-r border-slate-200 max-w-xs">${s.procedimiento || ''}</td>
                             <td class="py-2.5 px-2 text-right">
-                                <button onclick="eliminarTrdItem(${s.id})" class="p-1 text-red-600 hover:bg-red-50 rounded"><i class="fas fa-trash"></i></button>
+                                <button onclick="eliminarTrdItem(${s.id})" class="p-1.5 rounded bg-red-50 text-red-600 hover:bg-red-100"><i class="fas fa-trash"></i></button>
                             </td>
                         </tr>
-                    `);
+                    `;
                 }
             });
 
-            document.getElementById('trd-tbody').innerHTML = rowsHtml.length
-                ? rowsHtml.join('')
-                : `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay series ni subseries registradas en la TRD</td></tr>`;
+            tbody.innerHTML = html;
         }
 
         async function eliminarTrdItem(id) {
-            if (!hasModuleAccess('trd')) { notify('No tiene permisos para eliminar registros TRD', 'error'); return; }
+            if (!hasModuleAccess('trd')) { notify('No tiene permisos para eliminar en TRD', 'error'); return; }
             if (!confirm('¿Eliminar este registro de la TRD?')) return;
             if (state.cloudOnline) {
-                try { await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
+                try {
+                    await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` });
+                    await sbRest('trd', { method: 'DELETE', query: `serie_id=eq.${id}` });
+                } catch (_) {}
             }
-            trdDataJerarquica = trdDataJerarquica.filter(i => i.id !== id && String(i.serieId) !== String(id));
+            trdDataJerarquica = trdDataJerarquica.filter(i => String(i.id) !== String(id) && String(i.serieId) !== String(id));
             saveLocalCache();
             refreshAllViews();
         }
 
         function descargarPlantillaTRDExcel() {
-            const ejemplo = [
-                { Tipo: 'SERIE_SIMPLE', Dependencia: 'Dirección General', Cod_Oficina: '100.01', Codigo: '05', Codigo_Serie_Padre: '', Nombre: 'CIRCULARES', Original: 'X', Copia: '', Electronico: 'X', Archivo_Gestion: 2, Archivo_Central: 8, Disposicion_Final: 'CT', Tipos_Documentales: 'Circular Informativa | Circular Normativa', Procedimiento: 'Cumplido el tiempo de retención se transfiere al Archivo Central para conservación total.' },
-                { Tipo: 'SERIE_COMPLEJA', Dependencia: 'Dirección General', Cod_Oficina: '100.01', Codigo: '10', Codigo_Serie_Padre: '', Nombre: 'ACTAS', Original: '', Copia: '', Electronico: '', Archivo_Gestion: 0, Archivo_Central: 0, Disposicion_Final: '', Tipos_Documentales: '', Procedimiento: '' },
-                { Tipo: 'SUBSERIE', Dependencia: 'Dirección General', Cod_Oficina: '100.01', Codigo: '01', Codigo_Serie_Padre: '10', Nombre: 'Actas de Comité Directivo', Original: 'X', Copia: '', Electronico: '', Archivo_Gestion: 2, Archivo_Central: 18, Disposicion_Final: 'CT', Tipos_Documentales: 'Acta de Reunión | Listado de Asistencia | Anexos', Procedimiento: 'Conservación total por valor histórico y administrativo.' }
+            const rows = [
+                {
+                    Dependencia: '100.05 TALENTO HUMANO',
+                    Cod_Oficina: '100.05',
+                    Cod_Serie: '05',
+                    Nombre_Serie: 'ACTAS DE COMITÉ DE CONVIVENCIA',
+                    Cod_Subserie: '',
+                    Nombre_Subserie: '',
+                    Tipos_Documentales: 'Convocatoria; Orden del día; Acta firmada',
+                    Original: 'X',
+                    Copia: '',
+                    Electronico: 'X',
+                    Archivo_Gestion: 2,
+                    Archivo_Central: 8,
+                    Disposicion_Final: 'CT',
+                    Procedimiento: 'Serie simple: cumplidos 2 años en gestión transferir al archivo central.'
+                },
+                {
+                    Dependencia: '100.05 TALENTO HUMANO',
+                    Cod_Oficina: '100.05',
+                    Cod_Serie: '20',
+                    Nombre_Serie: 'CONTRATOS',
+                    Cod_Subserie: '01',
+                    Nombre_Subserie: 'CONTRATOS DE PRESTACIÓN DE SERVICIOS',
+                    Tipos_Documentales: 'Estudios previos; Hoja de vida; Minuta del contrato; Acta de inicio; Acta de liquidación',
+                    Original: 'X',
+                    Copia: '',
+                    Electronico: 'X',
+                    Archivo_Gestion: 2,
+                    Archivo_Central: 18,
+                    Disposicion_Final: 'CT',
+                    Procedimiento: 'Serie compleja: acciones definidas en la subserie.'
+                }
             ];
-            const ws = XLSX.utils.json_to_sheet(ejemplo);
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD');
-            XLSX.writeFile(wb, 'Plantilla_TRD_AGN.xlsx');
+            XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD_AGN');
+            XLSX.writeFile(wb, 'Plantilla_TRD_Oficial_AGN.xlsx');
         }
 
-        function importarTRDExcel(event) {
+        async function importarTRDExcel(event) {
             if (!hasModuleAccess('trd')) { notify('No tiene permisos para importar TRD', 'error'); return; }
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                const wb = XLSX.read(e.target.result, { type: 'binary' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                let count = 0;
+            const buffer = await file.arrayBuffer();
+            const wb = XLSX.read(buffer);
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
 
-                for (const r of rows) {
-                    const tipoRaw = String(r.Tipo || 'SERIE_SIMPLE').trim().toUpperCase();
-                    const esSub = tipoRaw === 'SUBSERIE';
-                    const esComp = tipoRaw === 'SERIE_COMPLEJA';
-                    const codOfi = String(r.Cod_Oficina || '').trim();
-                    const cod = String(r.Codigo || '').trim();
-                    const nom = String(r.Nombre || '').trim();
-                    if (!cod || !nom) continue;
+            let creados = 0;
+            for (const r of rows) {
+                const dep = String(r.Dependencia || 'Todas las Dependencias').trim();
+                const codOfi = String(r.Cod_Oficina || '').trim();
+                const codS = String(r.Cod_Serie || '').trim();
+                const nomS = String(r.Nombre_Serie || '').trim().toUpperCase();
+                if (!codS || !nomS) continue;
 
-                    let serieId = null;
-                    let codComp = codOfi ? `${codOfi}-${cod}` : cod;
+                const codSub = String(r.Cod_Subserie || '').trim();
+                const nomSub = String(r.Nombre_Subserie || '').trim().toUpperCase();
+                const esSubserie = Boolean(codSub || nomSub);
+                const tiposDoc = String(r.Tipos_Documentales || '').split(/;|\n/).map(x => x.trim()).filter(Boolean);
 
-                    if (esSub) {
-                        const codPadre = String(r.Codigo_Serie_Padre || '').trim();
-                        const padre = trdDataJerarquica.find(s => s.tipo === 'SERIE' && (s.codigo === codPadre || (s.codigoCompleto || '').endsWith(`-${codPadre}`)));
-                        if (padre) {
-                            serieId = padre.id;
-                            padre.esCompleja = true;
-                            codComp = `${padre.codigoCompleto || padre.codigo}.${cod}`;
-                        }
+                if (!esSubserie) {
+                    const codCompS = codOfi ? `${codOfi}-${codS}` : codS;
+                    let serie = trdDataJerarquica.find(i => i.tipo === 'SERIE' && i.codigoCompleto === codCompS && i.dependencia === dep);
+                    if (!serie) {
+                        serie = {
+                            id: Date.now() + Math.floor(Math.random() * 100000),
+                            tipo: 'SERIE',
+                            esCompleja: false,
+                            dependencia: dep,
+                            codOficina: codOfi,
+                            codigo: codS,
+                            codigoCompleto: codCompS,
+                            nombre: nomS,
+                            sopOriginal: String(r.Original || 'X').toUpperCase() === 'X',
+                            sopCopia: String(r.Copia || '').toUpperCase() === 'X',
+                            sopElectronico: String(r.Electronico || '').toUpperCase() === 'X',
+                            ag: Number(r.Archivo_Gestion || 2),
+                            ac: Number(r.Archivo_Central || 8),
+                            disposicion: String(r.Disposicion_Final || 'CT').toUpperCase(),
+                            tiposDocumentales: tiposDoc,
+                            procedimiento: String(r.Procedimiento || '').trim()
+                        };
+                        trdDataJerarquica.push(serie);
+                        creados++;
+                    }
+                } else {
+                    const codCompS = codOfi ? `${codOfi}-${codS}` : codS;
+                    let serie = trdDataJerarquica.find(i => i.tipo === 'SERIE' && i.codigoCompleto === codCompS && i.dependencia === dep);
+                    if (!serie) {
+                        serie = {
+                            id: Date.now() + Math.floor(Math.random() * 100000),
+                            tipo: 'SERIE',
+                            esCompleja: true,
+                            dependencia: dep,
+                            codOficina: codOfi,
+                            codigo: codS,
+                            codigoCompleto: codCompS,
+                            nombre: nomS
+                        };
+                        trdDataJerarquica.push(serie);
+                    } else {
+                        serie.esCompleja = true;
                     }
 
-                    const tipos = String(r.Tipos_Documentales || '').split('|').map(x => x.trim()).filter(Boolean);
                     trdDataJerarquica.push({
-                        id: Date.now() + count,
-                        tipo: esSub ? 'SUBSERIE' : 'SERIE',
-                        esCompleja: esComp,
-                        serieId,
-                        dependencia: String(r.Dependencia || 'Todas las Dependencias'),
-                        codOficina: codOfi,
-                        codigo: cod,
-                        codigoCompleto: codComp,
-                        nombre: nom,
-                        sopOriginal: String(r.Original || '').toUpperCase() === 'X',
+                        id: Date.now() + Math.floor(Math.random() * 100000) + 1,
+                        tipo: 'SUBSERIE',
+                        serieId: serie.id,
+                        dependencia: dep,
+                        codigo: codSub,
+                        codigoCompleto: `${codCompS}.${codSub}`,
+                        nombre: nomSub,
+                        sopOriginal: String(r.Original || 'X').toUpperCase() === 'X',
                         sopCopia: String(r.Copia || '').toUpperCase() === 'X',
                         sopElectronico: String(r.Electronico || '').toUpperCase() === 'X',
-                        ag: esComp ? 0 : (Number(r.Archivo_Gestion) || 0),
-                        ac: esComp ? 0 : (Number(r.Archivo_Central) || 0),
-                        disposicion: esComp ? '' : String(r.Disposicion_Final || 'CT'),
-                        tiposDocumentales: esComp ? [] : tipos,
-                        procedimiento: esComp ? '' : String(r.Procedimiento || '')
+                        ag: Number(r.Archivo_Gestion || 2),
+                        ac: Number(r.Archivo_Central || 8),
+                        disposicion: String(r.Disposicion_Final || 'CT').toUpperCase(),
+                        tiposDocumentales: tiposDoc,
+                        procedimiento: String(r.Procedimiento || '').trim()
                     });
-                    count++;
+                    creados++;
                 }
+            }
 
-                saveLocalCache();
-                refreshAllViews();
-                notify(`${count} registros importados a la TRD`);
-            };
-            reader.readAsBinaryString(file);
+            saveLocalCache();
+            event.target.value = '';
+            refreshAllViews();
+            notify(`Se importaron ${creados} registros TRD (Series simples y complejas)`);
         }
 
         function exportTrdPDF() {
+            const filterDep = document.getElementById('trd-filter-dep')?.value || '';
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE' && (!filterDep || i.dependencia === filterDep));
+            if (!series.length) { notify('No hay datos TRD para exportar', 'info'); return; }
+
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+            const c = state.config;
+
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(11);
-            doc.text(`${(state.config.nombre_entidad || 'ENTIDAD').toUpperCase()} — TABLA DE RETENCIÓN DOCUMENTAL (TRD)`, 140, 14, { align: 'center' });
+            doc.text((c.nombre_entidad || 'ENTIDAD').toUpperCase(), 140, 12, { align: 'center' });
+            doc.setFontSize(9.5);
+            doc.text('TABLA DE RETENCIÓN DOCUMENTAL (TRD) — ACUERDO 004 DE 2019 (AGN)', 140, 17, { align: 'center' });
 
-            const body = [];
-            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
+            const bodyRows = [];
             series.forEach(s => {
                 const subs = trdDataJerarquica.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
-                const esComp = Boolean(s.esCompleja) || subs.length > 0;
-                if (esComp) {
-                    body.push([s.dependencia, s.codigoCompleto || s.codigo, '', s.nombre.toUpperCase(), '', '', '', '', '', '', 'Serie Compleja (ver subseries)']);
+                const tieneSubs = subs.length > 0 || s.esCompleja;
+
+                if (tieneSubs) {
+                    bodyRows.push([
+                        s.dependencia,
+                        s.codigoCompleto || s.codigo,
+                        '',
+                        `${s.nombre} (SERIE COMPLEJA)`,
+                        '', '', '', '', '', '', ''
+                    ]);
                     subs.forEach(sub => {
                         const tiposStr = (sub.tiposDocumentales || []).map(t => `• ${t}`).join('\n');
-                        body.push([
-                            sub.dependencia, s.codigo, sub.codigo, `${sub.nombre}\n${tiposStr}`,
-                            sub.sopOriginal !== false ? 'X' : '', sub.sopCopia ? 'X' : '', sub.sopElectronico ? 'X' : '',
-                            sub.ag, sub.ac, sub.disposicion, sub.procedimiento || ''
+                        bodyRows.push([
+                            '',
+                            '',
+                            sub.codigo,
+                            `${sub.nombre}${tiposStr ? '\n' + tiposStr : ''}`,
+                            sub.sopOriginal ? 'X' : '',
+                            sub.sopCopia ? 'X' : '',
+                            sub.sopElectronico ? 'X' : '',
+                            sub.ag,
+                            sub.ac,
+                            sub.disposicion,
+                            sub.procedimiento || ''
                         ]);
                     });
                 } else {
                     const tiposStr = (s.tiposDocumentales || []).map(t => `• ${t}`).join('\n');
-                    body.push([
-                        s.dependencia, s.codigoCompleto || s.codigo, '', `${s.nombre.toUpperCase()}\n${tiposStr}`,
-                        s.sopOriginal !== false ? 'X' : '', s.sopCopia ? 'X' : '', s.sopElectronico ? 'X' : '',
-                        s.ag, s.ac, s.disposicion, s.procedimiento || ''
+                    bodyRows.push([
+                        s.dependencia,
+                        s.codigoCompleto || s.codigo,
+                        '—',
+                        `${s.nombre}${tiposStr ? '\n' + tiposStr : ''}`,
+                        s.sopOriginal ? 'X' : '',
+                        s.sopCopia ? 'X' : '',
+                        s.sopElectronico ? 'X' : '',
+                        s.ag,
+                        s.ac,
+                        s.disposicion,
+                        s.procedimiento || ''
                     ]);
                 }
             });
 
             doc.autoTable({
-                startY: 20,
-                styles: { fontSize: 7 },
+                startY: 23,
+                styles: { fontSize: 6.8, cellPadding: 1.5, valign: 'top' },
                 headStyles: { fillColor: [15, 23, 42] },
-                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub', 'Serie / Subserie / Tipos Doc.', 'Orig.', 'Copia', 'Elect.', 'AG', 'AC', 'Disp.', 'Procedimiento']],
-                body
+                head: [['Dependencia', 'Cód. Serie', 'Cód. Sub.', 'Series, Subseries y Tipos Documentales', 'Orig', 'Cop', 'Elec', 'AG', 'AC', 'Disp.', 'Procedimiento']],
+                body: bodyRows
             });
-            doc.save(`TRD_Oficial_${state.vigenciaActiva}.pdf`);
+            doc.save(`TRD_Oficial_${filterDep || 'General'}.pdf`);
         }
 
         // =========================================================================
-        // USUARIOS, OFICINAS PRODUCTORAS Y ASIGNACIÓN DE PERMISOS INDIVIDUALES
+        // USUARIOS, OFICINAS, PERMISOS POR MÓDULO Y GOBERNANZA ANUAL
         // =========================================================================
+        function renderUsuarios() {
+            const depCountBadge = document.getElementById('dep-count-badge');
+            if (depCountBadge) depCountBadge.textContent = `${state.dependencias.length} área(s)`;
+
+            document.getElementById('lista-dependencias').innerHTML = state.dependencias.length
+                ? state.dependencias.map((d, idx) => `
+                    <li class="py-2.5 flex items-center justify-between gap-2">
+                        <span class="font-medium text-slate-700">${d}</span>
+                        <button onclick="eliminarDependencia(${idx})" class="text-red-500 hover:text-red-700 text-xs shrink-0" title="Eliminar área"><i class="fas fa-trash"></i></button>
+                    </li>
+                `).join('')
+                : `<li class="py-4 text-center text-slate-400 text-xs">Sin áreas registradas. Crea la primera oficina arriba.</li>`;
+
+            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => {
+                const allowed = getUserAllowedModules(u);
+                const isRootAdmin = String(u.username || '').toLowerCase() === 'admin';
+                const modBadges = isRootAdmin || allowed.length === SYSTEM_MODULES.length
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]">Todos los módulos (${SYSTEM_MODULES.length})</span>`
+                    : allowed.map(id => {
+                        const m = SYSTEM_MODULES.find(x => x.id === id);
+                        return m ? `<span class="inline-block px-2 py-0.5 mr-1 mb-1 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${m.label}</span>` : '';
+                    }).join('') || `<span class="text-[10px] text-red-600 font-bold">Sin módulos</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 align-top">
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
+                        <td class="py-2.5 px-3 font-mono">${u.username}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold text-[10px]">${u.rol}</span></td>
+                        <td class="py-2.5 px-3">${u.dependencia || 'Sin oficina'}</td>
+                        <td class="py-2.5 px-3 max-w-xs">${modBadges}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            ${!isRootAdmin ? `
+                                <button onclick="openModalEditarPermisos(${u.id})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold" title="Editar módulos y permisos">
+                                    <i class="fas fa-key"></i> Permisos
+                                </button>
+                                <button onclick="eliminarUsuario(${u.id})" class="p-1.5 rounded-lg bg-red-50 text-red-500 hover:bg-red-100" title="Eliminar usuario">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            ` : `<span class="text-[10px] text-slate-400 font-semibold">Admin Principal</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
         document.getElementById('form-add-dep').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para administrar oficinas', 'error'); return; }
-            const name = document.getElementById('new-dep-name').value.trim();
-            if (name && !state.dependencias.includes(name)) {
-                state.dependencias.push(name);
+            const val = document.getElementById('new-dep-name').value.trim();
+            if (val && !state.dependencias.includes(val)) {
+                state.dependencias.push(val);
                 saveLocalCache();
-                await logAudit('OFICINAS', `Oficina productora agregada: ${name}`);
-                e.target.reset();
+                await logAudit('OFICINAS', `Dependencia agregada: ${val}`);
                 refreshAllViews();
-                notify('Oficina productora agregada');
+                notify('Oficina agregada');
             }
+            e.target.reset();
         });
 
-        function contarRegistrosAsociadosArea(areaName) {
-            const enRadicados = state.radicados.filter(r => r.dependencia === areaName).length;
-            const enFuid = state.fuid.filter(u => u.dependencia === areaName).length;
-            const enPrestamos = state.prestamos.filter(p => p.dependencia === areaName).length;
-            const enTrd = trdDataJerarquica.filter(t => t.dependencia === areaName).length;
-            const enUsuarios = state.usuarios.filter(u => u.dependencia === areaName).length;
-            return {
-                enRadicados,
-                enFuid,
-                enPrestamos,
-                enTrd,
-                enUsuarios,
-                total: enRadicados + enFuid + enPrestamos + enTrd + enUsuarios
-            };
-        }
-
-        async function removeDep(name) {
+        async function eliminarDependencia(idx) {
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para eliminar oficinas', 'error'); return; }
-
-            const rel = contarRegistrosAsociadosArea(name);
-            if (rel.total > 0) {
-                const detalle = [
-                    rel.enRadicados ? `• Radicados: ${rel.enRadicados}` : '',
-                    rel.enFuid ? `• Inventario FUID: ${rel.enFuid}` : '',
-                    rel.enPrestamos ? `• Préstamos: ${rel.enPrestamos}` : '',
-                    rel.enTrd ? `• Tablas TRD: ${rel.enTrd}` : '',
-                    rel.enUsuarios ? `• Usuarios asignados: ${rel.enUsuarios}` : ''
-                ].filter(Boolean).join('\n');
-
-                alert(`No se puede eliminar el área "${name}" porque tiene ${rel.total} registro(s) asociado(s):\n\n${detalle}\n\nPara mantener la integridad referencial, reasigne primero esos registros o utilice "Configurar Nueva Empresa" en Marca, Logo y Firma.`);
-                return;
-            }
-
-            if (!confirm(`¿Confirma eliminar el área "${name}"? Esta acción actualizará los selectores de todos los módulos.`)) return;
-
-            state.dependencias = state.dependencias.filter(d => d !== name);
+            const nombre = state.dependencias[idx];
+            if (!nombre) return;
+            state.dependencias.splice(idx, 1);
             saveLocalCache();
-            await logAudit('OFICINAS', `Oficina productora eliminada: ${name}`);
+            await logAudit('OFICINAS', `Dependencia eliminada: ${nombre}`);
             refreshAllViews();
-            notify(`Área "${name}" eliminada correctamente`);
-        }
-
-        function renderDependencias() {
-            const badge = document.getElementById('dep-count-badge');
-            if (badge) badge.textContent = `${state.dependencias.length} área(s)`;
-
-            document.getElementById('lista-dependencias').innerHTML = state.dependencias.length
-                ? state.dependencias.map((d) => {
-                    const rel = contarRegistrosAsociadosArea(d);
-                    const escaped = d.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    return `
-                        <li class="py-2.5 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <span class="font-semibold text-slate-700 block truncate">${d}</span>
-                                ${rel.total > 0 ? `<span class="text-[10px] text-slate-400">${rel.total} reg. asociados</span>` : `<span class="text-[10px] text-emerald-600">Sin registros asociados</span>`}
-                            </div>
-                            <button type="button" onclick="removeDep('${escaped}')" class="text-red-500 hover:underline font-bold shrink-0">Quitar</button>
-                        </li>
-                    `;
-                }).join('')
-                : `<li class="py-6 text-center text-slate-400">Sin oficinas registradas. Agregue las áreas de la empresa arriba.</li>`;
+            notify('Oficina eliminada');
         }
 
         document.getElementById('form-add-user').addEventListener('submit', async (e) => {
@@ -4320,55 +4778,52 @@ ON CONFLICT (username) DO NOTHING;`;
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para crear usuarios', 'error'); return; }
             const modulosSeleccionados = getSelectedModulesFromContainer('create-modulos-grid');
             if (!modulosSeleccionados.length) {
-                notify('Debe asignar al menos un módulo permitido al usuario', 'error');
+                notify('Seleccione al menos un módulo permitido para el usuario', 'error');
                 return;
             }
 
-            const rolSel = document.getElementById('usr-rol').value;
-            const depSel = document.getElementById('usr-dep').value || 'General';
-            const basePayload = {
+            const payload = {
                 nombre: document.getElementById('usr-nombre').value.trim(),
                 username: document.getElementById('usr-username').value.trim().toLowerCase(),
-                password: document.getElementById('usr-pass').value.trim(),
-                rol: rolSel,
-                dependencia: depSel
+                password: document.getElementById('usr-pass').value,
+                rol: document.getElementById('usr-rol').value,
+                dependencia: document.getElementById('usr-dep').value || 'General',
+                modulos: modulosSeleccionados
             };
-            const fullPayload = { ...basePayload, modulos: modulosSeleccionados };
-
-            let u = { id: Date.now(), ...fullPayload };
+            let usr = { id: Date.now(), ...payload };
             if (state.cloudOnline) {
                 try {
-                    const rows = await sbRest('usuarios', { method: 'POST', body: fullPayload });
-                    if (Array.isArray(rows) && rows[0]) u = normalizeUserRow({ ...rows[0], modulos: modulosSeleccionados });
+                    const rows = await sbRest('usuarios', { method: 'POST', body: payload });
+                    if (Array.isArray(rows) && rows[0]) usr = normalizeUserRow({ ...payload, ...rows[0] });
                 } catch (_) {
                     try {
-                        const rowsFallback = await sbRest('usuarios', { method: 'POST', body: basePayload });
-                        if (Array.isArray(rowsFallback) && rowsFallback[0]) u = normalizeUserRow({ ...rowsFallback[0], modulos: modulosSeleccionados });
-                    } catch (_) {}
+                        const { modulos, ...fallbackPayload } = payload;
+                        const rows = await sbRest('usuarios', { method: 'POST', body: fallbackPayload });
+                        if (Array.isArray(rows) && rows[0]) usr = normalizeUserRow({ ...payload, ...rows[0] });
+                    } catch (err2) {
+                        notify(`Guardado local (Aviso SQL: ${err2.message})`, 'info');
+                    }
                 }
             }
-            state.usuarios.push(u);
+            state.usuarios.push(usr);
             saveLocalCache();
-            await logAudit('USUARIOS', `Usuario ${u.username} creado con ${modulosSeleccionados.length} módulo(s)`);
+            await logAudit('USUARIOS', `Usuario creado: ${usr.username} (${usr.rol}) con ${modulosSeleccionados.length} módulo(s)`);
             e.target.reset();
             preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
             refreshAllViews();
-            notify('Usuario creado con sus permisos individuales');
+            notify('Usuario y permisos guardados');
         });
 
-        function openModalEditarPermisos(id) {
+        function openModalEditarPermisos(userId) {
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para editar usuarios', 'error'); return; }
-            const u = state.usuarios.find(x => x.id === id);
+            const u = state.usuarios.find(x => x.id === userId);
             if (!u) return;
-
-            document.getElementById('edit-perm-user-id').value = id;
+            document.getElementById('edit-perm-user-id').value = u.id;
             document.getElementById('modal-perm-sub').textContent = `${u.nombre} (@${u.username})`;
             document.getElementById('edit-perm-rol').value = u.rol || 'OFICINA';
-            document.getElementById('edit-perm-dep').value = u.dependencia || (state.dependencias[0] || '');
-
-            const actuales = getUserAllowedModules(u);
-            renderModuleCheckboxes('edit-modulos-grid', actuales);
-
+            const depSel = document.getElementById('edit-perm-dep');
+            if (depSel && u.dependencia) depSel.value = u.dependencia;
+            renderModuleCheckboxes('edit-modulos-grid', getUserAllowedModules(u));
             const modal = document.getElementById('modal-editar-permisos');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -4382,47 +4837,48 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-editar-permisos').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para guardar cambios de usuario', 'error'); return; }
             const id = Number(document.getElementById('edit-perm-user-id').value);
             const u = state.usuarios.find(x => x.id === id);
             if (!u) return;
-
-            const modulosSel = getSelectedModulesFromContainer('edit-modulos-grid');
-            if (!modulosSel.length) {
-                notify('Debe seleccionar al menos un módulo para el usuario', 'error');
+            const modulos = getSelectedModulesFromContainer('edit-modulos-grid');
+            if (!modulos.length) {
+                notify('Debe habilitar al menos un módulo para el usuario', 'error');
                 return;
             }
-
             const nuevoRol = document.getElementById('edit-perm-rol').value;
-            const nuevaDep = document.getElementById('edit-perm-dep').value || 'General';
-            const fullUpdates = { rol: nuevoRol, dependencia: nuevaDep, modulos: modulosSel };
+            const nuevaDep = document.getElementById('edit-perm-dep').value || u.dependencia;
 
             if (state.cloudOnline) {
                 try {
-                    await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${id}`, body: fullUpdates });
+                    await sbRest('usuarios', {
+                        method: 'PATCH',
+                        query: `id=eq.${id}`,
+                        body: { rol: nuevoRol, dependencia: nuevaDep, modulos }
+                    });
                 } catch (_) {
                     try {
-                        await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${id}`, body: { rol: nuevoRol, dependencia: nuevaDep } });
+                        await sbRest('usuarios', {
+                            method: 'PATCH',
+                            query: `id=eq.${id}`,
+                            body: { rol: nuevoRol, dependencia: nuevaDep }
+                        });
                     } catch (_) {}
                 }
             }
 
-            Object.assign(u, fullUpdates);
-            if (state.currentUser && state.currentUser.id === u.id) {
-                Object.assign(state.currentUser, fullUpdates);
-                applyUserModulePermissions();
-            }
-
+            u.rol = nuevoRol;
+            u.dependencia = nuevaDep;
+            u.modulos = modulos;
             saveLocalCache();
-            await logAudit('PERMISOS', `Permisos actualizados para @${u.username} (${modulosSel.length} módulos)`);
+            await logAudit('PERMISOS USUARIO', `Actualizados permisos de ${u.username}: ${modulos.length} módulo(s)`);
             closeModalEditarPermisos();
             refreshAllViews();
-            notify(`Permisos actualizados para ${u.nombre}`);
+            notify(`Permisos de ${u.nombre} actualizados`);
         });
 
-        async function deleteUser(id) {
+        async function eliminarUsuario(id) {
             if (!hasModuleAccess('usuarios')) { notify('No tiene permisos para eliminar usuarios', 'error'); return; }
-            if (!confirm('¿Eliminar usuario?')) return;
+            if (!confirm('¿Eliminar este usuario?')) return;
             if (state.cloudOnline) {
                 try { await sbRest('usuarios', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {}
             }
@@ -4431,104 +4887,22 @@ ON CONFLICT (username) DO NOTHING;`;
             refreshAllViews();
         }
 
-        function renderUsuarios() {
-            const modMap = Object.fromEntries(SYSTEM_MODULES.map(m => [m.id, m.label]));
-            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => {
-                const mods = getUserAllowedModules(u);
-                const badgesHtml = mods.length === SYSTEM_MODULES.length
-                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Todos (${mods.length})</span>`
-                    : mods.map(id => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded bg-blue-50 text-blue-800 border border-blue-200 font-semibold text-[10px]">${modMap[id] || id}</span>`).join('');
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-3 font-bold text-slate-800">${u.nombre}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-600">${u.username}</td>
-                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${u.rol}</span></td>
-                        <td class="py-2.5 px-3 text-slate-600">${u.dependencia}</td>
-                        <td class="py-2.5 px-3 max-w-xs">${badgesHtml}</td>
-                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                            <button type="button" onclick="openModalEditarPermisos(${u.id})" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]">
-                                <i class="fas fa-key mr-1"></i> Permisos
-                            </button>
-                            ${u.username !== 'admin' ? `<button type="button" onclick="deleteUser(${u.id})" class="p-1.5 text-red-500 hover:bg-red-50 rounded"><i class="fas fa-trash"></i></button>` : ''}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
         // =========================================================================
-        // MARCA BLANCA, RESPALDO MAESTRO, CIERRE ANUAL Y NUEVA EMPRESA DESDE CERO
+        // INICIALIZACIÓN DE NUEVA EMPRESA DESDE CERO (EXCLUSIVO ADMINISTRADOR)
         // =========================================================================
-        document.getElementById('form-marca').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!hasModuleAccess('marca')) { notify('No tiene permisos para modificar Marca Blanca', 'error'); return; }
-            const logoFile = document.getElementById('cfg-logo-file').files[0];
-            const firmaFile = document.getElementById('cfg-firma-file').files[0];
-
-            let logoUrl = state.config.logo_url;
-            let firmaUrl = state.config.firma_url;
-            if (logoFile) logoUrl = await uploadFileToStorage(logoFile, 'branding') || logoUrl;
-            if (firmaFile) firmaUrl = await uploadFileToStorage(firmaFile, 'branding') || firmaUrl;
-
-            const updates = {
-                id: 1,
-                nombre_entidad: document.getElementById('cfg-nombre').value.trim(),
-                subtitulo: document.getElementById('cfg-subtitulo').value.trim(),
-                nit: document.getElementById('cfg-nit').value.trim(),
-                ciudad: document.getElementById('cfg-ciudad').value.trim(),
-                color_primario: document.getElementById('cfg-color-prim').value,
-                color_secundario: document.getElementById('cfg-color-sec').value,
-                logo_url: logoUrl,
-                firma_url: firmaUrl
-            };
-
-            if (state.cloudOnline) {
-                try {
-                    const existing = await sbRest('configuracion', { query: 'select=id&limit=1' });
-                    if (Array.isArray(existing) && existing.length > 0) {
-                        await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: updates });
-                    } else {
-                        await sbRest('configuracion', { method: 'POST', body: updates });
-                    }
-                } catch (_) {}
-            }
-
-            Object.assign(state.config, updates);
-            saveLocalCache();
-            applyBranding();
-            await logAudit('MARCA BLANCA', `Identidad institucional actualizada: ${updates.nombre_entidad}`);
-            notify('Configuración de marca guardada');
-        });
-
-        function generarCopiaRespaldoTotal(prefijo = 'Copia_Respaldo_SGD') {
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ info: 'Sin radicados' }]), 'Radicados');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ info: 'Sin FUID' }]), 'Inventario_FUID');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ info: 'Sin prestamos' }]), 'Prestamos');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ info: 'Sin TRD' }]), 'Tablas_TRD');
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ info: 'Sin auditoria' }]), 'Auditoria_Ley594');
-            const fecha = new Date().toISOString().split('T')[0];
-            XLSX.writeFile(wb, `${prefijo}_${state.vigenciaActiva}_${fecha}.xlsx`);
-            notify('Copia de respaldo maestro (.xlsx) descargada');
-        }
-
-        // --- CONFIGURACIÓN INICIAL PARA NUEVA EMPRESA (EXCLUSIVO ADMINISTRADOR) ---
         function openModalNuevaEmpresa() {
-            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) {
-                notify('Acción restringida exclusivamente a un Administrador autorizado', 'error');
+            if (!isAuthorizedAdmin()) {
+                notify('Acceso denegado: Solo un Administrador autorizado puede inicializar una nueva empresa', 'error');
                 return;
             }
-
-            const totalRegs = state.radicados.length + state.fuid.length + state.prestamos.length + trdDataJerarquica.length;
             const resumenEl = document.getElementById('nueva-empresa-resumen');
-            resumenEl.innerHTML = `
-                <p class="font-extrabold text-amber-950"><i class="fas fa-triangle-exclamation mr-1"></i> Resumen del estado actual antes de inicializar:</p>
-                <p>• Áreas / Oficinas actuales: <strong>${state.dependencias.length}</strong> (${state.dependencias.join(', ') || 'Ninguna'})</p>
-                <p>• Registros asociados en módulos: <strong>${totalRegs}</strong> (Radicados: ${state.radicados.length}, FUID: ${state.fuid.length}, Préstamos: ${state.prestamos.length}, TRD: ${trdDataJerarquica.length})</p>
-                <p>• Usuarios registrados: <strong>${state.usuarios.length}</strong> (El administrador activo <strong>@${state.currentUser.username}</strong> se conservará intacto).</p>
-            `;
-
+            if (resumenEl) {
+                resumenEl.innerHTML = `
+                    <p class="font-extrabold"><i class="fas fa-triangle-exclamation mr-1"></i> Resumen del estado actual antes de reiniciar:</p>
+                    <p>• Áreas / Oficinas actuales: <strong>${state.dependencias.length}</strong> | Usuarios: <strong>${state.usuarios.length}</strong></p>
+                    <p>• Radicados: <strong>${state.radicados.length}</strong> | Unidades FUID: <strong>${state.fuid.length}</strong> | Préstamos: <strong>${state.prestamos.length}</strong> | Series TRD: <strong>${trdDataJerarquica.length}</strong></p>
+                `;
+            }
             document.getElementById('init-emp-nombre').value = '';
             document.getElementById('init-emp-nit').value = '';
             document.getElementById('init-emp-primera-area').value = '';
@@ -4549,34 +4923,38 @@ ON CONFLICT (username) DO NOTHING;`;
 
         document.getElementById('form-nueva-empresa').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) {
-                notify('Acción restringida exclusivamente a un Administrador autorizado', 'error');
+            if (!isAuthorizedAdmin()) {
+                notify('Solo un Administrador autorizado puede ejecutar esta operación', 'error');
                 return;
             }
 
-            const limpiarAreas = document.getElementById('init-chk-areas').checked;
-            const limpiarRegistros = document.getElementById('init-chk-registros').checked;
-            const limpiarUsuariosExtra = document.getElementById('init-chk-usuarios-extra').checked;
             const nuevoNombre = document.getElementById('init-emp-nombre').value.trim();
             const nuevoNit = document.getElementById('init-emp-nit').value.trim();
             const primeraArea = document.getElementById('init-emp-primera-area').value.trim();
+            const limpiarAreas = document.getElementById('init-chk-areas').checked;
+            const limpiarRegistros = document.getElementById('init-chk-registros').checked;
+            const limpiarUsuariosExtra = document.getElementById('init-chk-usuarios-extra').checked;
 
-            const totalRegs = state.radicados.length + state.fuid.length + state.prestamos.length + trdDataJerarquica.length;
-            if (limpiarAreas && !limpiarRegistros && totalRegs > 0) {
-                if (!confirm(`ADVERTENCIA DE INTEGRIDAD: Existen ${totalRegs} registros operativos asociados a las áreas actuales. Si elimina solo las áreas sin limpiar esos registros, quedarán sin área en los filtros.\n\n¿Desea continuar de todas formas?`)) {
-                    return;
-                }
-            }
-
-            if (!confirm(`CONFIRMACIÓN FINAL:\nSe preparará el sistema desde cero para la empresa "${nuevoNombre.toUpperCase()}".\n\n• Se descargará primero una copia de respaldo.\n• Se conservarán las tablas técnicas, roles, permisos y el usuario Administrador.\n\n¿Ejecutar inicialización ahora?`)) {
+            if (!nuevoNombre) {
+                notify('Ingrese el nombre de la nueva empresa', 'error');
                 return;
             }
 
-            generarCopiaRespaldoTotal('Respaldo_Previo_Nueva_Empresa');
+            const confirmacion = confirm(
+                `¿CONFIRMA INICIALIZAR LA NUEVA EMPRESA "${nuevoNombre.toUpperCase()}" DESDE CERO?\n\n` +
+                `• Se descargará primero una Copia de Respaldo Maestro (.xlsx).\n` +
+                `${limpiarAreas ? '• Se eliminarán las áreas precargadas.\n' : ''}` +
+                `${limpiarRegistros ? '• Se eliminarán todos los registros operativos de prueba (Radicados, FUID, Préstamos, TRD y Auditoría).\n' : ''}` +
+                `${limpiarUsuariosExtra ? '• Se eliminarán usuarios de prueba (se conserva el Administrador).\n' : ''}` +
+                `• La estructura del sistema y permisos base se conservarán intactos.`
+            );
+            if (!confirmacion) return;
 
-            if (limpiarRegistros) {
-                if (state.cloudOnline) {
-                    try {
+            generarCopiaRespaldoTotal();
+
+            if (state.cloudOnline) {
+                try {
+                    if (limpiarRegistros) {
                         await Promise.all([
                             sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }),
                             sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }),
@@ -4584,133 +4962,172 @@ ON CONFLICT (username) DO NOTHING;`;
                             sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }),
                             sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' })
                         ]);
-                    } catch (_) {}
+                    }
+                    if (limpiarUsuariosExtra) {
+                        await sbRest('usuarios', { method: 'DELETE', query: 'username=neq.admin' });
+                    }
+                } catch (err) {
+                    notify(`Aviso al limpiar nube SQL: ${err.message}`, 'info');
                 }
-                state.radicados = [];
-                state.fuid = [];
-                state.prestamos = [];
-                trdDataJerarquica = [];
-                state.auditoria = [];
             }
 
             if (limpiarAreas) {
                 state.dependencias = primeraArea ? [primeraArea] : [];
             } else if (primeraArea && !state.dependencias.includes(primeraArea)) {
-                state.dependencias.unshift(primeraArea);
+                state.dependencias.push(primeraArea);
             }
 
-            const depAdmin = state.dependencias[0] || 'Administración General';
+            if (limpiarRegistros) {
+                state.radicados = [];
+                state.fuid = [];
+                state.prestamos = [];
+                state.trd = [];
+                trdDataJerarquica = [];
+                state.auditoria = [];
+                state.vigenciaActiva = new Date().getFullYear();
+                localStorage.setItem('sgd_vigencia_activa', state.vigenciaActiva);
+            }
+
             if (limpiarUsuariosExtra) {
-                const adminActual = state.currentUser;
-                if (state.cloudOnline) {
-                    try {
-                        await sbRest('usuarios', { method: 'DELETE', query: `username=neq.${encodeURIComponent(adminActual.username)}` });
-                    } catch (_) {}
-                }
                 state.usuarios = state.usuarios.filter(u =>
-                    u.id === adminActual.id || String(u.username || '').toLowerCase() === 'admin'
+                    String(u.username || '').toLowerCase() === 'admin' ||
+                    u.id === state.currentUser?.id
                 );
             }
 
-            state.usuarios.forEach(u => {
-                if (limpiarAreas && !state.dependencias.includes(u.dependencia)) {
-                    u.dependencia = depAdmin;
+            if (limpiarAreas) {
+                const depAdmin = primeraArea || '';
+                state.usuarios.forEach(u => {
+                    if (depAdmin || !state.dependencias.includes(u.dependencia)) {
+                        u.dependencia = depAdmin;
+                    }
+                });
+                if (state.currentUser) {
+                    state.currentUser.dependencia = depAdmin;
+                    document.getElementById('user-display-role').textContent = `${state.currentUser.rol} • ${depAdmin || 'Sin oficina'}`;
                 }
-            });
-            if (state.currentUser && limpiarAreas && !state.dependencias.includes(state.currentUser.dependencia)) {
-                state.currentUser.dependencia = depAdmin;
-                document.getElementById('user-display-role').textContent = `${state.currentUser.rol} • ${state.currentUser.dependencia}`;
             }
 
-            const nuevaConfig = {
-                id: 1,
-                nombre_entidad: nuevoNombre,
-                subtitulo: 'Sistema de Gestión Documental — Ley 594 de 2000',
-                nit: nuevoNit || '000.000.000-0',
-                ciudad: state.config.ciudad || 'Colombia',
-                color_primario: state.config.color_primario || '#0f172a',
-                color_secundario: state.config.color_secundario || '#2563eb',
-                logo_url: '',
-                firma_url: ''
-            };
+            state.config.nombre_entidad = nuevoNombre;
+            if (nuevoNit) state.config.nit = nuevoNit;
+            state.config.logo_url = '';
+            state.config.firma_url = '';
 
             if (state.cloudOnline) {
                 try {
-                    const existing = await sbRest('configuracion', { query: 'select=id&limit=1' });
-                    if (Array.isArray(existing) && existing.length > 0) {
-                        await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: nuevaConfig });
-                    } else {
-                        await sbRest('configuracion', { method: 'POST', body: nuevaConfig });
-                    }
-                } catch (_) {}
+                    await sbRest('configuracion', { method: 'POST', body: { id: 1, ...state.config } });
+                } catch (_) {
+                    try { await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: state.config }); } catch (_) {}
+                }
             }
 
-            Object.assign(state.config, nuevaConfig);
             saveLocalCache();
             applyBranding();
-            await logAudit('CONFIGURACIÓN INICIAL', `Sistema inicializado desde cero para nueva empresa: ${nuevoNombre}`);
+            await logAudit('NUEVA EMPRESA', `Sistema inicializado desde cero para "${nuevoNombre}" por ${state.currentUser.nombre}`);
             closeModalNuevaEmpresa();
             refreshAllViews();
-            notify(`Sistema inicializado desde cero para ${nuevoNombre}. Ya puede registrar sus áreas en Usuarios y Oficinas.`);
+            notify(`Nueva empresa "${nuevoNombre}" configurada desde cero con éxito`);
         });
 
-        async function ejecutarCierreVigenciaAnual() {
-            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) { notify('Acción exclusiva del Administrador', 'error'); return; }
-            const anioActual = state.vigenciaActiva;
-            const anioNuevo = anioActual + 1;
-            if (!confirm(`¿Ejecutar Cierre Oficial de Vigencia a 31 de diciembre de ${anioActual} y abrir consecutivo al 1 de enero de ${anioNuevo}?\n\nSe descargará automáticamente el respaldo maestro del año ${anioActual}.`)) return;
+        function generarCopiaRespaldoTotal() {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ Info: 'Sin radicados' }]), 'Radicados');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ Info: 'Sin FUID' }]), 'Inventario_FUID');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ Info: 'Sin préstamos' }]), 'Prestamos');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ Info: 'Sin TRD' }]), 'Tablas_TRD');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ Info: 'Sin auditoría' }]), 'Auditoria_Ley594');
+            XLSX.writeFile(wb, `Respaldo_Maestro_SGD_${state.vigenciaActiva}_${formatLocalDateISO(new Date())}.xlsx`);
+            notify('Copia de respaldo maestro descargada');
+        }
 
-            generarCopiaRespaldoTotal(`Cierre_Oficial_31Dic_${anioActual}`);
+        async function ejecutarCierreVigenciaAnual() {
+            if (!isAuthorizedAdmin()) { notify('Solo un Administrador puede ejecutar el cierre anual', 'error'); return; }
+            const anioCierre = state.vigenciaActiva;
+            const anioNuevo = anioCierre + 1;
+            if (!confirm(`¿Ejecutar cierre oficial al 31 de diciembre de ${anioCierre} y abrir vigencia al 1 de enero de ${anioNuevo}?\n\nSe descargará primero el respaldo de ${anioCierre} y los consecutivos iniciarán en 0001.`)) return;
+
+            generarCopiaRespaldoTotal();
             state.vigenciaActiva = anioNuevo;
-            localStorage.setItem('sgd_vigencia_activa', String(anioNuevo));
-            saveLocalCache();
+            localStorage.setItem('sgd_vigencia_activa', anioNuevo);
+            await logAudit('CIERRE ANUAL 31 DIC', `Cierre oficial vigencia ${anioCierre} y apertura 1 de enero de ${anioNuevo}`);
             applyBranding();
-            await logAudit('CIERRE ANUAL', `Cierre 31-Dic-${anioActual} ejecutado. Apertura vigencia 01-Ene-${anioNuevo}`);
             refreshAllViews();
-            notify(`Vigencia ${anioActual} cerrada. Apertura activa: 1 de enero de ${anioNuevo}`);
+            notify(`Vigencia ${anioNuevo} abierta oficialmente al 1 de enero`);
         }
 
         async function restablecerSistemaDesdeCeros() {
-            if (!isAuthorizedAdmin() || !hasModuleAccess('marca')) { notify('Acción exclusiva del Administrador', 'error'); return; }
-            if (!confirm('ADVERTENCIA: Esta acción eliminará todos los radicados, registros FUID, préstamos y TRD para dejar los registros operativos en cero.\n\nLas oficinas productoras, usuarios y marca se conservan. ¿Desea descargar copia de respaldo y continuar?')) return;
+            if (!isAuthorizedAdmin()) { notify('Solo un Administrador puede restablecer registros', 'error'); return; }
+            if (!confirm('¿RESTABLECER REGISTROS OPERATIVOS?\n\nSe eliminarán todos los radicados, unidades FUID, préstamos y TRD, conservando sus áreas, usuarios y marca actuales.')) return;
 
-            generarCopiaRespaldoTotal('Respaldo_Antes_De_Restablecer');
             if (state.cloudOnline) {
                 try {
                     await Promise.all([
                         sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }),
                         sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }),
                         sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }),
-                        sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }),
-                        sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' })
+                        sbRest('trd', { method: 'DELETE', query: 'id=gt.0' })
                     ]);
                 } catch (_) {}
             }
+
             state.radicados = [];
             state.fuid = [];
             state.prestamos = [];
+            state.trd = [];
             trdDataJerarquica = [];
-            state.auditoria = [];
             saveLocalCache();
-            await logAudit('RESTABLECIMIENTO', 'Registros operativos del sistema restablecidos en cero');
+            await logAudit('RESTABLECIMIENTO', 'Registros operativos restablecidos a cero por el administrador');
             refreshAllViews();
-            notify('Registros operativos restablecidos en cero');
+            notify('Registros restablecidos a cero');
         }
+
+        document.getElementById('form-marca').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!hasModuleAccess('marca')) { notify('No tiene permisos para configurar Marca', 'error'); return; }
+            const logoFile = document.getElementById('cfg-logo-file').files[0];
+            const firmaFile = document.getElementById('cfg-firma-file').files[0];
+
+            let logoUrl = state.config.logo_url;
+            let firmaUrl = state.config.firma_url;
+            if (logoFile) logoUrl = await uploadFileToStorage(logoFile, 'marca') || logoUrl;
+            if (firmaFile) firmaUrl = await uploadFileToStorage(firmaFile, 'marca') || firmaUrl;
+
+            const updates = {
+                nombre_entidad: document.getElementById('cfg-nombre').value.trim(),
+                subtitulo: document.getElementById('cfg-subtitulo').value.trim(),
+                nit: document.getElementById('cfg-nit').value.trim(),
+                ciudad: document.getElementById('cfg-ciudad').value.trim(),
+                color_primario: document.getElementById('cfg-color-prim').value,
+                color_secundario: document.getElementById('cfg-color-sec').value,
+                logo_url: logoUrl,
+                firma_url: firmaUrl
+            };
+
+            if (state.cloudOnline) {
+                try {
+                    await sbRest('configuracion', { method: 'POST', body: { id: 1, ...updates } });
+                } catch (_) {
+                    try { await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: updates }); } catch (_) {}
+                }
+            }
+            Object.assign(state.config, updates);
+            saveLocalCache();
+            applyBranding();
+            await logAudit('MARCA BLANCA', 'Actualizada configuración institucional y firma');
+            notify('Configuración de marca guardada');
+        });
 
         function renderAuditoria() {
             document.getElementById('auditoria-tbody').innerHTML = state.auditoria.length ? state.auditoria.map(a => `
                 <tr class="hover:bg-slate-50">
-                    <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${a.fecha}</td>
-                    <td class="py-2 px-3 font-bold text-slate-700">${a.usuario}</td>
+                    <td class="py-2 px-3 font-mono text-slate-500">${a.fecha}</td>
+                    <td class="py-2 px-3 font-bold">${a.usuario}</td>
                     <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${a.modulo}</span></td>
                     <td class="py-2 px-3 text-slate-600">${a.detalle}</td>
                 </tr>
-            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin registros de auditoría aún</td></tr>`;
+            `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin eventos registrados</td></tr>`;
         }
 
-        // =========================================================================
-        // INICIALIZACIÓN
-        // =========================================================================
         function refreshAllViews() {
             populateSelects();
             updateConsecutivoPreview();
@@ -4719,17 +5136,17 @@ ON CONFLICT (username) DO NOTHING;`;
             renderFuid();
             renderPrestamos();
             renderTrd();
-            renderDependencias();
             renderUsuarios();
             renderAuditoria();
         }
 
+        // Arranque inmediato + diagnóstico SQL automático
         window.addEventListener('DOMContentLoaded', async () => {
-            initSupabaseClient();
             loadLocalCache();
-            applyBranding();
-            initTiposDocumentalesInputs();
+            initSupabaseClient();
+            initTrdForm();
             preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
+            applyBranding();
             refreshAllViews();
             await verificarYConectarSupabase(false);
         });
