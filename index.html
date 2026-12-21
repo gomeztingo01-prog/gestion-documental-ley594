@@ -2926,19 +2926,17 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
             return `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Pendiente Recibir</span>`;
         }
 
-        if (!state.cloudOnline) {
-    notify('ERROR: No hay conexión con Supabase. No se puede radicar en modo local.', 'error');
-    return;
-}
-let saved = null;
-try {
-    const rows = await sbRest('radicados', { method: 'POST', body: nuevo });
-    if (!Array.isArray(rows) || !rows[0]) throw new Error('Supabase no devolvió el registro guardado.');
-    saved = rows[0];
-} catch (err) {
-    notify(`ERROR al guardar en Supabase: ${err.message}`, 'error');
-    return;
-}
+        document.getElementById('form-radicado').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!state.cloudOnline) {
+                notify('ERROR: No hay conexión con Supabase. No se puede radicar en modo local.', 'error');
+                return;
+            }
+            const depDestino = document.getElementById('rad-dependencia').value;
+            if (!depDestino) {
+                notify('Seleccione una dependencia destino válida.', 'error');
+                return;
+            }
 
             const btn = document.getElementById('btn-submit-radicado'); btn.disabled = true; btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Guardando...`;
             try {
@@ -2955,8 +2953,15 @@ try {
                 let archivoUrl = fileInput.files[0] ? (await uploadFileToStorage(fileInput.files[0], 'radicados') || '') : '';
                 const trazaInicial = [{ fecha: `${fechaActual} ${horaActual}`, origen: 'Ventanilla Única', destino: depDestino, accion: 'Radicación Inicial', usuario: state.currentUser?.nombre || 'Ventanilla Única', clasificacion_pqrsd: clasifPqrsd, fecha_limite: fechaLimiteCalc, observacion: `Radicado ${tipoCom} (${clasifPqrsd}, plazo ${plazoVal} días hábiles, vence ${fechaLimiteCalc}) con ${foliosVal} folio(s) remitido a ${depDestino}.` }];
                 const nuevo = { numero, fecha: fechaActual, hora: horaActual, tipo: tipoCom, dependencia: depDestino, remitente: document.getElementById('rad-remitente').value.trim(), contacto: document.getElementById('rad-contacto').value.trim(), asunto: document.getElementById('rad-asunto').value.trim(), serie: serieSel && !serieSel.includes('Sin series') ? serieSel : '', folios: foliosVal, plazo: plazoVal, estado: 'Pendiente', destino_final: `En trámite — ${depDestino}`, trazabilidad: trazaInicial, archivo_url: archivoUrl, respuesta_texto: '', respuesta_url: '' };
-                let saved = { ...nuevo, id: Date.now() };
-                if (state.cloudOnline) { try { const rows = await sbRest('radicados', { method: 'POST', body: nuevo }); if (Array.isArray(rows) && rows[0]) saved = rows[0]; } catch (err) { notify(`Guardado local (Aviso SQL: ${err.message})`, 'info'); } }
+                let saved = null;
+                try {
+                    const rows = await sbRest('radicados', { method: 'POST', body: nuevo });
+                    if (!Array.isArray(rows) || !rows[0]) throw new Error('Supabase no devolvió el registro guardado.');
+                    saved = rows[0];
+                } catch (err) {
+                    notify(`ERROR al guardar en Supabase: ${err.message}`, 'error');
+                    return;
+                }
                 saved.clasificacion_pqrsd = clasifPqrsd;
                 state.radicados.unshift(saved); saveLocalCache();
                 await logAudit('RADICACIÓN', `Radicado ${numero} (${clasifPqrsd} - ${plazoVal} d. háb., límite ${fechaLimiteCalc}) asignado a ${nuevo.dependencia}`);
@@ -2965,6 +2970,7 @@ try {
                 e.target.reset(); aplicarTerminoLegalPQRSD(); refreshAllViews();
             } finally { btn.disabled = false; btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar, Iniciar Traza y Sticker`; }
         });
+
 
         async function generarStickerPDF(rad) {
             const { jsPDF } = window.jspdf; const W = 95, H = 58;
@@ -3733,26 +3739,38 @@ try {
             refreshAllViews(); notify(`Oficina "${nombre}" eliminada`);
         }
 
-        if (!state.cloudOnline) {
-    notify('ERROR: No hay conexión con Supabase. No se puede crear el usuario en modo local.', 'error');
-    return;
-}
-let saved = null;
-try {
-    const rows = await sbRest('usuarios', { method: 'POST', body: obj });
-    if (!Array.isArray(rows) || !rows[0]) throw new Error('Supabase no devolvió el usuario creado.');
-    saved = normalizeUserRow(rows[0]);
-} catch (err) {
-    notify(`ERROR al crear usuario en Supabase: ${err.message}`, 'error');
-    return;
-}
-
-            const obj = { nombre: document.getElementById('usr-nombre').value.trim(), username: document.getElementById('usr-username').value.trim().toLowerCase(), password: document.getElementById('usr-pass').value.trim(), rol: document.getElementById('usr-rol').value, dependencia: document.getElementById('usr-dep').value || 'General', modulos };
-            let saved = { ...obj, id: Date.now() };
-            if (state.cloudOnline) { try { const rows = await sbRest('usuarios', { method: 'POST', body: obj }); if (Array.isArray(rows) && rows[0]) saved = normalizeUserRow(rows[0]); } catch (_) {} }
+        document.getElementById('form-add-user').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!state.cloudOnline) {
+                notify('ERROR: No hay conexión con Supabase. No se puede crear el usuario en modo local.', 'error');
+                return;
+            }
+            const modulos = getSelectedModulesFromContainer('create-modulos-grid');
+            if (!modulos.length) {
+                notify('Seleccione al menos un módulo para el usuario.', 'error');
+                return;
+            }
+            const obj = {
+                nombre: document.getElementById('usr-nombre').value.trim(),
+                username: document.getElementById('usr-username').value.trim().toLowerCase(),
+                password: document.getElementById('usr-pass').value.trim(),
+                rol: document.getElementById('usr-rol').value,
+                dependencia: document.getElementById('usr-dep').value || 'General',
+                modulos
+            };
+            let saved = null;
+            try {
+                const rows = await sbRest('usuarios', { method: 'POST', body: obj });
+                if (!Array.isArray(rows) || !rows[0]) throw new Error('Supabase no devolvió el usuario creado.');
+                saved = normalizeUserRow(rows[0]);
+            } catch (err) {
+                notify(`ERROR al crear usuario en Supabase: ${err.message}`, 'error');
+                return;
+            }
             state.usuarios.push(saved); saveLocalCache(); await logAudit('USUARIOS', `Usuario ${obj.username} creado con ${modulos.length} módulos.`);
             e.target.reset(); preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid'); refreshAllViews(); notify(`Usuario ${obj.username} creado`);
         });
+
 
         async function deleteUsuario(id) {
             if (!confirm('¿Eliminar este usuario?')) return;
