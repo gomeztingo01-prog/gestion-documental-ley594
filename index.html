@@ -1762,8 +1762,15 @@
         // =========================================================================
         // ESTADO GLOBAL Y CATÁLOGO DE MÓDULOS DEL SISTEMA
         // =========================================================================
-        const DEFAULT_SB_URL = 'https://TU_ID_DE_PROYECTO.supabase.co';
-const DEFAULT_SB_KEY = 'TU_ANON_PUBLIC_KEY';
+        setInterval(async () => {
+    if (!state.cloudOnline || !state.currentUser) return;
+    try {
+        await syncFromSupabase(false);
+    } catch (e) {
+        console.warn('Sincronización automática omitida:', e.message);
+    }
+}, 15000);
+
 
 
         const SYSTEM_MODULES = [
