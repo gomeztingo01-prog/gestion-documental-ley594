@@ -3553,20 +3553,23 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
         procedimiento
     };
 
-    let savedId = Date.now();
-    if (state.cloudOnline) {
-        try {
-            const rows = await sbRest('trd', { method: 'POST', body: dbRow });
-            if (Array.isArray(rows) && rows[0]?.id) {
-                savedId = rows[0].id;
-            } else {
-                notify('Supabase no devolvió el registro creado en TRD.', 'error');
-                return;
-            }
-        } catch (err) {
-            notify('Error SQL al guardar en TRD: ' + (err?.message || 'desconocido'), 'error');
-            return;
-        }
+                let saved = { id: Date.now(), ...nuevo };
+                if (state.cloudOnline) {
+                    try {
+                        const rows = await sbRest('fuid', { method: 'POST', body: nuevo });
+                        if (Array.isArray(rows) && rows[0]) {
+                            saved = rows[0];
+                        } else {
+                            notify('Supabase no devolvió el registro guardado en FUID.', 'error');
+                            return;
+                        }
+                    } catch (err) {
+                        notify('ERROR SQL al guardar en FUID: ' + (err?.message || 'desconocido'), 'error');
+                        return;
+                    }
+                }
+                state.fuid.push(saved); scannedDataUrlFUID = ''; saveLocalCache();
+
     }
 
     trdDataJerarquica.push({
