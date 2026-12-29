@@ -3863,7 +3863,11 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                         sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
                         sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null)
                     ]);
-                } catch (_) {}
+                } catch (err) {
+    notify('Error SQL al guardar en FUID: ' + (err?.message || 'desconocido'), 'error');
+    return;
+}
+
             }
             refreshAllViews(); notify('Registros operativos restablecidos');
         }
