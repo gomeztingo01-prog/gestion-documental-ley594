@@ -3824,7 +3824,7 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                             sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
                             sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
                             sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
-                            sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                            sbRest('trd', { query: 'select=*&order=id.asc' }).catch((err) => { console.error('Error leyendo TRD:', err); return null; }),
                             sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null)
                         ]);
                     }
