@@ -3648,23 +3648,17 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
         procedimiento
     };
 
-                let saved = { id: Date.now(), ...nuevo };
-                if (state.cloudOnline) {
-                    try {
-                        const rows = await sbRest('fuid', { method: 'POST', body: nuevo });
-                        if (Array.isArray(rows) && rows[0]) {
-                            saved = rows[0];
-                        } else {
-                            notify('Supabase no devolvió el registro guardado en FUID.', 'error');
-                            return;
-                        }
-                    } catch (err) {
-                        notify('ERROR SQL al guardar en FUID: ' + (err?.message || 'desconocido'), 'error');
-                        return;
-                    }
-                }
-                state.fuid.push(saved); scannedDataUrlFUID = ''; saveLocalCache();
-
+                    let savedId = Date.now();
+    if (state.cloudOnline) {
+        try {
+            const rows = await sbRest('trd', { method: 'POST', body: dbRow });
+            if (Array.isArray(rows) && rows[0]?.id) {
+                savedId = rows[0].id;
+            }
+        } catch (err) {
+            notify('Error SQL al guardar TRD: ' + (err?.message || 'desconocido'), 'error');
+            return;
+        }
     }
 
     trdDataJerarquica.push({
@@ -3922,7 +3916,7 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                             sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
                             sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
                             sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
-                            sbRest('trd', { query: 'select=*&order=id.asc' }).catch((err) => { console.error('Error leyendo TRD:', err); return null; }),
+                            sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
                             sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null)
                         ]);
                     }
