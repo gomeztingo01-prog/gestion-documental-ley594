@@ -28,71 +28,25 @@
         @keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .toast-anim { animation: slideIn 0.25s ease-out; }
 
-        /* Transición suave para recoger el menú lateral */
-        aside, .sidebar, #sidebar {
-            transition: width 0.25s ease, min-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease;
-            position: relative;
-        }
-
-        /* Estado recogido */
-        body.sidebar-collapsed aside,
-        body.sidebar-collapsed .sidebar,
-        body.sidebar-collapsed #sidebar {
-            width: 0 !important;
-            min-width: 0 !important;
-            margin-left: -288px !important;
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            overflow: hidden !important;
-            border: none !important;
-            opacity: 0;
-        }
-
-        /* Botón flotante para abrir/cerrar el menú */
+        /* ===== Menú lateral retráctil (solo escritorio) ===== */
         #btn-toggle-sidebar {
-            position: fixed;
-            top: 14px;
-            left: 272px;
-            z-index: 9999;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid #d1d5db;
-            background: #0b3a66;
-            color: #fff;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-            transition: left 0.25s ease, background 0.2s ease;
+            position: fixed; top: 14px; left: 272px; z-index: 30;
+            width: 30px; height: 30px; border-radius: 50%;
+            border: 1px solid #d1d5db; background: #0b3a66; color: #fff;
+            font-size: 14px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,.25);
+            transition: left .25s ease, background .2s ease;
         }
-
-        #btn-toggle-sidebar:hover {
-            background: #14538a;
+        #btn-toggle-sidebar:hover { background: #14538a; }
+        @media (min-width: 1024px) {
+            #sidebar { transition: width .25s ease, opacity .2s ease, visibility .25s; }
+            body.sidebar-collapsed #sidebar { width: 0 !important; overflow: hidden; opacity: 0; visibility: hidden; }
+            body.sidebar-collapsed #btn-toggle-sidebar { left: 10px; }
+            body.sidebar-collapsed #main-content > header { padding-left: 56px; }
+            body.sidebar-collapsed #main-content > div { max-width: 100%; }
         }
-
-        body.sidebar-collapsed #btn-toggle-sidebar {
-            left: 10px;
-        }
-
-        /* Ampliar la pantalla principal cuando se recoge */
-        body.sidebar-collapsed main,
-        body.sidebar-collapsed .main-content,
-        body.sidebar-collapsed #main-content {
-            width: 100% !important;
-            max-width: 100% !important;
-            margin-left: 0 !important;
-        }
-
-        /* Ocultar el botón al imprimir */
-        @media print {
-            #btn-toggle-sidebar {
-                display: none !important;
-            }
-        }
+        @media (max-width: 1023px), print { #btn-toggle-sidebar { display: none !important; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -167,10 +121,9 @@
     <!-- INTERFAZ PRINCIPAL -->
     <div id="app-shell" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
         
-        <!-- BOTÓN FLOTANTE PARA RECOGER / MOSTRAR MENÚ LATERAL -->
-        <button id="btn-toggle-sidebar" type="button" onclick="toggleSidebar()" title="Ocultar / mostrar menú">❮</button>
-
         <!-- SIDEBAR -->
+        <button id="btn-toggle-sidebar" type="button" onclick="toggleSidebar()" title="Ocultar menú" aria-label="Ocultar menú">❮</button>
+
         <aside id="sidebar" class="w-full lg:w-72 brand-sidebar text-white flex flex-col justify-between shrink-0 shadow-xl z-20">
             <div>
                 <div class="p-6 border-b border-white/10 flex items-center gap-3.5">
@@ -2471,4 +2424,1801 @@
             return getLegacyModulesByRole(user.rol);
         }
 
-        
+        function hasModuleAccess(moduleId) {
+            if (!state.currentUser) return false;
+            return getUserAllowedModules(state.currentUser).includes(moduleId);
+        }
+
+        function renderModuleCheckboxes(containerId, selectedIds = []) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const selectedSet = new Set(selectedIds);
+            container.innerHTML = SYSTEM_MODULES.map(mod => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs select-none">
+                    <input type="checkbox" value="${mod.id}" ${selectedSet.has(mod.id) ? 'checked' : ''} class="mod-perm-checkbox rounded text-blue-600 focus:ring-blue-500">
+                    <i class="fas ${mod.icon} text-slate-500 w-4 text-center"></i>
+                    <span class="font-semibold text-slate-700 truncate">${mod.label}</span>
+                </label>
+            `).join('');
+        }
+
+        function toggleAllModuleCheckboxes(containerId, checked) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.querySelectorAll('.mod-perm-checkbox').forEach(cb => { cb.checked = checked; });
+        }
+
+        function getSelectedModulesFromContainer(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return [];
+            return Array.from(container.querySelectorAll('.mod-perm-checkbox:checked')).map(cb => cb.value);
+        }
+
+        function preseleccionarModulosPorRol(rol, containerId) {
+            renderModuleCheckboxes(containerId, getLegacyModulesByRole(rol));
+        }
+
+        function applyUserModulePermissions() {
+            const allowed = getUserAllowedModules(state.currentUser);
+            const allowedSet = new Set(allowed);
+            document.querySelectorAll('#main-nav .nav-btn[data-tab]').forEach(btn => {
+                btn.classList.toggle('hidden', !allowedSet.has(btn.getAttribute('data-tab')));
+            });
+            const adminGroup = document.getElementById('admin-menu-group');
+            if (adminGroup) adminGroup.classList.toggle('hidden', !['usuarios', 'marca', 'auditoria'].some(t => allowedSet.has(t)));
+            const headerNuevoRad = document.getElementById('header-btn-nuevo-rad');
+            if (headerNuevoRad) headerNuevoRad.classList.toggle('hidden', !allowedSet.has('ventanilla'));
+        }
+
+        async function sbRest(table, { method = 'GET', query = '', body = null, timeoutMs = 20000 } = {}) {
+            if (!sbConfig.url || !sbConfig.key) throw new Error('Sin credenciales Supabase');
+            const cleanUrl = sbConfig.url.replace(/\/+$/, '');
+            const endpoint = `${cleanUrl}/rest/v1/${table}${query ? (query.startsWith('?') ? query : '?' + query) : ''}`;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const headers = { 'apikey': sbConfig.key, 'Authorization': `Bearer ${sbConfig.key}`, 'Content-Type': 'application/json' };
+            if (method === 'POST' || method === 'PATCH') headers['Prefer'] = 'return=representation';
+            try {
+                const res = await fetch(endpoint, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: controller.signal });
+                clearTimeout(timer);
+                const text = await res.text();
+                let data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+                if (!res.ok) {
+                    const msg = (data && (data.message || data.error || data.hint)) || `HTTP ${res.status}`;
+                    const err = new Error(msg); err.status = res.status; err.code = data?.code; throw err;
+                }
+                return data;
+            } catch (err) {
+                clearTimeout(timer);
+                if (err.name === 'AbortError') throw new Error('La base de datos tardó más de 20s (Proyecto pausado o sin red)');
+                throw err;
+            }
+        }
+
+        function normalizeUserRow(row, idx = 0) {
+            const username = String(row.username || row.usuario || row.user || row.email || '').trim();
+            const cachedUser = state.usuarios.find(u => String(u.username || '').toLowerCase() === username.toLowerCase());
+            let parsedModulos = null;
+            if (Array.isArray(row.modulos)) parsedModulos = row.modulos;
+            else if (typeof row.modulos === 'string' && row.modulos.trim().startsWith('[')) { try { parsedModulos = JSON.parse(row.modulos); } catch (_) {} }
+            else if (cachedUser && Array.isArray(cachedUser.modulos)) parsedModulos = cachedUser.modulos;
+            return {
+                id: row.id ?? (Date.now() + idx),
+                nombre: row.nombre || row.name || row.full_name || row.username || row.usuario || 'Usuario',
+                username,
+                password: String(row.password ?? row.clave ?? row.pass ?? row.contrasena ?? '').trim(),
+                rol: String(row.rol || row.role || row.perfil || 'ADMIN').toUpperCase(),
+                dependencia: row.dependencia || row.oficina || row.area || (state.dependencias[0] || 'General'),
+                modulos: parsedModulos
+            };
+        }
+
+        function initSupabaseClient() {
+            const url = (localStorage.getItem('sgd_sb_url') || DEFAULT_SB_URL).trim().replace(/\/+$/, '');
+            const key = (localStorage.getItem('sgd_sb_key') || DEFAULT_SB_KEY).trim();
+            sbConfig = { url, key };
+            const uEl = document.getElementById('input-sb-url');
+            const kEl = document.getElementById('input-sb-key');
+            if (uEl) uEl.value = url;
+            if (kEl) kEl.value = key;
+            if (url && key && window.supabase) {
+                try { sb = window.supabase.createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, lock: async (_n, _t, fn) => await fn() } }); }
+                catch (_) { sb = null; }
+            } else sb = null;
+        }
+
+        function toggleDbConfig() { document.getElementById('db-config-panel').classList.toggle('hidden'); }
+
+        function setDiagMsg(html, isError = false) {
+            const box = document.getElementById('db-diag-box');
+            if (!box) return;
+            box.classList.remove('hidden', 'border-red-300', 'bg-red-50', 'text-red-800', 'border-emerald-300', 'bg-emerald-50', 'text-emerald-800');
+            box.classList.add(isError ? 'border-red-300' : 'border-emerald-300', isError ? 'bg-red-50' : 'bg-emerald-50', isError ? 'text-red-800' : 'text-emerald-800');
+            box.innerHTML = html;
+        }
+
+        async function saveDbConfig() {
+            const url = document.getElementById('input-sb-url').value.trim().replace(/\/+$/, '');
+            const key = document.getElementById('input-sb-key').value.trim();
+            if (!url || !key) { notify('Ingrese tanto la Project URL como la Anon Public Key', 'error'); return; }
+            if (!url.startsWith('https://')) { setDiagMsg('❌ La Project URL debe comenzar con <b>https://</b>', true); return; }
+            localStorage.setItem('sgd_sb_url', url);
+            localStorage.setItem('sgd_sb_key', key);
+            initSupabaseClient();
+            await verificarYConectarSupabase(true);
+        }
+
+        async function verificarYConectarSupabase(manual = false) {
+            const dot = document.getElementById('db-dot-login');
+            const txt = document.getElementById('db-text-login');
+            const pillTxt = document.getElementById('header-nit-badge');
+            const pillDot = document.getElementById('header-conn-dot');
+            if (!sbConfig.url || !sbConfig.key) {
+                state.cloudOnline = false;
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                if (txt) txt.textContent = 'Modo Local (Configura Supabase arriba)';
+                if (pillTxt) pillTxt.textContent = 'Modo Local';
+                if (pillDot) pillDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                return;
+            }
+            try {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                if (txt) txt.textContent = 'Despertando SQL Supabase (espere...)';
+                await sbRest('usuarios', { query: 'select=id&limit=1', timeoutMs: 25000 });
+                state.cloudOnline = true;
+                await syncFromSupabase(false);
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (txt) txt.textContent = 'SQL Conectado (Supabase Cloud)';
+                if (pillTxt) pillTxt.textContent = 'SQL Conectado';
+                if (pillDot) pillDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                if (manual) { setDiagMsg('✅ <b>Conexión SQL verificada con éxito.</b>', false); notify('Conexión SQL exitosa con Supabase'); }
+            } catch (err) {
+                state.cloudOnline = false;
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                let detalle = err.message || 'Sin conexión';
+                if (err.status === 401 || err.status === 403) detalle = 'API Key inválida o RLS bloqueando acceso';
+                else if (err.status === 404 || String(err.code).includes('PGRST205')) detalle = 'Faltan tablas en Supabase';
+                if (txt) txt.textContent = `SQL Offline: ${detalle}`;
+                if (pillTxt) pillTxt.textContent = 'Modo Local';
+                if (pillDot) pillDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                if (manual) { setDiagMsg(`❌ <b>No se pudo conectar:</b> ${detalle}`, true); notify(detalle, 'error'); }
+            }
+        }
+
+        function copiarScriptSQL() {
+            const sql = `-- EJECUTAR EN SUPABASE -> SQL EDITOR -> NEW QUERY -> RUN
+CREATE TABLE IF NOT EXISTS public.configuracion (id BIGINT PRIMARY KEY DEFAULT 1, nombre_entidad TEXT, subtitulo TEXT, nit TEXT, ciudad TEXT, color_primario TEXT DEFAULT '#0f172a', color_secundario TEXT DEFAULT '#2563eb', logo_url TEXT, firma_url TEXT);
+CREATE TABLE IF NOT EXISTS public.usuarios (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, nombre TEXT NOT NULL, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL, rol TEXT DEFAULT 'ADMIN', dependencia TEXT, modulos JSONB DEFAULT NULL);
+ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS modulos JSONB DEFAULT NULL;
+CREATE TABLE IF NOT EXISTS public.radicados (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, numero TEXT NOT NULL, fecha TEXT, hora TEXT, tipo TEXT, dependencia TEXT, remitente TEXT, contacto TEXT, asunto TEXT, serie TEXT, folios INT DEFAULT 1, plazo INT DEFAULT 15, estado TEXT DEFAULT 'Pendiente', destino_final TEXT, trazabilidad JSONB DEFAULT '[]'::jsonb, archivo_url TEXT, respuesta_texto TEXT, respuesta_url TEXT);
+CREATE TABLE IF NOT EXISTS public.fuid (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, orden INT, dependencia TEXT, objeto TEXT, serie TEXT, asunto TEXT, fecha_ini TEXT, fecha_fin TEXT, caja TEXT, carpeta TEXT, tomo TEXT, otro TEXT, folios INT DEFAULT 1, soporte TEXT, frecuencia TEXT, notas TEXT, archivo_url TEXT);
+CREATE TABLE IF NOT EXISTS public.prestamos (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, orden TEXT, dependencia TEXT, solicitante TEXT, fecha_sol TEXT, serie TEXT, asunto TEXT, ubicacion TEXT, folios INT DEFAULT 1, fecha_dev TEXT, estado TEXT DEFAULT 'Prestado');
+CREATE TABLE IF NOT EXISTS public.trd (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, tipo TEXT, serie_id BIGINT, dependencia TEXT, cod_oficina TEXT, codigo TEXT, codigo_completo TEXT, nombre TEXT, ag INT DEFAULT 2, ac INT DEFAULT 8, disposicion TEXT DEFAULT 'CT', tipos_documentales JSONB DEFAULT '[]'::jsonb, procedimiento TEXT);
+CREATE TABLE IF NOT EXISTS public.auditoria (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, fecha TEXT, usuario TEXT, modulo TEXT, detalle TEXT);
+ALTER TABLE public.configuracion DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.usuarios DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.radicados DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.fuid DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.prestamos DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.trd DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.auditoria DISABLE ROW LEVEL SECURITY;
+INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUES ('Administrador Sistema', 'admin', '123', 'ADMIN', 'Dirección General') ON CONFLICT (username) DO NOTHING;`;
+            navigator.clipboard.writeText(sql).then(() => { setDiagMsg('✅ <b>Script SQL copiado al portapapeles.</b>', false); notify('Script SQL copiado al portapapeles'); }).catch(() => alert(sql));
+        }
+
+        function saveLocalCache() {
+            try {
+                const safeConfig = { ...state.config };
+                let omittedLargeFiles = false;
+                ['logo_url', 'firma_url'].forEach(k => {
+                    if (typeof safeConfig[k] === 'string' && safeConfig[k].startsWith('data:') && safeConfig[k].length > MAX_LOCALSTORAGE_DATAURL_BYTES) {
+                        safeConfig[k] = '';
+                        omittedLargeFiles = true;
+                    }
+                });
+
+                const safeRadicados = stripLargeDataUrlsForCache(state.radicados);
+                const safeFuid = stripLargeDataUrlsForCache(state.fuid);
+                if (safeRadicados.some((r, i) => r.archivo_url !== state.radicados[i]?.archivo_url) ||
+                    safeFuid.some((f, i) => f.archivo_url !== state.fuid[i]?.archivo_url)) {
+                    omittedLargeFiles = true;
+                }
+
+                const payload = JSON.stringify({
+                    vigenciaActiva: state.vigenciaActiva,
+                    config: safeConfig,
+                    dependencias: state.dependencias,
+                    usuarios: state.usuarios,
+                    radicados: safeRadicados,
+                    fuid: safeFuid,
+                    prestamos: state.prestamos,
+                    auditoria: state.auditoria
+                });
+                localStorage.setItem('sgd_local_cache_v1', payload);
+                localStorage.setItem('sgd_trd_jerarquica', JSON.stringify(trdDataJerarquica));
+
+                if (omittedLargeFiles) {
+                    notify('Algunos archivos pesados (>500 KB) se omitieron del caché local para proteger el almacenamiento. Use Supabase Storage para persistencia completa.', 'info');
+                }
+            } catch (err) {
+                if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
+                    notify('Límite de almacenamiento local (localStorage) alcanzado. No se pudieron guardar todos los datos en caché local; sincronice con Supabase.', 'error');
+                } else {
+                    notify('Error al guardar el caché local: ' + (err?.message || 'desconocido'), 'error');
+                }
+            }
+        }
+
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem('sgd_local_cache_v1');
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data.vigenciaActiva) state.vigenciaActiva = data.vigenciaActiva;
+                    if (data.config) Object.assign(state.config, data.config);
+                    if (Array.isArray(data.dependencias)) state.dependencias = data.dependencias;
+                    if (Array.isArray(data.usuarios) && data.usuarios.length) state.usuarios = data.usuarios.map((u, i) => normalizeUserRow(u, i));
+                    if (Array.isArray(data.radicados)) state.radicados = data.radicados;
+                    if (Array.isArray(data.fuid)) state.fuid = data.fuid;
+                    if (Array.isArray(data.prestamos)) state.prestamos = data.prestamos;
+                    if (Array.isArray(data.auditoria)) state.auditoria = data.auditoria;
+                }
+                const rawTrd = localStorage.getItem('sgd_trd_jerarquica');
+                trdDataJerarquica = rawTrd ? JSON.parse(rawTrd) : [];
+            } catch (_) { trdDataJerarquica = []; }
+        }
+
+        async function syncFromSupabase(showToast = false) {
+            if (!state.cloudOnline) { if (showToast) await verificarYConectarSupabase(true); return; }
+            try {
+                const [rCfg, rUsr, rRad, rFuid, rPrest, rTrd, rAud] = await Promise.all([
+                    sbRest('configuracion', { query: 'select=*&limit=1' }).catch(() => []),
+                    sbRest('usuarios', { query: 'select=*' }).catch(() => []),
+                    sbRest('radicados', { query: 'select=*&order=id.desc' }).catch(() => []),
+                    sbRest('fuid', { query: 'select=*&order=id.asc' }).catch(() => []),
+                    sbRest('prestamos', { query: 'select=*&order=id.desc' }).catch(() => []),
+                    sbRest('trd', { query: 'select=*&order=id.asc' }).catch(() => []),
+                    sbRest('auditoria', { query: 'select=*&order=id.desc&limit=100' }).catch(() => [])
+                ]);
+                if (Array.isArray(rCfg) && rCfg[0]) Object.assign(state.config, rCfg[0]);
+                if (Array.isArray(rUsr) && rUsr.length) state.usuarios = rUsr.map((u, i) => normalizeUserRow(u, i));
+                if (Array.isArray(rRad)) state.radicados = rRad;
+                if (Array.isArray(rFuid)) state.fuid = rFuid;
+                if (Array.isArray(rPrest)) state.prestamos = rPrest;
+                if (Array.isArray(rTrd)) {
+                    trdDataJerarquica = rTrd.map(row => ({
+                        id: row.id, tipo: row.tipo || 'SERIE',
+                        esCompleja: row.tipo === 'SERIE' && (!row.disposicion || (Number(row.ag || 0) === 0 && Number(row.ac || 0) === 0 && !row.procedimiento)),
+                        serieId: row.serie_id || null, dependencia: row.dependencia || 'Todas las Dependencias',
+                        codOficina: row.cod_oficina || '', codigo: row.codigo || '', codigoCompleto: row.codigo_completo || row.codigo || '',
+                        nombre: row.nombre || '', sopOriginal: true, sopCopia: false, sopElectronico: false,
+                        ag: row.ag ?? 2, ac: row.ac ?? 8, disposicion: row.disposicion || 'CT',
+                        tiposDocumentales: Array.isArray(row.tipos_documentales) ? row.tipos_documentales : [],
+                        procedimiento: row.procedimiento || ''
+                    }));
+                }
+                if (Array.isArray(rAud)) state.auditoria = rAud;
+                saveLocalCache(); applyBranding(); refreshAllViews();
+                if (showToast) notify('Datos sincronizados con SQL Supabase');
+            } catch (_) { if (showToast) notify('Error al sincronizar con SQL', 'error'); }
+        }
+
+        async function uploadFileToStorage(file, folder) {
+            if (!file) return '';
+            if (state.cloudOnline && sb) {
+                try {
+                    const ext = file.name.split('.').pop();
+                    const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+                    const { error } = await sb.storage.from('documentos').upload(path, file);
+                    if (!error) { const { data } = sb.storage.from('documentos').getPublicUrl(path); return data.publicUrl; }
+                } catch (_) {}
+            }
+            return await new Promise(res => { const reader = new FileReader(); reader.onloadend = () => res(reader.result); reader.readAsDataURL(file); });
+        }
+
+        function notify(msg, type = 'success') {
+            const box = document.getElementById('toast-container');
+            const colors = { success: 'bg-slate-900 text-white border-emerald-500', error: 'bg-red-900 text-white border-red-400', info: 'bg-blue-900 text-white border-blue-400' };
+            const el = document.createElement('div');
+            el.className = `toast-anim px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs font-semibold ${colors[type] || colors.success}`;
+            el.textContent = msg; box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function isOficina() { return state.currentUser?.rol === 'OFICINA'; }
+        function canRadicar() { return hasModuleAccess('ventanilla'); }
+        function canManageArchivo() { return ['ADMIN', 'ARCHIVO'].includes(state.currentUser?.rol) || hasModuleAccess('usuarios'); }
+        function isAuthorizedAdmin() { return Boolean(state.currentUser) && (state.currentUser.rol === 'ADMIN' || String(state.currentUser.username || '').toLowerCase() === 'admin'); }
+        function getVisibleRadicados() { return (isOficina() && state.currentUser?.dependencia) ? state.radicados.filter(r => r.dependencia === state.currentUser.dependencia) : state.radicados; }
+        function getVisiblePrestamos() { return (isOficina() && state.currentUser?.dependencia) ? state.prestamos.filter(p => p.dependencia === state.currentUser.dependencia) : state.prestamos; }
+        function ensureTraza(rad) { return (Array.isArray(rad.trazabilidad) && rad.trazabilidad.length) ? rad.trazabilidad : [{ fecha: `${rad.fecha || ''} ${rad.hora || ''}`.trim(), origen: 'Ventanilla Única', destino: rad.dependencia, accion: 'Radicación Inicial', usuario: 'Sistema', observacion: 'Documento ingresado al sistema.' }]; }
+
+        async function logAudit(modulo, detalle) {
+            const entry = { fecha: new Date().toLocaleString('es-CO'), usuario: state.currentUser?.nombre || 'Sistema', modulo, detalle };
+            state.auditoria.unshift({ id: Date.now(), ...entry });
+            saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('auditoria', { method: 'POST', body: entry }); } catch (_) {} }
+            renderAuditoria();
+        }
+
+        function applyBranding() {
+            const c = state.config;
+            document.documentElement.style.setProperty('--brand-primary', c.color_primario || '#0f172a');
+            document.documentElement.style.setProperty('--brand-secondary', c.color_secundario || '#2563eb');
+            document.getElementById('login-entidad-titulo').textContent = c.nombre_entidad || 'SISTEMA DE GESTIÓN DOCUMENTAL';
+            document.getElementById('login-entidad-subtitulo').textContent = c.subtitulo || 'Cumplimiento Ley 594 de 2000';
+            document.getElementById('sidebar-entidad').textContent = c.nombre_entidad || 'ENTIDAD';
+            document.getElementById('sidebar-subtitulo').textContent = `Vigencia ${state.vigenciaActiva}`;
+            if (c.logo_url) {
+                const imgHtml = `<img src="${escapeHtml(c.logo_url)}" class="w-full h-full object-contain bg-white p-1">`;
+                document.getElementById('login-logo-box').innerHTML = imgHtml;
+                document.getElementById('sidebar-logo-box').innerHTML = imgHtml;
+            } else {
+                document.getElementById('login-logo-box').innerHTML = `<i class="fas fa-archive text-3xl text-blue-400"></i>`;
+                document.getElementById('sidebar-logo-box').innerHTML = `<i class="fas fa-folder-tree text-blue-400 text-lg"></i>`;
+            }
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+            setVal('cfg-nombre', c.nombre_entidad); setVal('cfg-subtitulo', c.subtitulo); setVal('cfg-nit', c.nit);
+            setVal('cfg-ciudad', c.ciudad); setVal('cfg-color-prim', c.color_primario); setVal('cfg-color-sec', c.color_secundario);
+        }
+
+        function switchTab(tabId) {
+            if (state.currentUser && !hasModuleAccess(tabId)) {
+                const allowed = getUserAllowedModules(state.currentUser);
+                if (!allowed.length) { notify('Su usuario no tiene módulos asignados.', 'error'); return; }
+                if (tabId !== allowed[0]) { notify('No tiene permisos asignados para acceder a este módulo', 'error'); tabId = allowed[0]; }
+            }
+            document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabId}`);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('tab-active'));
+            const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+            if (btn) btn.classList.add('tab-active');
+            const titles = {
+                dashboard: ['Panel de Control Documental', 'Indicadores analíticos en tiempo real y cumplimiento Ley 594'],
+                ventanilla: ['Ventanilla Única de Radicación', 'Recepción, radicación oficial, control PQRSD y sticker con código de barras/QR'],
+                bandeja: ['Bandeja de Gestión y Trazabilidad', 'Hoja de ruta, semáforo de vencimientos PQRSD, traslados y oficios de respuesta'],
+                archivo: ['Inventario Documental Oficial — FUID', 'Formato Único de Inventario Documental (AGN) y rótulos'],
+                ciclovital: ['Motor Automático de Ciclo Vital Documental', 'Cruce automático TRD ↔ FUID y Semáforo de Disposición Final (Ley 594)'],
+                prestamos: ['Consulta y Préstamos de Archivo', 'Control topográfico de préstamos y devoluciones'],
+                trd: ['Tablas de Retención Documental (TRD)', 'Series y subseries documentales bajo Acuerdo 004 de 2019'],
+                usuarios: ['Usuarios y Oficinas Productoras', 'Gestión de dependencias, roles y asignación de permisos por módulo'],
+                marca: ['Marca Blanca y Gobernanza Anual', 'Identidad institucional, respaldo, cierre 31 Dic y configuración nueva empresa'],
+                auditoria: ['Auditoría Ley 594 de 2000', 'Trazabilidad histórica de acciones del sistema']
+            };
+            if (titles[tabId]) { document.getElementById('page-title').textContent = titles[tabId][0]; document.getElementById('page-subtitle').textContent = titles[tabId][1]; }
+            refreshAllViews();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login-submit');
+            btn.disabled = true; btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Verificando acceso...`;
+            try {
+                const u = document.getElementById('login-user').value.trim().toLowerCase();
+                const p = document.getElementById('login-pass').value.trim();
+                if (sbConfig.url && sbConfig.key) {
+                    try {
+                        const data = await sbRest('usuarios', { query: 'select=*', timeoutMs: 12000 });
+                        if (Array.isArray(data) && data.length > 0) { state.cloudOnline = true; state.usuarios = data.map((row, idx) => normalizeUserRow(row, idx)); saveLocalCache(); }
+                    } catch (_) {}
+                }
+                let found = state.usuarios.find(usr => String(usr.username || '').trim().toLowerCase() === u && String(usr.password || '').trim() === p);
+                if (!found && u === 'admin' && p === '123') {
+                    found = state.usuarios.find(usr => String(usr.username || '').trim().toLowerCase() === 'admin') || { id: 1, nombre: 'Administrador Sistema', username: 'admin', password: '123', rol: 'ADMIN', dependencia: state.dependencias[0] || 'General', modulos: SYSTEM_MODULES.map(m => m.id) };
+                }
+                if (!found) { notify('Usuario o contraseña incorrectos.', 'error'); return; }
+                const allowedModules = getUserAllowedModules(found);
+                if (!allowedModules.length) { notify('Este usuario no tiene módulos habilitados.', 'error'); return; }
+                state.currentUser = found;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                document.getElementById('user-display-name').textContent = found.nombre;
+                document.getElementById('user-display-role').textContent = `${found.rol} • ${found.dependencia || 'Sin oficina'}`;
+                document.getElementById('user-avatar').textContent = found.nombre.slice(0, 2).toUpperCase();
+                applyUserModulePermissions();
+                if (state.cloudOnline) await syncFromSupabase(false);
+                applyUserModulePermissions();
+                switchTab(allowedModules[0]);
+                notify(`Bienvenido, ${found.nombre}`);
+            } finally { btn.disabled = false; btn.innerHTML = `<span>Ingresar al Sistema</span><i class="fas fa-arrow-right"></i>`; }
+        });
+
+        function logout() { state.currentUser = null; document.getElementById('app-shell').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); }
+
+        function populateSelects() {
+            const hasDeps = Array.isArray(state.dependencias) && state.dependencias.length > 0;
+            const depOptions = hasDeps ? state.dependencias.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') : `<option value="">-- Cree un área en Usuarios y Oficinas --</option>`;
+            ['rad-dependencia', 'usr-dep', 'traza-nueva-dep', 'edit-perm-dep'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { const prev = el.value; el.innerHTML = depOptions; if (prev && state.dependencias.includes(prev)) el.value = prev; }
+            });
+            const fuidDepEl = document.getElementById('fuid-dependencia');
+            if (fuidDepEl) {
+                const prevVal = fuidDepEl.value;
+                if (!canManageArchivo() && state.currentUser?.dependencia) fuidDepEl.innerHTML = `<option value="${escapeHtml(state.currentUser.dependencia)}">${escapeHtml(state.currentUser.dependencia)}</option>`;
+                else { fuidDepEl.innerHTML = depOptions; if (prevVal && state.dependencias.includes(prevVal)) fuidDepEl.value = prevVal; }
+            }
+            const prestDepEl = document.getElementById('prest-dep');
+            if (prestDepEl) prestDepEl.innerHTML = (isOficina() && state.currentUser?.dependencia) ? `<option value="${escapeHtml(state.currentUser.dependencia)}">${escapeHtml(state.currentUser.dependencia)}</option>` : depOptions;
+            const trdDep = document.getElementById('trd-dep');
+            if (trdDep) { const prev = trdDep.value; const extra = hasDeps ? state.dependencias.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') : ''; trdDep.innerHTML = `<option value="Todas las Dependencias">Todas las Dependencias</option>${extra}`; if (prev && (prev === 'Todas las Dependencias' || state.dependencias.includes(prev))) trdDep.value = prev; }
+            const trdFilterDep = document.getElementById('trd-filter-dep');
+            if (trdFilterDep) { const prev = trdFilterDep.value; if (isOficina() && state.currentUser?.dependencia) trdFilterDep.innerHTML = `<option value="${escapeHtml(state.currentUser.dependencia)}">${escapeHtml(state.currentUser.dependencia)}</option>`; else { const extra = hasDeps ? state.dependencias.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') : ''; trdFilterDep.innerHTML = `<option value="">Todas las Dependencias</option>${extra}`; if (prev && state.dependencias.includes(prev)) trdFilterDep.value = prev; } }
+            const filterDep = document.getElementById('filter-dep');
+            if (filterDep) { if (isOficina() && state.currentUser?.dependencia) filterDep.innerHTML = `<option value="${escapeHtml(state.currentUser.dependencia)}">${escapeHtml(state.currentUser.dependencia)}</option>`; else { const extra = hasDeps ? state.dependencias.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('') : ''; filterDep.innerHTML = `<option value="">Todas las dependencias</option>${extra}`; } }
+            const seriesJer = Array.isArray(trdDataJerarquica) ? trdDataJerarquica : [];
+            const opcionesJer = [];
+            seriesJer.filter(i => i.tipo === 'SERIE').forEach(s => {
+                const codS = s.codigoCompleto || s.codigo;
+                const hijas = seriesJer.filter(sub => sub.tipo === 'SUBSERIE' && String(sub.serieId) === String(s.id));
+                if (hijas.length === 0 && !s.esCompleja) opcionesJer.push(`${codS} - ${s.nombre}`);
+                else hijas.forEach(sub => opcionesJer.push(`${sub.codigoCompleto || `${codS}.${sub.codigo}`} - ${s.nombre} / ${sub.nombre}`));
+            });
+            const serieOptions = opcionesJer.length ? `<option value="">-- Seleccione Serie / Subserie TRD --</option>` + opcionesJer.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('') : `<option value="">-- Sin series TRD cargadas --</option>`;
+            ['rad-serie', 'fuid-serie'].forEach(id => { const el = document.getElementById(id); if (el) { const prev = el.value; el.innerHTML = serieOptions; if (prev && opcionesJer.includes(prev)) el.value = prev; } });
+            const prestDataList = document.getElementById('prest-series-datalist');
+            if (prestDataList) prestDataList.innerHTML = opcionesJer.map(l => `<option value="${escapeHtml(l)}"></option>`).join('');
+            const ordenEl = document.getElementById('prest-orden');
+            if (ordenEl) ordenEl.value = String(state.prestamos.length + 1).padStart(3, '0');
+            const solEl = document.getElementById('prest-solicitante');
+            if (solEl && !solEl.value && state.currentUser) solEl.value = state.currentUser.nombre;
+            const fSolEl = document.getElementById('prest-fecha-sol');
+            if (fSolEl && !fSolEl.value) fSolEl.value = new Date().toISOString().split('T')[0];
+            actualizarSelectSeriesPadre(); actualizarPreviewCodigoTrd(); actualizarPreviewFechaLimiteVentanilla();
+        }
+
+        function updateConsecutivoPreview() {
+            const anio = state.vigenciaActiva || new Date().getFullYear();
+            const nextNum = String(state.radicados.filter(r => String(r.numero || '').includes(`RAD-${anio}-`)).length + 1).padStart(4, '0');
+            const el = document.getElementById('preview-consecutivo');
+            if (el) el.textContent = `RAD-${anio}-${nextNum}`;
+            const vigEl = document.getElementById('dash-vigencia-label');
+            if (vigEl) vigEl.textContent = anio;
+        }
+
+        function renderDashboard() {
+            const dashFilterEl = document.getElementById('dash-filter-dep');
+            if (dashFilterEl) {
+                const prev = dashFilterEl.value;
+                if (isOficina() && state.currentUser?.dependencia) dashFilterEl.innerHTML = `<option value="${escapeHtml(state.currentUser.dependencia)}">${escapeHtml(state.currentUser.dependencia)}</option>`;
+                else { dashFilterEl.innerHTML = `<option value="">Todas las Dependencias</option>` + state.dependencias.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join(''); if (prev && state.dependencias.includes(prev)) dashFilterEl.value = prev; }
+            }
+            const filtroDep = dashFilterEl?.value || '';
+            const radsBase = getVisibleRadicados();
+            const rads = filtroDep ? radsBase.filter(r => r.dependencia === filtroDep) : radsBase;
+            const total = rads.length;
+            const cerrados = rads.filter(r => r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final').length;
+            const pendientes = total - cerrados;
+            let semVerde = 0, semAmarillo = 0, semRojo = 0;
+            rads.forEach(r => { const e = calcularEstadoVencimientoRadicado(r); if (e.semaforo === 'VERDE') semVerde++; else if (e.semaforo === 'AMARILLO') semAmarillo++; else if (e.semaforo === 'ROJO') semRojo++; });
+            const elV = document.getElementById('kpi-sem-verde'); if (elV) elV.textContent = semVerde;
+            const elA = document.getElementById('kpi-sem-amarillo'); if (elA) elA.textContent = semAmarillo;
+            const elR = document.getElementById('kpi-sem-rojo'); if (elR) elR.textContent = semRojo;
+            const fuidBase = !canManageArchivo() ? state.fuid.filter(u => u.dependencia === state.currentUser?.dependencia) : (filtroDep ? state.fuid.filter(u => u.dependencia === filtroDep) : state.fuid);
+            const prestBase = getVisiblePrestamos();
+            const prestamos = filtroDep ? prestBase.filter(p => p.dependencia === filtroDep) : prestBase;
+            const circ = 88;
+            const pctGestionados = total ? Math.round((cerrados / total) * 100) : 0;
+            const conSerieTrd = rads.filter(r => r.serie && !String(r.serie).includes('Sin series')).length;
+            const pctCumplimiento = total ? Math.round((conSerieTrd / total) * 100) : (trdDataJerarquica.length ? 100 : 0);
+            const fuidDigitalizados = fuidBase.filter(u => Boolean(u.archivo_url) || (u.soporte && u.soporte !== 'Papel')).length;
+            const pctDigital = fuidBase.length ? Math.round((fuidDigitalizados / fuidBase.length) * 100) : 0;
+            document.getElementById('kpi-total').textContent = total.toLocaleString('es-CO');
+            document.getElementById('kpi-total-sub').textContent = filtroDep ? `Oficina: ${filtroDep}` : 'Entradas, salidas e internos';
+            document.getElementById('kpi-pct-gestionados').textContent = `${pctGestionados}%`;
+            document.getElementById('ring-gestionados').setAttribute('stroke-dasharray', `${(pctGestionados / 100) * circ} ${circ}`);
+            document.getElementById('kpi-cumplimiento-val').textContent = `${pctCumplimiento}%`;
+            document.getElementById('kpi-ring-cumplimiento-txt').textContent = `${pctCumplimiento}%`;
+            document.getElementById('ring-cumplimiento').setAttribute('stroke-dasharray', `${(pctCumplimiento / 100) * circ} ${circ}`);
+            document.getElementById('kpi-pct-tiempo').textContent = `${pctGestionados}%`;
+            document.getElementById('kpi-pendientes').textContent = pendientes;
+            document.getElementById('kpi-respondidos').textContent = cerrados;
+            document.getElementById('bar-kpi-tiempo').style.width = `${pctGestionados}%`;
+            document.getElementById('kpi-pct-digital').textContent = `${pctDigital}%`;
+            document.getElementById('kpi-fuid').textContent = fuidBase.length;
+            document.getElementById('kpi-fuid-sub').textContent = `${fuidDigitalizados} con soporte digital`;
+            document.getElementById('ring-digital').setAttribute('stroke-dasharray', `${(pctDigital / 100) * circ} ${circ}`);
+            document.getElementById('badge-pendientes').textContent = pendientes;
+            const pastelBars = ['#86efac', '#fca5a5', '#c4b5fd', '#93c5fd', '#fde047'];
+            const counts = {}; radsBase.forEach(r => counts[r.dependencia] = (counts[r.dependencia] || 0) + 1);
+            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const totalGlobalRads = radsBase.length;
+            document.getElementById('dash-dept-bars').innerHTML = entries.length ? entries.map(([dep, cnt], idx) => { const pct = totalGlobalRads ? Math.round((cnt / totalGlobalRads) * 100) : 0; return `<div class="grid grid-cols-12 items-center gap-3 text-xs"><span class="col-span-4 font-semibold text-slate-700 truncate">${escapeHtml(dep)} (${pct}%)</span><div class="col-span-6 h-3.5 bg-slate-100 rounded-md overflow-hidden"><div class="h-full rounded-md" style="width:${pct}%; background-color:${pastelBars[idx % pastelBars.length]};"></div></div><span class="col-span-2 text-right font-extrabold text-slate-800">${pct}%</span></div>`; }).join('') : `<p class="text-xs text-slate-400 py-6 text-center">Registra radicados en Ventanilla Única para visualizar el porcentaje por dependencia.</p>`;
+            const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const ingMes = new Array(12).fill(0), resMes = new Array(12).fill(0);
+            rads.forEach(r => { const m = parseInt(String(r.fecha || '').split('-')[1], 10) - 1; if (m >= 0 && m < 12) { ingMes[m]++; if (r.estado === 'Respondido' || r.estado === 'Archivado / Destino Final') resMes[m]++; } });
+            const maxVal = Math.max(...ingMes, ...resMes, 1), W = 420, H = 125, padX = 16, padY = 18, stepX = (W - padX * 2) / 11;
+            const ptsIng = ingMes.map((v, i) => [padX + i * stepX, H - padY - ((v / maxVal) * (H - padY * 2))]);
+            const ptsRes = resMes.map((v, i) => [padX + i * stepX, H - padY - ((v / maxVal) * (H - padY * 2))]);
+            const toLine = pts => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+            const toArea = pts => `${toLine(pts)} L${pts[pts.length - 1][0].toFixed(1)},${H - padY} L${pts[0][0].toFixed(1)},${H - padY} Z`;
+            document.getElementById('dash-efectividad-badge').textContent = `${pctGestionados}% de efectividad`;
+            document.getElementById('dash-monthly-chart').innerHTML = `<svg viewBox="0 0 ${W} ${H + 18}" class="w-full h-40 overflow-visible"><defs><linearGradient id="gradLavanda" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c084fc" stop-opacity="0.32"/><stop offset="100%" stop-color="#c084fc" stop-opacity="0.02"/></linearGradient><linearGradient id="gradDurazno" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af" stop-opacity="0.35"/><stop offset="100%" stop-color="#fda4af" stop-opacity="0.02"/></linearGradient></defs><path d="${toArea(ptsIng)}" fill="url(#gradLavanda)"></path><path d="${toLine(ptsIng)}" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round"></path><path d="${toArea(ptsRes)}" fill="url(#gradDurazno)"></path><path d="${toLine(ptsRes)}" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"></path>${ptsIng.map((p, i) => ingMes[i] > 0 ? `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#a855f7"></circle>` : '').join('')}${meses.map((m, i) => `<text x="${padX + i * stepX}" y="${H + 8}" text-anchor="middle" font-size="9" fill="#64748b" font-weight="600">${m}</text>`).join('')}</svg>`;
+            const serieCounts = {}; [...rads, ...fuidBase].forEach(item => { const raw = String(item.serie || '').trim(); if (!raw || raw.includes('Sin series')) return; const clean = raw.includes(' - ') ? raw.split(' - ')[1].split('/')[0].trim() : raw; serieCounts[clean] = (serieCounts[clean] || 0) + 1; });
+            const serieEntries = Object.entries(serieCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const totalSeriesItems = serieEntries.reduce((acc, [, c]) => acc + c, 0);
+            let offsetAcc = 0;
+            const donutSegments = serieEntries.map(([, cnt], idx) => { const pct = totalSeriesItems ? (cnt / totalSeriesItems) * 100 : 0; const seg = `<circle cx="18" cy="18" r="14" fill="none" stroke="${pastelBars[idx % pastelBars.length]}" stroke-width="5.2" stroke-dasharray="${(pct / 100) * circ} ${circ}" stroke-dashoffset="-${offsetAcc}"></circle>`; offsetAcc += (pct / 100) * circ; return seg; }).join('');
+            document.getElementById('dash-donut-trd').innerHTML = serieEntries.length ? `<svg class="w-28 h-28 -rotate-90 shrink-0" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f5f9" stroke-width="5.2"></circle>${donutSegments}</svg><div class="flex-1 space-y-2 text-xs min-w-0">${serieEntries.map(([nom, cnt], idx) => `<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${pastelBars[idx % pastelBars.length]};"></span><span class="text-slate-700 font-semibold truncate">${escapeHtml(nom)} (${Math.round((cnt / totalSeriesItems) * 100)}%)</span></div>`).join('')}</div>` : `<p class="text-xs text-slate-400 py-8 text-center w-full">Sin series clasificadas aún en radicados o FUID.</p>`;
+            const fuidOfiCounts = {}; state.fuid.forEach(u => fuidOfiCounts[u.dependencia] = (fuidOfiCounts[u.dependencia] || 0) + 1);
+            const fuidEntries = Object.entries(fuidOfiCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const maxFuidOfi = Math.max(...fuidEntries.map(([, c]) => c), 1);
+            document.getElementById('dash-fuid-oficinas').innerHTML = fuidEntries.length ? fuidEntries.map(([dep, cnt], idx) => `<div class="grid grid-cols-12 items-center gap-2 text-xs"><span class="col-span-4 font-semibold text-slate-700 truncate">${escapeHtml(dep)}:</span><div class="col-span-6 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round((cnt / maxFuidOfi) * 100)}%; background-color:${pastelBars[idx % pastelBars.length]};"></div></div><span class="col-span-2 text-right font-bold text-slate-700 text-[11px]">${cnt} unid.</span></div>`).join('') : `<p class="text-xs text-slate-400 py-8 text-center">Aún no hay unidades inventariadas en el FUID.</p>`;
+            const totalPrest = prestamos.length, devueltos = prestamos.filter(p => p.estado === 'Devuelto').length, enConsulta = totalPrest - devueltos;
+            const pctDevueltos = totalPrest ? Math.round((devueltos / totalPrest) * 100) : 0, pctConsulta = totalPrest ? (100 - pctDevueltos) : 0;
+            document.getElementById('dash-prestamos-cards').innerHTML = `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="flex items-center justify-between"><span class="text-sm font-extrabold text-slate-800">${pctDevueltos}% Devueltos (${devueltos})</span><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">En término</span></div><div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${pctDevueltos}%"></div></div></div><div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="flex items-center justify-between"><span class="text-sm font-extrabold text-slate-800">${pctConsulta}% En consulta (${enConsulta})</span><span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">Bajo control</span></div><div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-rose-300 rounded-full" style="width:${pctConsulta}%"></div></div></div>`;
+            const recent = rads.slice(0, 6);
+            document.getElementById('dash-recent-table').innerHTML = recent.length ? recent.map(r => `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-mono font-bold text-blue-700">${escapeHtml(r.numero)}</td><td class="py-2.5 px-3 font-medium text-slate-700 truncate max-w-[200px]">${escapeHtml(r.asunto)}</td><td class="py-2.5 px-3 text-slate-600 font-medium">${escapeHtml(r.dependencia)}</td><td class="py-2.5 px-3">${badgeSemaforoVencimiento(r)}</td><td class="py-2.5 px-3">${badgeEstado(r.estado)}</td></tr>`).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Aún no hay radicados asignados</td></tr>`;
+        }
+
+        function badgeEstado(est) {
+            if (est === 'Archivado / Destino Final') return `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">Destino Final / Archivo</span>`;
+            if (est === 'Respondido') return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Respondido</span>`;
+            if (est === 'En Trámite') return `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">Recibido / En Trámite</span>`;
+            return `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Pendiente Recibir</span>`;
+        }
+
+        document.getElementById('form-radicado').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!state.cloudOnline) {
+                notify('ERROR: No hay conexión con Supabase. No se puede radicar en modo local.', 'error');
+                return;
+            }
+            const depDestino = document.getElementById('rad-dependencia').value;
+            if (!depDestino) {
+                notify('Seleccione una dependencia destino válida.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-radicado'); btn.disabled = true; btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Guardando...`;
+            try {
+                const numero = document.getElementById('preview-consecutivo').textContent;
+                const fechaActual = formatLocalDateISO(new Date());
+                const horaActual = new Date().toTimeString().slice(0, 5);
+                const tipoCom = document.getElementById('rad-tipo').value;
+                const foliosVal = parseInt(document.getElementById('rad-folios').value) || 1;
+                const plazoVal = Math.max(1, parseInt(document.getElementById('rad-plazo').value, 10) || 15);
+                const clasifPqrsd = document.getElementById('rad-clasificacion-pqrsd')?.value || 'Derecho de Petición General';
+                const fechaLimiteCalc = sumarDiasHabilesColombia(fechaActual, plazoVal);
+                const serieSel = document.getElementById('rad-serie').value;
+                const fileInput = document.getElementById('rad-archivo');
+                let archivoUrl = fileInput.files[0] ? (await uploadFileToStorage(fileInput.files[0], 'radicados') || '') : '';
+                const trazaInicial = [{ fecha: `${fechaActual} ${horaActual}`, origen: 'Ventanilla Única', destino: depDestino, accion: 'Radicación Inicial', usuario: state.currentUser?.nombre || 'Ventanilla Única', clasificacion_pqrsd: clasifPqrsd, fecha_limite: fechaLimiteCalc, observacion: `Radicado ${tipoCom} (${clasifPqrsd}, plazo ${plazoVal} días hábiles, vence ${fechaLimiteCalc}) con ${foliosVal} folio(s) remitido a ${depDestino}.` }];
+                const nuevo = { numero, fecha: fechaActual, hora: horaActual, tipo: tipoCom, dependencia: depDestino, remitente: document.getElementById('rad-remitente').value.trim(), contacto: document.getElementById('rad-contacto').value.trim(), asunto: document.getElementById('rad-asunto').value.trim(), serie: serieSel && !serieSel.includes('Sin series') ? serieSel : '', folios: foliosVal, plazo: plazoVal, estado: 'Pendiente', destino_final: `En trámite — ${depDestino}`, trazabilidad: trazaInicial, archivo_url: archivoUrl, respuesta_texto: '', respuesta_url: '' };
+                let saved = null;
+                try {
+                    const rows = await sbRest('radicados', { method: 'POST', body: nuevo });
+                    if (!Array.isArray(rows) || !rows[0]) throw new Error('Supabase no devolvió el registro guardado.');
+                    saved = rows[0];
+                } catch (err) {
+                    notify(`ERROR al guardar en Supabase: ${err.message}`, 'error');
+                    return;
+                }
+                saved.clasificacion_pqrsd = clasifPqrsd;
+                state.radicados.unshift(saved); saveLocalCache();
+                await logAudit('RADICACIÓN', `Radicado ${numero} (${clasifPqrsd} - ${plazoVal} d. háb., límite ${fechaLimiteCalc}) asignado a ${nuevo.dependencia}`);
+                await generarStickerPDF(saved);
+                notify(`Radicado ${numero} registrado • Fecha límite hábil: ${fechaLimiteCalc}`);
+                e.target.reset(); aplicarTerminoLegalPQRSD(); refreshAllViews();
+            } finally { btn.disabled = false; btn.innerHTML = `<i class="fas fa-stamp"></i> Radicar, Iniciar Traza y Sticker`; }
+        });
+
+        async function generarStickerPDF(rad) {
+            const { jsPDF } = window.jspdf; const W = 95, H = 58;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [W, H] });
+            const c = state.config || {}, infoVenc = calcularEstadoVencimientoRadicado(rad);
+            doc.setFillColor(255, 255, 255); doc.rect(0, 0, W, H, 'F');
+            doc.setDrawColor(30, 41, 59); doc.setLineWidth(0.35); doc.roundedRect(1.5, 1.5, W - 3, H - 3, 1.8, 1.8, 'S');
+            let logoLoaded = false;
+            if (c.logo_url) { try { const logoData = await loadImageAsDataURL(c.logo_url); if (logoData) { doc.addImage(logoData, 'PNG', 3.5, 3, 13, 11.5); logoLoaded = true; } } catch (_) {} }
+            if (!logoLoaded) { doc.circle(10, 8.8, 5, 'S'); doc.setFont('helvetica', 'bold'); doc.setFontSize(5.5); doc.text('SGD', 10, 9.5, { align: 'center' }); }
+            doc.setTextColor(15, 23, 42); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5);
+            doc.text('SISTEMA DE GESTIÓN DOCUMENTAL', 18.5, 6.2); doc.setFontSize(6); doc.text('VENTANILLA ÚNICA DE CORRESPONDENCIA', 18.5, 9.6);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(5.4);
+            doc.text(`${(c.nombre_entidad || 'ENTIDAD').toUpperCase()}${c.nit ? ' • NIT ' + c.nit : ''}`.slice(0, 52), 18.5, 12.8);
+            doc.line(3, 15.6, W - 3, 15.6);
+            const numRad = String(rad.numero || 'RAD-2026-0001').toUpperCase();
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(`RADICADO N°: ${numRad}`, 3.5, 20.3);
+            try { if (typeof JsBarcode === 'function') { const canvasBar = document.createElement('canvas'); JsBarcode(canvasBar, numRad.replace(/[^A-Z0-9]/g, ''), { format: 'CODE128', width: 1.8, height: 34, displayValue: false, margin: 0, background: '#ffffff', lineColor: '#000000' }); doc.addImage(canvasBar.toDataURL('image/png'), 'PNG', 3.5, 21.8, 56, 7.2); } } catch (_) {}
+            doc.setFontSize(6.2); doc.setFont('helvetica', 'bold'); doc.text('FECHA:', 3.5, 33); doc.setFont('helvetica', 'normal'); doc.text(`${rad.fecha || ''} ${rad.hora || ''}`, 14, 33);
+            doc.setFont('helvetica', 'bold'); doc.text('LÍMITE:', 3.5, 37); doc.setFont('helvetica', 'normal'); doc.text(`${infoVenc.fechaLimite} (${infoVenc.plazoHabiles} d. háb.)`, 14, 37);
+            doc.setFont('helvetica', 'bold'); doc.text('DEP:', 3.5, 41); doc.setFont('helvetica', 'normal'); doc.text(String(rad.dependencia || '').slice(0, 32), 14, 41);
+            doc.setFont('helvetica', 'bold'); doc.text('TIPO:', 3.5, 45); doc.setFont('helvetica', 'normal'); doc.text(`${rad.tipo || ''} | Folios: ${rad.folios || 1}`, 14, 45);
+            doc.setFont('helvetica', 'bold'); doc.text('REM:', 3.5, 49); doc.setFont('helvetica', 'normal'); doc.text(String(rad.remitente || '').slice(0, 34), 14, 49);
+            try { if (typeof qrcode === 'function') { const qr = qrcode(0, 'M'); qr.addData(`RAD:${numRad}|LIMITE:${infoVenc.fechaLimite}|DEP:${rad.dependencia || ''}`); qr.make(); const count = qr.getModuleCount(), canvasQr = document.createElement('canvas'), cell = 4; canvasQr.width = count * cell; canvasQr.height = count * cell; const ctx = canvasQr.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvasQr.width, canvasQr.height); ctx.fillStyle = '#000'; for (let r = 0; r < count; r++) for (let col = 0; col < count; col++) if (qr.isDark(r, col)) ctx.fillRect(col * cell, r * cell, cell, cell); doc.addImage(canvasQr.toDataURL('image/png'), 'PNG', 67, 25, 22, 22); } } catch (_) {}
+            doc.setFontSize(4.6); doc.text('ACUERDO 060 • LEY 594 DE 2000 • LEY 1755 DE 2015', W / 2, H - 3.2, { align: 'center' });
+            doc.save(`Sticker_${numRad}.pdf`);
+        }
+
+        function renderBandeja() {
+            const q = (document.getElementById('filter-search')?.value || '').toLowerCase();
+            const fDep = document.getElementById('filter-dep')?.value || '';
+            const fEst = document.getElementById('filter-estado')?.value || '';
+            const fSem = document.getElementById('filter-semaforo')?.value || '';
+            const rows = getVisibleRadicados().filter(r => {
+                const matchQ = !q || [r.numero, r.remitente, r.asunto, r.dependencia, r.destino_final].some(v => String(v || '').toLowerCase().includes(q));
+                const matchDep = !fDep || r.dependencia === fDep;
+                const matchEst = !fEst || r.estado === fEst;
+                const matchSem = !fSem || calcularEstadoVencimientoRadicado(r).semaforo === fSem;
+                return matchQ && matchDep && matchEst && matchSem;
+            });
+            document.getElementById('bandeja-tbody').innerHTML = rows.length ? rows.map(r => {
+                const traza = ensureTraza(r), ultimaAccion = traza[traza.length - 1], infoVenc = calcularEstadoVencimientoRadicado(r);
+                return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-mono font-bold text-blue-700">${escapeHtml(r.numero)}<div class="text-[10px] text-slate-400 font-sans mt-0.5"><i class="fas fa-route mr-1"></i>${traza.length} mov.</div></td><td class="py-3 px-4 whitespace-nowrap"><div>${escapeHtml(r.fecha)} ${escapeHtml(r.hora || '')}</div><span class="text-[10px] font-semibold text-slate-500">${escapeHtml(r.tipo)} • ${escapeHtml(r.folios)} fol.</span><div class="text-[10px] text-blue-700 font-medium truncate max-w-[160px]" title="${escapeHtml(infoVenc.clasificacion)}">${escapeHtml(infoVenc.clasificacion)}</div></td><td class="py-3 px-4 max-w-xs"><div class="font-bold text-slate-800 truncate">${escapeHtml(r.remitente)}</div><div class="text-slate-500 truncate">${escapeHtml(r.asunto)}</div></td><td class="py-3 px-4 font-semibold text-slate-700">${escapeHtml(r.dependencia)}</td><td class="py-3 px-4">${badgeSemaforoVencimiento(r)}</td><td class="py-3 px-4">${badgeEstado(r.estado)}<div class="text-[10px] text-slate-500 mt-1 truncate max-w-[170px]">${escapeHtml(r.destino_final || ultimaAccion?.accion || '')}</div></td><td class="py-3 px-4 text-right whitespace-nowrap space-x-1">${r.archivo_url ? `<a href="${escapeHtml(sanitizeUrl(r.archivo_url))}" target="_blank" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Ver Anexo"><i class="fas fa-paperclip"></i></a>` : ''}<button onclick="openModalTrazabilidad(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold" title="Hoja de Ruta y Trazabilidad"><i class="fas fa-route"></i> Traza</button><button onclick='generarStickerPDF(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="px-2 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700" title="Sticker"><i class="fas fa-tag"></i></button><button onclick="openModalRespuesta(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold" title="Responder"><i class="fas fa-pen-nib"></i></button>${isAuthorizedAdmin() ? `<button onclick="eliminarRadicado(${r.id})" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600" title="Eliminar"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
+            }).join('') : `<tr><td colspan="7" class="py-10 text-center text-slate-400">No se encontraron radicados con el filtro aplicado</td></tr>`;
+        }
+
+        async function eliminarRadicado(id) {
+            if (!confirm('¿Eliminar este radicado permanentemente?')) return;
+            state.radicados = state.radicados.filter(r => r.id !== id); saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('radicados', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {} }
+            await logAudit('RADICACIÓN', `Radicado ID ${id} eliminado.`);
+            refreshAllViews();
+        }
+
+        function openModalTrazabilidad(radId) {
+            const rad = state.radicados.find(r => r.id === radId);
+            if (!rad) return;
+            state.activeTrazaRadId = radId;
+            document.getElementById('traza-rad-id').value = radId;
+            const infoVenc = calcularEstadoVencimientoRadicado(rad);
+            document.getElementById('traza-modal-sub').textContent = `${rad.numero} • ${rad.asunto}`;
+            document.getElementById('traza-resumen-card').innerHTML = `<div><span class="text-slate-400 block text-[10px] uppercase font-bold">Oficina Actual</span><span class="font-bold text-slate-800">${escapeHtml(rad.dependencia)}</span><span class="block text-[10px] text-blue-700 font-semibold mt-0.5">${escapeHtml(infoVenc.clasificacion)}</span></div><div><span class="text-slate-400 block text-[10px] uppercase font-bold">Vencimiento Legal</span>${badgeSemaforoVencimiento(rad)}</div><div><span class="text-slate-400 block text-[10px] uppercase font-bold">Estado y Destino Final</span><span class="font-bold text-blue-700">${escapeHtml(rad.estado)}</span><span class="block text-[11px] text-slate-500">${escapeHtml(rad.destino_final || 'En trámite')}</span></div>`;
+            const traza = ensureTraza(rad);
+            document.getElementById('traza-timeline').innerHTML = [...traza].reverse().map((ev, idx) => `<div class="relative bg-white p-3.5 rounded-xl border ${idx === 0 ? 'border-blue-300 shadow-xs' : 'border-slate-200'}"><span class="absolute -left-[29px] top-4 w-3 h-3 rounded-full ${idx === 0 ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-400'}"></span><div class="flex flex-wrap items-center justify-between gap-2 mb-1"><span class="text-xs font-extrabold text-slate-800">${escapeHtml(ev.accion)}</span><span class="text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(ev.fecha)}</span></div><p class="text-[11px] text-slate-600"><strong>Origen:</strong> ${escapeHtml(ev.origen || '—')} <i class="fas fa-arrow-right mx-1 text-slate-400"></i> <strong>Destino:</strong> ${escapeHtml(ev.destino || '—')}</p><p class="text-xs text-slate-700 mt-1">${escapeHtml(ev.observacion || '')}</p><p class="text-[10px] text-slate-400 mt-1"><i class="fas fa-user mr-1"></i>${escapeHtml(ev.usuario || 'Sistema')}</p></div>`).join('');
+            toggleTrazaFields();
+            document.getElementById('modal-trazabilidad').classList.remove('hidden');
+            document.getElementById('modal-trazabilidad').classList.add('flex');
+        }
+
+        function closeModalTrazabilidad() { document.getElementById('modal-trazabilidad').classList.add('hidden'); document.getElementById('modal-trazabilidad').classList.remove('flex'); }
+
+        function toggleTrazaFields() {
+            const accion = document.getElementById('traza-accion').value;
+            document.getElementById('traza-destino-wrap').classList.toggle('hidden', accion !== 'Traslado a otra Dependencia');
+            document.getElementById('traza-final-wrap').classList.toggle('hidden', accion !== 'Cierre y Destino Final (Archivo)');
+        }
+
+        document.getElementById('form-traza-evento').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const radId = Number(document.getElementById('traza-rad-id').value);
+            const rad = state.radicados.find(r => r.id === radId);
+            if (!rad) return;
+            const accion = document.getElementById('traza-accion').value, nota = document.getElementById('traza-nota').value.trim();
+            const origen = rad.dependencia; let destino = origen;
+            if (accion === 'Traslado a otra Dependencia') { destino = document.getElementById('traza-nueva-dep').value; rad.dependencia = destino; rad.estado = 'Pendiente'; rad.destino_final = `Trasladado a ${destino}`; }
+            else if (accion === 'Acuse de Recibo en Oficina') { rad.estado = 'En Trámite'; rad.destino_final = `Recibido en ${destino}`; }
+            else if (accion === 'Cierre y Destino Final (Archivo)') { const df = document.getElementById('traza-destino-final').value; rad.estado = 'Archivado / Destino Final'; rad.destino_final = df; destino = df; }
+            else if (rad.estado === 'Pendiente') rad.estado = 'En Trámite';
+            const traza = ensureTraza(rad);
+            traza.push({ fecha: `${formatLocalDateISO(new Date())} ${new Date().toTimeString().slice(0, 5)}`, origen, destino, accion, usuario: state.currentUser?.nombre || 'Usuario', observacion: nota });
+            rad.trazabilidad = traza; saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('radicados', { method: 'PATCH', query: `id=eq.${radId}`, body: { dependencia: rad.dependencia, estado: rad.estado, destino_final: rad.destino_final, trazabilidad: rad.trazabilidad } }); } catch (_) {} }
+            await logAudit('TRAZABILIDAD', `${rad.numero}: ${accion} (${origen} -> ${destino})`);
+            e.target.reset(); openModalTrazabilidad(radId); refreshAllViews();
+            notify(`Movimiento registrado en la hoja de ruta de ${rad.numero}`);
+        });
+
+        async function descargarCertificadoTrazabilidadPDF() {
+            const rad = state.radicados.find(r => r.id === state.activeTrazaRadId);
+            if (!rad) return;
+            const { jsPDF } = window.jspdf, doc = new jsPDF(), infoVenc = calcularEstadoVencimientoRadicado(rad);
+            doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.text('HOJA DE RUTA Y TRAZABILIDAD DOCUMENTAL', 105, 16, { align: 'center' });
+            doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.text(`${state.config.nombre_entidad} • NIT: ${state.config.nit || 'N/A'}`, 105, 22, { align: 'center' });
+            doc.autoTable({ startY: 28, theme: 'grid', head: [['Radicado', 'Fecha', 'Límite Hábil', 'Clasificación', 'Estado']], body: [[rad.numero, rad.fecha, `${infoVenc.fechaLimite} (${infoVenc.plazoHabiles}d)`, infoVenc.clasificacion, rad.estado]] });
+            const traza = ensureTraza(rad);
+            doc.autoTable({ startY: doc.lastAutoTable.finalY + 8, head: [['Fecha / Hora', 'Acción', 'Origen', 'Destino', 'Usuario', 'Observación']], body: traza.map(ev => [ev.fecha, ev.accion, ev.origen, ev.destino, ev.usuario, ev.observacion]), headStyles: { fillColor: [15, 23, 42] }, styles: { fontSize: 8 } });
+            doc.save(`Hoja_de_Ruta_${rad.numero}.pdf`);
+        }
+
+        function openModalRespuesta(radId) {
+            const rad = state.radicados.find(r => r.id === radId);
+            if (!rad) return;
+            document.getElementById('resp-rad-id').value = radId;
+            document.getElementById('resp-modal-sub').textContent = `Radicado ${rad.numero} • Para: ${rad.remitente}`;
+            document.getElementById('resp-firmante').value = state.currentUser?.nombre || '';
+            document.getElementById('resp-texto').value = rad.respuesta_texto || `En atención a su comunicación radicada bajo el consecutivo ${rad.numero} con asunto "${rad.asunto}", nos permitimos informar que...`;
+            document.getElementById('modal-respuesta').classList.remove('hidden');
+            document.getElementById('modal-respuesta').classList.add('flex');
+        }
+
+        function closeModalRespuesta() { document.getElementById('modal-respuesta').classList.add('hidden'); document.getElementById('modal-respuesta').classList.remove('flex'); }
+
+        document.getElementById('form-respuesta').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const radId = Number(document.getElementById('resp-rad-id').value), rad = state.radicados.find(r => r.id === radId);
+            if (!rad) return;
+            const texto = document.getElementById('resp-texto').value.trim(), firmante = document.getElementById('resp-firmante').value.trim(), cargo = document.getElementById('resp-cargo').value.trim(), incluirFirma = document.getElementById('resp-incluir-firma').checked;
+            const { jsPDF } = window.jspdf, doc = new jsPDF(), c = state.config;
+            if (c.logo_url) { try { doc.addImage(c.logo_url, 'PNG', 16, 12, 22, 22); } catch (_) {} }
+            doc.setFontSize(13); doc.setFont('helvetica', 'bold'); doc.text(c.nombre_entidad.toUpperCase(), 105, 18, { align: 'center' });
+            doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.text(`NIT: ${c.nit || ''} • ${c.ciudad || ''}`, 105, 24, { align: 'center' });
+            doc.line(16, 36, 194, 36);
+            doc.setFontSize(10); doc.text(`Fecha: ${new Date().toLocaleDateString('es-CO')}`, 16, 46);
+            doc.setFont('helvetica', 'bold'); doc.text(`Ref: Respuesta a Radicado N° ${rad.numero}`, 16, 54);
+            doc.setFont('helvetica', 'normal'); doc.text(`Señor(a): ${rad.remitente}`, 16, 66); doc.text(`Asunto: ${rad.asunto}`, 16, 73);
+            doc.text(doc.splitTextToSize(texto, 178), 16, 88);
+            if (incluirFirma && c.firma_url) { try { doc.addImage(c.firma_url, 'PNG', 16, 200, 48, 22); } catch (_) {} }
+            doc.setFont('helvetica', 'bold'); doc.text(firmante, 16, 228); doc.setFont('helvetica', 'normal'); doc.text(cargo, 16, 234);
+            doc.save(`Respuesta_${rad.numero}.pdf`);
+            const traza = ensureTraza(rad);
+            traza.push({ fecha: `${formatLocalDateISO(new Date())} ${new Date().toTimeString().slice(0, 5)}`, origen: rad.dependencia, destino: rad.remitente, accion: 'Respuesta Oficial Emitida (PDF)', usuario: firmante, observacion: `Oficio de respuesta proyectado y descargado por ${firmante} (${cargo}).` });
+            rad.estado = 'Respondido'; rad.respuesta_texto = texto; rad.destino_final = `Respondido por ${firmante}`; rad.trazabilidad = traza;
+            saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('radicados', { method: 'PATCH', query: `id=eq.${radId}`, body: { estado: 'Respondido', respuesta_texto: texto, destino_final: rad.destino_final, trazabilidad: rad.trazabilidad } }); } catch (_) {} }
+            await logAudit('RESPUESTA', `Oficio de respuesta oficial generado para ${rad.numero}`);
+            closeModalRespuesta(); refreshAllViews(); notify(`Oficio de respuesta generado para ${rad.numero}`);
+        });
+
+        function exportRadicadosExcel() {
+            const rows = getVisibleRadicados().map(r => { const v = calcularEstadoVencimientoRadicado(r); return { Radicado: r.numero, Fecha: r.fecha, Hora: r.hora, Tipo: r.tipo, Clasificacion_PQRSD: v.clasificacion, Plazo_Dias_Habiles: v.plazoHabiles, Fecha_Limite_Habil: v.fechaLimite, Estado_Vencimiento: v.etiqueta, Remitente: r.remitente, Asunto: r.asunto, Dependencia_Actual: r.dependencia, Serie_TRD: r.serie, Folios: r.folios, Estado: r.estado, Destino_Final: r.destino_final }; });
+            const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Radicados_Trazabilidad'); XLSX.writeFile(wb, `Reporte_Radicados_${state.vigenciaActiva}.xlsx`);
+        }
+
+        function actualizarSelectorCajasFUID(itemsOficina = []) {
+            const selCaja = document.getElementById('fuid-select-caja');
+            if (!selCaja) return;
+            const prev = selCaja.value;
+            const cajasUnicas = [...new Set(itemsOficina.map(u => String(u.caja || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            selCaja.innerHTML = `<option value="">Caja #...</option>` + cajasUnicas.map(c => `<option value="${escapeHtml(c)}">Caja ${escapeHtml(c)}</option>`).join('');
+            if (prev && cajasUnicas.includes(prev)) selCaja.value = prev;
+        }
+
+        function renderFuid() {
+            const depSel = document.getElementById('fuid-dependencia')?.value || '';
+            const tbody = document.getElementById('fuid-tbody');
+            if (!tbody) return;
+            const items = state.fuid.filter(u => !depSel || u.dependencia === depSel);
+            actualizarSelectorCajasFUID(items);
+            const ordenEl = document.getElementById('fuid-orden'); if (ordenEl) ordenEl.value = items.length + 1;
+            const cajasSet = new Set(); let totalCarpetas = 0, totalTomos = 0, totalFolios = 0;
+            items.forEach(u => {
+                if (u.caja) cajasSet.add(String(u.caja).trim());
+                if (u.carpeta) totalCarpetas++;
+                const tomoStr = String(u.tomo || '').trim();
+                if (tomoStr) {
+                    const tomoNum = Number(tomoStr);
+                    totalTomos += (Number.isFinite(tomoNum) && tomoNum > 0) ? tomoNum : 1;
+                }
+                totalFolios += Number(u.folios || 0);
+            });
+            document.getElementById('fuid-total-cajas').textContent = cajasSet.size;
+            document.getElementById('fuid-total-carpetas').textContent = totalCarpetas;
+            document.getElementById('fuid-total-tomos').textContent = totalTomos;
+            document.getElementById('fuid-total-folios').textContent = totalFolios;
+            tbody.innerHTML = items.length ? items.map((u, idx) => {
+                const codTrd = String(u.serie || '').split(' - ')[0] || '—';
+                const safeArchivoUrl = sanitizeUrl(u.archivo_url);
+                const archivoBtn = safeArchivoUrl
+                    ? `<button type="button" onclick="verDocumentoFUID(${Number(u.id)})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700" title="Ver PDF / Imagen"><i class="fas fa-file-pdf"></i></button>`
+                    : '';
+                return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-700">${escapeHtml(u.orden || (idx + 1))}</td><td class="py-2.5 px-3 font-mono text-blue-700 font-semibold">${escapeHtml(codTrd)}</td><td class="py-2.5 px-3"><p class="font-bold text-slate-800">${escapeHtml(u.asunto)}</p><p class="text-[10px] text-slate-500">${escapeHtml(u.serie || '')}</p></td><td class="py-2.5 px-3 whitespace-nowrap text-[11px]">${escapeHtml(u.fecha_ini || '')} <span class="text-slate-400">al</span> ${escapeHtml(u.fecha_fin || '')}</td><td class="py-2.5 px-3 text-center font-bold text-indigo-700">${escapeHtml(u.caja || '-')}</td><td class="py-2.5 px-3 text-center font-bold text-blue-700">${escapeHtml(u.carpeta || '-')}</td><td class="py-2.5 px-3 text-center">${escapeHtml(u.tomo || '-')}</td><td class="py-2.5 px-3 text-center font-bold text-emerald-700">${escapeHtml(u.folios || 1)}</td><td class="py-2.5 px-3">${escapeHtml(u.soporte || 'Papel')}</td><td class="py-2.5 px-3">${escapeHtml(u.frecuencia || 'Baja')}</td><td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">${archivoBtn}${canManageArchivo() ? `<button onclick="eliminarFuid(${Number(u.id)})" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600" title="Eliminar"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
+            }).join('') : `<tr><td colspan="11" class="py-8 text-center text-slate-400">No hay unidades documentales registradas para esta oficina.</td></tr>`;
+        }
+
+        document.getElementById('form-fuid').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-fuid'); btn.disabled = true;
+            try {
+                const dep = document.getElementById('fuid-dependencia').value;
+                const fileInput = document.getElementById('fuid-archivo');
+                let archivoUrl = scannedDataUrlFUID || (fileInput.files[0] ? await uploadFileToStorage(fileInput.files[0], 'fuid') : '');
+                const nuevo = { orden: parseInt(document.getElementById('fuid-orden').value) || 1, dependencia: dep, objeto: document.getElementById('fuid-objeto').value, serie: document.getElementById('fuid-serie').value, asunto: document.getElementById('fuid-asunto').value.trim(), fecha_ini: document.getElementById('fuid-fecha-ini').value, fecha_fin: document.getElementById('fuid-fecha-fin').value, caja: document.getElementById('fuid-caja').value.trim(), carpeta: document.getElementById('fuid-carpeta').value.trim(), tomo: document.getElementById('fuid-tomo').value.trim(), otro: document.getElementById('fuid-otro').value.trim(), folios: parseInt(document.getElementById('fuid-folios').value) || 1, soporte: document.getElementById('fuid-soporte').value, frecuencia: document.getElementById('fuid-frecuencia').value, notas: document.getElementById('fuid-notas').value.trim(), archivo_url: archivoUrl };
+                let saved = { id: Date.now(), ...nuevo };
+                if (state.cloudOnline) { try { const rows = await sbRest('fuid', { method: 'POST', body: nuevo }); if (Array.isArray(rows) && rows[0]) saved = rows[0]; } catch (_) {} }
+                state.fuid.push(saved); scannedDataUrlFUID = ''; saveLocalCache();
+                await logAudit('FUID', `Unidad registrada en ${dep}: ${nuevo.asunto} (Caja ${nuevo.caja || '-'}, Carp. ${nuevo.carpeta})`);
+                e.target.reset(); refreshAllViews(); notify('Unidad documental agregada al FUID');
+            } finally { btn.disabled = false; }
+        });
+
+        async function eliminarFuid(id) {
+            if (!confirm('¿Eliminar esta unidad documental del FUID?')) return;
+            state.fuid = state.fuid.filter(u => u.id !== id); saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('fuid', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {} }
+            refreshAllViews();
+        }
+
+        function exportFuidExcel() {
+            const depSel = document.getElementById('fuid-dependencia')?.value || '';
+            const items = state.fuid.filter(u => !depSel || u.dependencia === depSel);
+            const rows = items.map((u, i) => ({ N_Orden: u.orden || i + 1, Dependencia: u.dependencia, Objeto: u.objeto, Codigo_TRD: String(u.serie || '').split(' - ')[0], Serie_Subserie_Asunto: u.asunto, Fecha_Inicial: u.fecha_ini, Fecha_Final: u.fecha_fin, Caja: u.caja, Carpeta: u.carpeta, Tomo: u.tomo, Otro: u.otro, Folios: u.folios, Soporte: u.soporte, Frecuencia: u.frecuencia, Notas: u.notas }));
+            const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'FUID_AGN'); XLSX.writeFile(wb, `FUID_${(depSel || 'General').replace(/\s+/g, '_')}.xlsx`);
+        }
+
+        function exportFuidPDF() {
+            const depSel = document.getElementById('fuid-dependencia')?.value || 'Todas';
+            const items = state.fuid.filter(u => !document.getElementById('fuid-dependencia')?.value || u.dependencia === depSel);
+            const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape' });
+            doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.text('FORMATO ÚNICO DE INVENTARIO DOCUMENTAL — FUID (AGN)', 148, 14, { align: 'center' });
+            doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.text(`Entidad: ${state.config.nombre_entidad} | Oficina Productora: ${depSel}`, 14, 22);
+            doc.autoTable({ startY: 28, head: [['Orden', 'Código', 'Serie / Asunto', 'F. Ini', 'F. Fin', 'Caja', 'Carp.', 'Tomo', 'Folios', 'Soporte', 'Frec.', 'Notas']], body: items.map((u, i) => [u.orden || i + 1, String(u.serie || '').split(' - ')[0], u.asunto, u.fecha_ini, u.fecha_fin, u.caja, u.carpeta, u.tomo, u.folios, u.soporte, u.frecuencia, u.notas]), headStyles: { fillColor: [15, 23, 42] }, styles: { fontSize: 7.5 } });
+            doc.save(`FUID_${depSel.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        function abrirVentanaImpresionRotulos(titulo, bodyHtml, pageCss = 'size: letter portrait; margin: 6mm;') {
+            const win = window.open('', '_blank', 'width=950,height=780');
+            if (!win) {
+                notify('Habilite las ventanas emergentes en su navegador para imprimir los rótulos.', 'error');
+                return;
+            }
+            win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${escapeHtml(titulo)}</title>
+            <style>
+                * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+                body { margin: 0; padding: 12px; background: #e2e8f0; color: #0f172a; }
+                .no-print { margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; }
+                .btn-print { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+                .btn-close { background: #475569; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; margin-left: 6px; }
+                .sheet { background: #fff; width: 204mm; min-height: 266mm; margin: 0 auto 14px; padding: 4mm; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+                .grid-carpeta { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 62mm); gap: 3.5mm; }
+                .rotulo-carpeta { border: 1.5px solid #0f172a; display: flex; flex-direction: column; overflow: hidden; height: 62mm; }
+                .rc-head { display: flex; align-items: center; border-bottom: 1.5px solid #0f172a; padding: 2px 6px; min-height: 11mm; background: #f8fafc; }
+                .rc-logo { width: 14mm; height: 9mm; object-fit: contain; margin-right: 6px; }
+                .rc-title { flex: 1; text-align: center; font-size: 8.5px; font-weight: 800; line-height: 1.2; text-transform: uppercase; }
+                .rc-body { width: 100%; border-collapse: collapse; font-size: 7.6px; flex: 1; }
+                .rc-body td { border: 1px solid #475569; padding: 2px 4px; vertical-align: middle; }
+                .lbl { font-weight: 800; background: #f1f5f9; width: 27%; text-transform: uppercase; font-size: 7px; }
+                .rotulo-caja { border: 2px solid #0f172a; padding: 8mm; min-height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+                .box-head { display: flex; align-items: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
+                .box-logo { width: 28mm; height: 22mm; object-fit: contain; margin-right: 12px; }
+                .box-title { flex: 1; text-align: center; }
+                .box-title h1 { margin: 0; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+                .box-title p { margin: 4px 0 0; font-size: 11px; font-weight: bold; color: #334155; }
+                .box-num { border: 2.5px solid #0f172a; padding: 8px 18px; text-align: center; background: #f8fafc; min-width: 34mm; }
+                .box-num span { display: block; font-size: 10px; font-weight: 800; }
+                .box-num strong { display: block; font-size: 38px; line-height: 1; font-weight: 900; }
+                .box-meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px; }
+                .box-meta td { border: 1.5px solid #0f172a; padding: 6px 8px; }
+                .box-tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+                .box-tbl th { border: 1.5px solid #0f172a; background: #0f172a; color: #fff; padding: 5px; text-transform: uppercase; }
+                .box-tbl td { border: 1px solid #0f172a; padding: 5px 6px; vertical-align: middle; }
+                .box-tbl th { border: 1.5px solid #0f172a; background: #0f172a; color: #fff; padding: 5px; text-transform: uppercase; }
+                .box-tbl td { border: 1px solid #0f172a; padding: 5px 6px; vertical-align: middle; }
+                /* ---> PEGA AQUÍ EL CSS NUEVO (X300) <--- */
+                .x300-wrap { border: 2px solid #000; padding: 6mm 7mm; min-height: 256mm; display: flex; flex-direction: column; justify-content: space-between; color: #000; }
+                .x300-header { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9px; }
+                .x300-header td { border: 1.5px solid #000; padding: 3px 5px; text-align: center; vertical-align: middle; }
+                .x300-h-logo { width: 22%; }
+                .x300-h-empty { width: 12%; }
+                .x300-h-gray { background: #bfbfbf; font-weight: 900; font-size: 9.5px; letter-spacing: .3px; }
+                .x300-h-title { font-weight: 900; font-size: 9px; background: #fff; }
+                .x300-h-meta td { font-size: 7.5px; line-height: 1.25; }
+                .x300-fields { display: flex; flex-direction: column; gap: 7px; margin: 6px 0; }
+                .x300-row { display: flex; align-items: flex-end; gap: 6px; font-size: 11px; font-weight: 900; }
+                .x300-lbl { width: 24mm; flex-shrink: 0; }
+                .x300-lbl-auto { white-space: nowrap; }
+                .x300-line { flex: 1; border-bottom: 1.5px solid #000; min-height: 14px; font-weight: 700; font-size: 10.5px; padding: 0 4px 1px; }
+                .x300-center { text-align: center; }
+                .x300-row-split { gap: 18px; }
+                .x300-col-half { flex: 1; display: flex; align-items: flex-end; gap: 6px; }
+                .x300-row-triple { gap: 12px; }
+                .x300-col-third { flex: 1; display: flex; align-items: flex-end; gap: 5px; }
+                .x300-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                .x300-table th { border: 1.8px solid #000; padding: 4px; font-size: 9.5px; font-weight: 900; text-align: center; background: #fff; }
+                .x300-th-cod { width: 22%; }
+                .x300-th-asunto { width: 78%; }
+                .x300-table td { border: 1.2px solid #000; height: 22px; padding: 2px 6px; font-size: 9.5px; vertical-align: middle; }
+                .x300-td-cod { text-align: center; font-family: monospace; font-weight: 700; }
+                .x300-ubic-title { text-align: center; font-weight: 900; font-size: 11.5px; text-decoration: underline; margin: 14px 0 8px; }
+                .x300-footer-caja { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 16px; margin-bottom: 4px; }
+                .x300-footer-lbl { font-size: 15px; font-weight: 900; }
+                .x300-footer-val { width: 45mm; border-bottom: 2px solid #000; text-align: center; font-size: 20px; font-weight: 900; line-height: 1.1; }
+                /* ---> HASTA AQUÍ <--- */
+                @media print {
+
+                @media print {
+                    body { background: #fff; padding: 0; }
+                    .no-print { display: none !important; }
+                    .sheet { box-shadow: none; margin: 0; page-break-after: always; }
+                    @page { ${pageCss} }
+                }
+            </style></head><body>
+                <div class="no-print">
+                    <div><strong>${escapeHtml(titulo)}</strong></div>
+                    <div>
+                        <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+                        <button class="btn-close" onclick="window.close()">Cerrar</button>
+                    </div>
+                </div>
+                ${bodyHtml}
+            </body></html>`);
+            win.document.close();
+        }
+
+        function generarRotulosCarpetaFUID() {
+    const fuid = (state.fuid || []);
+    if (!fuid.length) {
+        notify('No hay registros en el FUID para generar rótulos de carpeta.', 'warning');
+        return;
+    }
+
+    const logoSrc = state.marca?.logoUrl || state.marca?.logo || '';
+    const htmlRotulos = fuid.map((r, idx) => {
+        const oficinaCod = escapeHtml(r.codigo_oficina || r.oficina_codigo || '');
+        const oficinaNom = escapeHtml(r.oficina_productora || r.oficina || r.dependencia || '');
+        const serieCod = escapeHtml(r.codigo_serie || r.serie_codigo || '');
+        const serieNom = escapeHtml(r.serie || r.nombre_serie || '');
+        const subserieCod = escapeHtml(r.codigo_subserie || r.subserie_codigo || '');
+        const subserieNom = escapeHtml(r.subserie || r.nombre_subserie || '');
+        const identificador = escapeHtml(r.identificador || r.codigo || r.numero_orden || (idx + 1));
+        const nombreExp = escapeHtml(r.nombre_expediente || r.descripcion || r.asunto || '');
+        const fechaIni = escapeHtml(r.fecha_inicial || r.fecha_ini || '');
+        const fechaFin = escapeHtml(r.fecha_final || r.fecha_fin || '');
+        const numCaja = escapeHtml(r.caja || r.numero_caja || '');
+        const numCarpeta = escapeHtml(r.carpeta || r.numero_carpeta || '');
+        const numFolios = escapeHtml(r.folios || r.numero_folios || '');
+        const numOrden = escapeHtml(r.numero_orden || r.orden || '');
+        const numTransf = escapeHtml(r.numero_transferencia || r.transferencia || '');
+
+        return `
+        <div class="rotulo-carpeta">
+            <table class="rc-table">
+                <tr class="rc-header">
+                    <td class="rc-logo">
+                        ${logoSrc ? `<img src="${escapeHtml(logoSrc)}" alt="Logo">` : ''}
+                    </td>
+                    <td class="rc-title" colspan="2">
+                        <div class="rc-title-main">RÓTULO PARA CARPETA DE ARCHIVO</div>
+                        <div class="rc-title-sub">GESTIÓN DOCUMENTAL</div>
+                    </td>
+                </tr>
+
+                <tr class="rc-section-row">
+                    <td class="rc-label">Oficina productora</td>
+                    <td class="rc-fields" colspan="2">
+                        <div class="rc-line-row"><span>Código:</span><span class="rc-line">${oficinaCod}</span></div>
+                        <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${oficinaNom}</span></div>
+                    </td>
+                </tr>
+
+                <tr class="rc-section-row">
+                    <td class="rc-label">Serie</td>
+                    <td class="rc-fields" colspan="2">
+                        <div class="rc-line-row"><span>Código:</span><span class="rc-line">${serieCod}</span></div>
+                        <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${serieNom}</span></div>
+                    </td>
+                </tr>
+
+                <tr class="rc-section-row">
+                    <td class="rc-label">Subserie</td>
+                    <td class="rc-fields" colspan="2">
+                        <div class="rc-line-row"><span>Código:</span><span class="rc-line">${subserieCod}</span></div>
+                        <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${subserieNom}</span></div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="rc-body-lines">
+                        <div class="rc-grid-2">
+                            <div class="rc-line-row"><span>Identificador:</span><span class="rc-line">${identificador}</span></div>
+                            <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${nombreExp}</span></div>
+                        </div>
+                        <div class="rc-grid-fechas">
+                            <span class="rc-bold-label">Fechas extremas:</span>
+                            <div class="rc-line-row"><span>Inicial:</span><span class="rc-line">${fechaIni}</span></div>
+                            <div class="rc-line-row"><span>Final:</span><span class="rc-line">${fechaFin}</span></div>
+                        </div>
+                        <div class="rc-grid-3">
+                            <div class="rc-line-row"><span>N° de caja:</span><span class="rc-line">${numCaja}</span></div>
+                            <div class="rc-line-row"><span>N° de carpeta:</span><span class="rc-line">${numCarpeta}</span></div>
+                            <div class="rc-line-row"><span>N° de folios:</span><span class="rc-line">${numFolios}</span></div>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="3" class="rc-transf-header">
+                        <div class="rc-transf-title">DATOS DE LA TRANSFERENCIA</div>
+                        <div class="rc-transf-sub">(Espacio exclusivo para diligenciar por el funcionario del Archivo Central)</div>
+                    </td>
+                </tr>
+
+                <tr class="rc-transf-cols">
+                    <td>No. de orden</td>
+                    <td>No. de caja</td>
+                    <td>No. de transferencia</td>
+                </tr>
+                <tr class="rc-transf-vals">
+                    <td>${numOrden}</td>
+                    <td>${numCaja}</td>
+                    <td>${numTransf}</td>
+                </tr>
+            </table>
+        </div>`;
+    }).join('');
+
+    const css = `
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 12px; background: #fff; color: #000; }
+        .rotulo-carpeta {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto 20px auto;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .rc-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1.5px solid #000;
+            font-size: 12px;
+        }
+        .rc-table td {
+            border: 1px solid #000;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+        .rc-logo {
+            width: 18%;
+            height: 78px;
+            text-align: center;
+        }
+        .rc-logo img {
+            max-width: 100%;
+            max-height: 68px;
+            object-fit: contain;
+        }
+        .rc-title {
+            text-align: center;
+        }
+        .rc-title-main {
+            font-size: 14px;
+            font-weight: normal;
+            margin-bottom: 14px;
+            letter-spacing: 0.3px;
+        }
+        .rc-title-sub {
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .rc-label {
+            width: 22%;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+        .rc-fields {
+            padding: 5px 8px;
+        }
+        .rc-line-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin: 3px 0;
+            white-space: nowrap;
+        }
+        .rc-line {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            min-height: 15px;
+            padding: 0 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rc-body-lines {
+            padding: 8px;
+        }
+        .rc-grid-2 {
+            display: grid;
+            grid-template-columns: 48% 50%;
+            gap: 2%;
+            margin-bottom: 6px;
+        }
+        .rc-grid-fechas {
+            display: grid;
+            grid-template-columns: 20% 38% 38%;
+            gap: 2%;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .rc-bold-label {
+            font-size: 12px;
+        }
+        .rc-grid-3 {
+            display: grid;
+            grid-template-columns: 32% 33% 31%;
+            gap: 2%;
+        }
+        .rc-transf-header {
+            background: #f2f2f2;
+            text-align: center;
+            padding: 4px 6px;
+        }
+        .rc-transf-title {
+            font-size: 12px;
+            letter-spacing: 0.2px;
+        }
+        .rc-transf-sub {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        .rc-transf-cols td {
+            text-align: center;
+            font-size: 11px;
+            padding: 3px 6px;
+            width: 33.33%;
+        }
+        .rc-transf-vals td {
+            height: 28px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        @media print {
+            body { margin: 0; }
+            .no-print { display: none !important; }
+            .rotulo-carpeta { margin: 0 auto 14px auto; }
+        }
+    `;
+
+    abrirVentanaImpresionRotulos('Rótulos de Carpeta - Gestión Documental', css, htmlRotulos);
+}
+
+        function generarRotulosCajaFUID() {
+            const depSel = document.getElementById('fuid-dependencia')?.value || '';
+            const cajaSel = document.getElementById('fuid-select-caja')?.value || '';
+            if (!cajaSel) {
+                notify('Seleccione primero una Caja en el selector.', 'error');
+                return;
+            }
+            const items = state.fuid.filter(u => (!depSel || u.dependencia === depSel) && String(u.caja || '').trim() === String(cajaSel).trim());
+            if (!items.length) {
+                notify(`No se encontraron carpetas en la Caja ${cajaSel}.`, 'error');
+                return;
+            }
+
+            const c = state.config || {};
+            const safeLogo = sanitizeUrl(c.logo_url);
+            const entidad = escapeHtml((c.nombre_entidad || 'ENTIDAD').toUpperCase());
+            const seccion = escapeHtml(depSel || items[0].dependencia || '');
+            const fechaHoy = escapeHtml(new Date().toLocaleDateString('es-CO'));
+            const logoImg = safeLogo ? `<img src="${escapeHtml(safeLogo)}" style="max-width:22mm;max-height:15mm;object-fit:contain;display:block;margin:0 auto 2px;" alt="Logo">` : '';
+
+            // Extraer serie / subserie predominante de la caja
+            const rawSerie = String(items[0].serie || '');
+            const seriePartes = rawSerie.includes(' - ') ? rawSerie.split(' - ').slice(1).join(' - ').split('/') : [rawSerie];
+            const serieNombre = escapeHtml((seriePartes[0] || '').trim());
+            const subserieNombre = escapeHtml((seriePartes[1] || '').trim());
+
+            // Fechas extremas globales de la caja
+            const fechasIni = items.map(u => String(u.fecha_ini || '').trim()).filter(Boolean).sort();
+            const fechasFin = items.map(u => String(u.fecha_fin || '').trim()).filter(Boolean).sort();
+            const fIniGlobal = escapeHtml(fechasIni[0] || '');
+            const fFinGlobal = escapeHtml(fechasFin[fechasFin.length - 1] || '');
+
+            // Construir tabla de 14 filas fijas (como el modelo)
+            const totalFilas = Math.max(14, items.length);
+            let filasHtml = '';
+            for (let i = 0; i < totalFilas; i++) {
+                const u = items[i];
+                if (u) {
+                    const cod = escapeHtml(String(u.serie || '').split(' - ')[0] || '');
+                    const asunto = escapeHtml(u.asunto || '');
+                    filasHtml += `<tr><td class="x300-td-cod">${cod}</td><td class="x300-td-asunto">${asunto}</td></tr>`;
+                } else {
+                    filasHtml += `<tr><td class="x300-td-cod">&nbsp;</td><td class="x300-td-asunto">&nbsp;</td></tr>`;
+                }
+            }
+
+            const html = `
+            <div class="sheet">
+                <div class="x300-wrap">
+                    <!-- ENCABEZADO CONTROL DOCUMENTAL -->
+                    <table class="x300-header">
+                        <tr>
+                            <td rowspan="4" class="x300-h-logo">
+                                ${logoImg}
+                                <div style="font-size:6.5px;font-weight:800;text-align:center;line-height:1.15;">${entidad}</div>
+                            </td>
+                            <td colspan="4" class="x300-h-gray">MANUAL DE PROCESOS Y PROCEDIMIENTOS</td>
+                            <td rowspan="4" class="x300-h-empty"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="x300-h-gray">DOC - GESTIÓN DOCUMENTAL</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="x300-h-title">Formato: RÓTULO DE CAJA DE ARCHIVO CAJA X300</td>
+                        </tr>
+                        <tr class="x300-h-meta">
+                            <td><strong>Código:</strong><br>DOC.PR.05.F.05</td>
+                            <td><strong>Versión:</strong><br>4</td>
+                            <td><strong>Fecha:</strong><br>${fechaHoy}</td>
+                            <td><strong>Página:</strong><br>1 de 1</td>
+                        </tr>
+                    </table>
+
+                    <!-- BLOQUE DE IDENTIFICACIÓN CON LÍNEAS -->
+                    <div class="x300-fields">
+                        <div class="x300-row"><span class="x300-lbl">FONDO:</span><span class="x300-line">${entidad}</span></div>
+                        <div class="x300-row"><span class="x300-lbl">SECCIÓN:</span><span class="x300-line">${seccion}</span></div>
+                        <div class="x300-row"><span class="x300-lbl">SUBSECCIÓN:</span><span class="x300-line"></span></div>
+                        <div class="x300-row"><span class="x300-lbl">SERIE:</span><span class="x300-line">${serieNombre}</span></div>
+                        <div class="x300-row"><span class="x300-lbl">SUBSERIE:</span><span class="x300-line">${subserieNombre}</span></div>
+                        <div class="x300-row x300-row-split">
+                            <div class="x300-col-half"><span class="x300-lbl-auto">No. DE CAJA:</span><span class="x300-line x300-center">${escapeHtml(cajaSel)}</span></div>
+                            <div class="x300-col-half"><span class="x300-lbl-auto">No. DE CARPETAS:</span><span class="x300-line x300-center">${items.length}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- TABLA CENTRAL -->
+                    <table class="x300-table">
+                        <thead>
+                            <tr>
+                                <th class="x300-th-cod">CÓDIGO<br>SERIE/SUBS.</th>
+                                <th class="x300-th-asunto">ASUNTO</th>
+                            </tr>
+                        </thead>
+                        <tbody>${filasHtml}</tbody>
+                    </table>
+
+                    <!-- FECHAS EXTREMAS -->
+                    <div class="x300-row x300-row-split" style="margin-top:12px;">
+                        <div class="x300-col-half"><span class="x300-lbl-auto">FECHA INICIAL:</span><span class="x300-line x300-center">${fIniGlobal}</span></div>
+                        <div class="x300-col-half"><span class="x300-lbl-auto">FECHA FINAL:</span><span class="x300-line x300-center">${fFinGlobal}</span></div>
+                    </div>
+
+                    <!-- UBICACIÓN ARCHIVO CENTRAL -->
+                    <div class="x300-ubic-title">UBICACIÓN ARCHIVO CENTRAL</div>
+                    <div class="x300-fields">
+                        <div class="x300-row"><span class="x300-lbl">DEPÓSITO:</span><span class="x300-line"></span></div>
+                        <div class="x300-row x300-row-triple">
+                            <div class="x300-col-third"><span class="x300-lbl-auto">MÓDULO:</span><span class="x300-line"></span></div>
+                            <div class="x300-col-third"><span class="x300-lbl-auto">ESTANTE:</span><span class="x300-line"></span></div>
+                            <div class="x300-col-third"><span class="x300-lbl-auto">ENTREPAÑO:</span><span class="x300-line"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- No. CAJA FINAL -->
+                    <div class="x300-footer-caja">
+                        <span class="x300-footer-lbl">No. CAJA:</span>
+                        <span class="x300-footer-val">${escapeHtml(cajaSel)}</span>
+                    </div>
+                </div>
+            </div>`;
+
+            abrirVentanaImpresionRotulos(`Rótulo Caja ${cajaSel} — ${depSel || 'FUID'}`, html);
+        }
+
+
+        let streamEscanerFUID = null;
+        async function abrirEscanerFUID() {
+            const modal = document.getElementById('modal-escaner-fuid');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            const video = document.getElementById('video-escaner-fuid'), canvas = document.getElementById('canvas-escaner-fuid');
+            video.classList.remove('hidden'); canvas.classList.add('hidden');
+            document.getElementById('btn-capturar-scan').classList.remove('hidden');
+            document.getElementById('btn-reintentar-scan').classList.add('hidden');
+            document.getElementById('btn-confirmar-scan').classList.add('hidden');
+            try { streamEscanerFUID = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); video.srcObject = streamEscanerFUID; }
+            catch (_) { notify('No se pudo acceder a la cámara.', 'error'); cerrarEscanerFUID(); }
+        }
+        function capturarPaginaEscaner() {
+            const video = document.getElementById('video-escaner-fuid'), canvas = document.getElementById('canvas-escaner-fuid');
+            canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            video.classList.add('hidden'); canvas.classList.remove('hidden');
+            document.getElementById('btn-capturar-scan').classList.add('hidden');
+            document.getElementById('btn-reintentar-scan').classList.remove('hidden');
+            document.getElementById('btn-confirmar-scan').classList.remove('hidden');
+        }
+        function reintentarEscaner() {
+            document.getElementById('video-escaner-fuid').classList.remove('hidden');
+            document.getElementById('canvas-escaner-fuid').classList.add('hidden');
+            document.getElementById('btn-capturar-scan').classList.remove('hidden');
+            document.getElementById('btn-reintentar-scan').classList.add('hidden');
+            document.getElementById('btn-confirmar-scan').classList.add('hidden');
+        }
+        function confirmarCapturaEscaner() {
+            scannedDataUrlFUID = document.getElementById('canvas-escaner-fuid').toDataURL('image/jpeg', 0.82);
+            cerrarEscanerFUID(); notify('Documento escaneado y listo para adjuntar al FUID.');
+        }
+        function cerrarEscanerFUID() {
+            if (streamEscanerFUID) { streamEscanerFUID.getTracks().forEach(t => t.stop()); streamEscanerFUID = null; }
+            const modal = document.getElementById('modal-escaner-fuid'); modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        function renderPrestamos() {
+            const tbody = document.getElementById('prestamos-tbody');
+            if (!tbody) return;
+            const rows = getVisiblePrestamos();
+            tbody.innerHTML = rows.length ? rows.map(p => `<tr class="hover:bg-slate-50"><td class="py-3 px-3 font-mono font-bold text-slate-700">${escapeHtml(p.orden || '-')}</td><td class="py-3 px-3"><p class="font-bold text-slate-800">${escapeHtml(p.asunto || '')}</p><p class="text-[10px] text-slate-500">${escapeHtml(p.serie || '')}</p></td><td class="py-3 px-3"><p class="font-semibold text-slate-700">${escapeHtml(p.dependencia || '')}</p><p class="text-[10px] text-slate-500">${escapeHtml(p.solicitante || '')}</p></td><td class="py-3 px-3">${escapeHtml(p.folios || 1)} fol.</td><td class="py-3 px-3">${escapeHtml(p.fecha_sol || '')}</td><td class="py-3 px-3 font-mono text-[11px]">${escapeHtml(p.ubicacion || '—')}</td><td class="py-3 px-3">${escapeHtml(p.fecha_dev || '')}</td><td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${p.estado === 'Devuelto' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(p.estado || 'Prestado')}</span></td><td class="py-3 px-3 text-right"><button onclick="openModalGestionPrestamo(${p.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">Gestionar</button></td></tr>`).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">No hay préstamos o consultas registradas.</td></tr>`;
+        }
+
+        document.getElementById('form-prestamo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ubicacion = `B:${document.getElementById('prest-bod').value || '-'} C:${document.getElementById('prest-cuer').value || '-'} T:${document.getElementById('prest-torre').value || '-'} P:${document.getElementById('prest-piso').value || '-'} Caja:${document.getElementById('prest-caja-topo').value || '-'}`;
+            const fDesde = parseInt(document.getElementById('prest-folio-desde').value) || 1, fHasta = parseInt(document.getElementById('prest-folio-hasta').value) || 1;
+            const nuevo = { orden: document.getElementById('prest-orden').value, dependencia: document.getElementById('prest-dep').value, solicitante: document.getElementById('prest-solicitante').value.trim(), fecha_sol: document.getElementById('prest-fecha-sol').value, serie: document.getElementById('prest-doc-carpeta').value.trim(), asunto: document.getElementById('prest-asunto').value.trim(), ubicacion, folios: Math.max(1, fHasta - fDesde + 1), fecha_dev: document.getElementById('prest-fecha-dev').value, estado: 'Prestado' };
+            let saved = { id: Date.now(), ...nuevo };
+            if (state.cloudOnline) { try { const rows = await sbRest('prestamos', { method: 'POST', body: nuevo }); if (Array.isArray(rows) && rows[0]) saved = rows[0]; } catch (_) {} }
+            state.prestamos.unshift(saved); saveLocalCache();
+            await logAudit('PRÉSTAMOS', `Préstamo #${nuevo.orden}: ${nuevo.asunto} solicitado por ${nuevo.solicitante}`);
+            e.target.reset(); refreshAllViews(); notify(`Préstamo #${nuevo.orden} registrado`);
+        });
+
+        function openModalGestionPrestamo(id) {
+            const p = state.prestamos.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('edit-prest-id').value = p.id;
+            document.getElementById('modal-prest-sub').textContent = `Orden #${p.orden} • ${p.asunto}`;
+            document.getElementById('edit-prest-estado').value = p.estado || 'Prestado';
+            document.getElementById('edit-prest-ubicacion').value = p.ubicacion || '';
+            document.getElementById('modal-gestion-prestamo').classList.remove('hidden');
+            document.getElementById('modal-gestion-prestamo').classList.add('flex');
+        }
+        function closeModalGestionPrestamo() { document.getElementById('modal-gestion-prestamo').classList.add('hidden'); document.getElementById('modal-gestion-prestamo').classList.remove('flex'); }
+
+        document.getElementById('form-gestion-prestamo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('edit-prest-id').value), p = state.prestamos.find(x => x.id === id);
+            if (!p) return;
+            p.estado = document.getElementById('edit-prest-estado').value;
+            p.ubicacion = document.getElementById('edit-prest-ubicacion').value.trim();
+            if (document.getElementById('edit-prest-fecha-real').value) p.fecha_dev = document.getElementById('edit-prest-fecha-real').value;
+            saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('prestamos', { method: 'PATCH', query: `id=eq.${id}`, body: { estado: p.estado, ubicacion: p.ubicacion, fecha_dev: p.fecha_dev } }); } catch (_) {} }
+            closeModalGestionPrestamo(); refreshAllViews(); notify('Préstamo actualizado');
+        });
+
+        function exportPrestamosExcel() { const ws = XLSX.utils.json_to_sheet(getVisiblePrestamos()), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Prestamos'); XLSX.writeFile(wb, `Control_Prestamos_${state.vigenciaActiva}.xlsx`); }
+        function exportPrestamosPDF() {
+            const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape' });
+            doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.text('CONTROL DE CONSULTA, PRÉSTAMO Y DEVOLUCIÓN', 148, 14, { align: 'center' });
+            doc.autoTable({ startY: 22, head: [['Orden', 'Expediente', 'Dependencia', 'Solicitante', 'Fecha Sol.', 'Ubicación', 'Devolución', 'Estado']], body: getVisiblePrestamos().map(p => [p.orden, p.asunto, p.dependencia, p.solicitante, p.fecha_sol, p.ubicacion, p.fecha_dev, p.estado]), headStyles: { fillColor: [15, 23, 42] }, styles: { fontSize: 8 } });
+            doc.save(`Planilla_Prestamos_${state.vigenciaActiva}.pdf`);
+        }
+
+        function cambiarNivelTrd(modo) {
+            trdModoRegistro = modo; trdNivelActual = modo === 'SUBSERIE' ? 'SUBSERIE' : 'SERIE';
+            const btns = { SERIE_SIMPLE: 'btn-nivel-serie-simple', SERIE_COMPLEJA: 'btn-nivel-serie-compleja', SUBSERIE: 'btn-nivel-subserie' };
+            Object.entries(btns).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.className = k === modo ? 'px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition' : 'px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold transition'; });
+            document.getElementById('wrap-serie-padre').classList.toggle('hidden', modo !== 'SUBSERIE');
+            document.getElementById('trd-bloque-acciones').classList.toggle('hidden', modo === 'SERIE_COMPLEJA');
+            document.getElementById('lbl-trd-codigo').textContent = modo === 'SUBSERIE' ? 'Cód. Subserie *' : (modo === 'SERIE_COMPLEJA' ? 'Cód. Serie Compleja *' : 'Cód. Serie Simple *');
+            document.getElementById('lbl-trd-nombre').textContent = modo === 'SUBSERIE' ? 'Nombre Subserie *' : (modo === 'SERIE_COMPLEJA' ? 'Nombre Serie Compleja *' : 'Nombre Serie Simple *');
+            document.getElementById('btn-guardar-trd').innerHTML = `<i class="fas fa-save"></i> Guardar ${modo === 'SUBSERIE' ? 'Subserie' : (modo === 'SERIE_COMPLEJA' ? 'Serie Compleja' : 'Serie Simple')} en TRD`;
+            actualizarSelectSeriesPadre(); actualizarPreviewCodigoTrd();
+        }
+
+        function actualizarSelectSeriesPadre() {
+            const sel = document.getElementById('trd-serie-padre');
+            if (!sel) return;
+            const series = trdDataJerarquica.filter(i => i.tipo === 'SERIE');
+            sel.innerHTML = series.length ? series.map(s => `<option value="${s.id}">${escapeHtml(s.codigoCompleto || s.codigo)} - ${escapeHtml(s.nombre)}</option>`).join('') : `<option value="">-- Cree primero una Serie Compleja --</option>`;
+        }
+
+        function actualizarPreviewCodigoTrd() {
+            const codOfi = (document.getElementById('trd-cod-oficina')?.value || '').trim();
+            const cod = (document.getElementById('trd-codigo')?.value || '').trim();
+            let preview = codOfi && cod ? `${codOfi}-${cod}` : (cod || codOfi || '—');
+            if (trdModoRegistro === 'SUBSERIE') {
+                const padre = trdDataJerarquica.find(s => String(s.id) === String(document.getElementById('trd-serie-padre')?.value));
+                if (padre) preview = `${padre.codigoCompleto || padre.codigo}.${cod || '01'}`;
+            }
+            const el = document.getElementById('trd-preview-codigo'); if (el) el.textContent = preview;
+        }
+
+        function agregarInputTipoDocumental(valor = '') {
+            const cont = document.getElementById('trd-tipos-doc-container');
+            if (!cont) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-1.5';
+            wrap.innerHTML = `<input type="text" value="${escapeHtml(valor)}" placeholder="Ej: Resolución / Acta" class="trd-tipo-doc-input flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs outline-none"><button type="button" onclick="this.parentElement.remove()" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">&times;</button>`;
+            cont.appendChild(wrap);
+        }
+
+        function initTiposDocContainer() {
+            const cont = document.getElementById('trd-tipos-doc-container');
+            if (cont && cont.children.length === 0) {
+                agregarInputTipoDocumental('');
+            }
+        }
+
+        document.getElementById('form-trd-jerarquica').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const dep = document.getElementById('trd-dep').value;
+    const codOficina = document.getElementById('trd-cod-oficina').value.trim();
+    const codigo = document.getElementById('trd-codigo').value.trim();
+    const nombre = document.getElementById('trd-nombre').value.trim();
+    const codigoCompleto = document.getElementById('trd-preview-codigo').textContent;
+    const serieId = trdModoRegistro === 'SUBSERIE' ? (document.getElementById('trd-serie-padre').value || null) : null;
+    const esCompleja = trdModoRegistro === 'SERIE_COMPLEJA';
+    const tiposDoc = esCompleja ? [] : Array.from(document.querySelectorAll('.trd-tipo-doc-input')).map(i => i.value.trim()).filter(Boolean);
+    const ag = esCompleja ? 0 : (parseInt(document.getElementById('trd-ag').value) || 0);
+    const ac = esCompleja ? 0 : (parseInt(document.getElementById('trd-ac').value) || 0);
+    const disposicion = esCompleja ? '' : document.getElementById('trd-disposicion').value;
+    const procedimiento = esCompleja ? '' : document.getElementById('trd-procedimiento').value.trim();
+    const dbRow = {
+        tipo: trdNivelActual,
+        serie_id: serieId ? Number(serieId) : null,
+        dependencia: dep,
+        cod_oficina: codOficina,
+        codigo,
+        codigo_completo: codigoCompleto,
+        nombre,
+        ag,
+        ac,
+        disposicion,
+        tipos_documentales: tiposDoc,
+        procedimiento
+    };
+
+                    let savedId = Date.now();
+    if (state.cloudOnline) {
+        try {
+            const rows = await sbRest('trd', { method: 'POST', body: dbRow });
+            if (Array.isArray(rows) && rows[0]?.id) {
+                savedId = rows[0].id;
+            }
+        } catch (err) {
+            notify('Error SQL al guardar TRD: ' + (err?.message || 'desconocido'), 'error');
+            return;
+        }
+    }
+
+    trdDataJerarquica.push({
+        id: savedId,
+        tipo: trdNivelActual,
+        esCompleja,
+        serieId,
+        dependencia: dep,
+        codOficina,
+        codigo,
+        codigoCompleto,
+        nombre,
+        sopOriginal: document.getElementById('trd-sop-original').checked,
+        sopCopia: document.getElementById('trd-sop-copia').checked,
+        sopElectronico: document.getElementById('trd-sop-electronico').checked,
+        ag,
+        ac,
+        disposicion,
+        tiposDocumentales: tiposDoc,
+        procedimiento
+    });
+    saveLocalCache();
+    document.getElementById('trd-codigo').value = '';
+    document.getElementById('trd-nombre').value = '';
+    document.getElementById('trd-procedimiento').value = '';
+    document.getElementById('trd-tipos-doc-container').innerHTML = '';
+    initTiposDocContainer();
+    refreshAllViews();
+    notify(state.cloudOnline ? 'Registro guardado en Supabase (TRD)' : 'Registro guardado en modo local (TRD)');
+});
+
+
+        function renderTrd() {
+            const fDep = document.getElementById('trd-filter-dep')?.value || '';
+            const tbody = document.getElementById('trd-tbody');
+            if (!tbody) return;
+            const items = trdDataJerarquica.filter(i => !fDep || i.dependencia === fDep);
+            document.getElementById('trd-count-badge').textContent = `${items.length} registros TRD`;
+            tbody.innerHTML = items.length ? items.map(i => `<tr class="hover:bg-slate-50 ${i.tipo === 'SERIE' ? 'bg-slate-50/70 font-semibold' : ''}"><td class="py-2 px-2.5 border-r border-slate-200">${escapeHtml(i.dependencia)}</td><td class="py-2 px-2 text-center font-mono border-r border-slate-200">${escapeHtml(i.tipo === 'SERIE' ? i.codigo : '')}</td><td class="py-2 px-2 text-center font-mono border-r border-slate-200">${escapeHtml(i.tipo === 'SUBSERIE' ? i.codigo : '')}</td><td class="py-2 px-3 border-r border-slate-200">${i.tipo === 'SUBSERIE' ? '↳ ' : ''}${escapeHtml(i.nombre)}${Array.isArray(i.tiposDocumentales) && i.tiposDocumentales.length ? `<div class="text-[10px] font-normal text-slate-500 mt-1">${i.tiposDocumentales.map(t => `• ${escapeHtml(t)}`).join('<br>')}</div>` : ''}</td><td class="py-2 px-1.5 text-center border-r border-slate-200">${i.sopOriginal ? 'X' : ''}</td><td class="py-2 px-1.5 text-center border-r border-slate-200">${i.sopCopia ? 'X' : ''}</td><td class="py-2 px-1.5 text-center border-r border-slate-200">${i.sopElectronico ? 'X' : ''}</td><td class="py-2 px-2 text-center border-r border-slate-200">${i.esCompleja ? '—' : escapeHtml(i.ag)}</td><td class="py-2 px-2 text-center border-r border-slate-200">${i.esCompleja ? '—' : escapeHtml(i.ac)}</td><td class="py-2 px-2 text-center font-bold border-r border-slate-200">${i.esCompleja ? '—' : escapeHtml(i.disposicion)}</td><td class="py-2 px-3 text-[11px] font-normal border-r border-slate-200">${escapeHtml(i.procedimiento || '')}</td><td class="py-2 px-2 text-right">${canManageArchivo() ? `<button onclick="eliminarTrd(${i.id})" class="px-2 py-1 rounded bg-red-50 text-red-600"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`).join('') : `<tr><td colspan="12" class="py-8 text-center text-slate-400">Sin series o subseries TRD registradas.</td></tr>`;
+        }
+
+        async function eliminarTrd(id) {
+            if (!confirm('¿Eliminar este registro de la TRD?')) return;
+            trdDataJerarquica = trdDataJerarquica.filter(i => i.id !== id && String(i.serieId) !== String(id));
+            saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('trd', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {} }
+            refreshAllViews();
+        }
+
+        function descargarPlantillaTRDExcel() {
+            const rows = [{ Dependencia: 'Dirección General', Cod_Oficina: '100.01', Tipo: 'SERIE', Codigo: '01', Nombre: 'ACTAS', AG: 2, AC: 8, Disposicion: 'CT', Tipos_Documentales: 'Acta de Comité; Orden del Día', Procedimiento: 'Conservación total por valor histórico' }];
+            const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_TRD'); XLSX.writeFile(wb, 'Plantilla_TRD_SGD.xlsx');
+        }
+
+        async function importarTRDExcel(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const data = await file.arrayBuffer(), wb = XLSX.read(data), ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws);
+            let importados = 0, errores = 0;
+            const seriesByKey = new Map();
+            trdDataJerarquica.filter(t => t.tipo === 'SERIE').forEach(s => {
+                seriesByKey.set(`${String(s.dependencia || '').trim().toUpperCase()}|${String(s.codigo || '').trim().toUpperCase()}`, s.id);
+                seriesByKey.set(String(s.codigo || '').trim().toUpperCase(), s.id);
+            });
+
+            for (const r of rows) {
+                const dep = String(r.Dependencia || state.dependencias[0] || 'Todas las Dependencias').trim();
+                const codOfi = String(r.Cod_Oficina || '').trim();
+                const tipo = String(r.Tipo || 'SERIE').trim().toUpperCase() === 'SUBSERIE' ? 'SUBSERIE' : 'SERIE';
+                const codigo = String(r.Codigo || '').trim();
+                const nombre = String(r.Nombre || '').trim();
+                if (!codigo || !nombre) continue;
+
+                const ag = Number(r.AG ?? 2) || 0;
+                const ac = Number(r.AC ?? 8) || 0;
+                const disposicion = String(r.Disposicion || 'CT').trim().toUpperCase();
+                const procedimiento = String(r.Procedimiento || '').trim();
+                const tiposDoc = String(r.Tipos_Documentales || '').split(/[;,]/).map(s => s.trim()).filter(Boolean);
+                const codigoCompleto = codOfi ? `${codOfi}-${codigo}` : codigo;
+
+                let serieId = null;
+                if (tipo === 'SUBSERIE') {
+                    const codPadre = String(r.Cod_Serie_Padre || codigo.split('.')[0] || '').trim().toUpperCase();
+                    serieId = seriesByKey.get(`${dep.toUpperCase()}|${codPadre}`) || seriesByKey.get(codPadre) || null;
+                }
+
+                const dbRow = { tipo, serie_id: serieId ? Number(serieId) : null, dependencia: dep, cod_oficina: codOfi, codigo, codigo_completo: codigoCompleto, nombre, ag, ac, disposicion, tipos_documentales: tiposDoc, procedimiento };
+                let savedId = Date.now() + Math.floor(Math.random() * 10000);
+                if (state.cloudOnline) {
+                    try {
+                        const res = await sbRest('trd', { method: 'POST', body: dbRow });
+                        if (Array.isArray(res) && res[0]?.id) savedId = res[0].id;
+                    } catch (_) { errores++; }
+                }
+                const esCompleja = tipo === 'SERIE' && (!disposicion || (ag === 0 && ac === 0 && !procedimiento));
+                trdDataJerarquica.push({ id: savedId, tipo, esCompleja, serieId, dependencia: dep, codOficina: codOfi, codigo, codigoCompleto, nombre, sopOriginal: true, sopCopia: false, sopElectronico: false, ag, ac, disposicion, tiposDocumentales: tiposDoc, procedimiento });
+                if (tipo === 'SERIE') {
+                    seriesByKey.set(`${dep.toUpperCase()}|${codigo.toUpperCase()}`, savedId);
+                    seriesByKey.set(codigo.toUpperCase(), savedId);
+                }
+                importados++;
+            }
+            saveLocalCache(); refreshAllViews();
+            notify(errores ? `${importados} filas importadas (${errores} no sincronizaron con SQL).` : `${importados} registros TRD importados correctamente.`, errores ? 'info' : 'success');
+            e.target.value = '';
+        }
+
+        function exportTrdPDF() {
+            const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape' });
+            doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.text('TABLAS DE RETENCIÓN DOCUMENTAL (TRD) — ACUERDO 004', 148, 14, { align: 'center' });
+            doc.autoTable({ startY: 22, head: [['Dependencia', 'Código', 'Serie / Subserie', 'AG', 'AC', 'Disp.', 'Procedimiento']], body: trdDataJerarquica.map(i => [i.dependencia, i.codigoCompleto || i.codigo, `${i.tipo === 'SUBSERIE' ? '  ↳ ' : ''}${i.nombre}`, i.esCompleja ? '—' : i.ag, i.esCompleja ? '—' : i.ac, i.esCompleja ? '—' : i.disposicion, i.procedimiento || '']), headStyles: { fillColor: [15, 23, 42] }, styles: { fontSize: 8 } });
+            doc.save(`TRD_${state.vigenciaActiva}.pdf`);
+        }
+
+        function renderUsuariosYDeps() {
+            document.getElementById('dep-count-badge').textContent = `${state.dependencias.length} áreas`;
+            document.getElementById('lista-dependencias').innerHTML = state.dependencias.length ? state.dependencias.map((d, idx) => `<li class="py-2 flex items-center justify-between gap-2"><span class="font-semibold text-slate-700">${escapeHtml(d)}</span><button type="button" onclick="eliminarDependencia(${idx})" class="text-red-500 hover:text-red-700 px-2"><i class="fas fa-trash"></i></button></li>`).join('') : `<li class="py-4 text-center text-slate-400">Sin áreas registradas.</li>`;
+            document.getElementById('usuarios-tbody').innerHTML = state.usuarios.map(u => {
+                const mods = getUserAllowedModules(u);
+                return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(u.nombre)}</td><td class="py-2.5 px-3 font-mono">${escapeHtml(u.username)}</td><td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${escapeHtml(u.rol)}</span></td><td class="py-2.5 px-3">${escapeHtml(u.dependencia || '—')}</td><td class="py-2.5 px-3 text-[11px] text-slate-600">${mods.length} módulo(s)</td><td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1"><button onclick="openModalEditarPermisos(${u.id})" class="px-2.5 py-1 rounded bg-blue-50 text-blue-700 font-bold">Permisos</button>${String(u.username).toLowerCase() !== 'admin' ? `<button onclick="eliminarUsuario(${u.id})" class="px-2 py-1 rounded bg-red-50 text-red-600"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
+            }).join('');
+        }
+
+        document.getElementById('form-add-dep').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('new-dep-name').value.trim();
+            if (val && !state.dependencias.includes(val)) { state.dependencias.push(val); saveLocalCache(); refreshAllViews(); notify(`Área "${val}" agregada`); }
+            e.target.reset();
+        });
+
+        function eliminarDependencia(idx) {
+            if (!confirm('¿Eliminar esta oficina productora?')) return;
+            state.dependencias.splice(idx, 1); saveLocalCache(); refreshAllViews();
+        }
+
+        document.getElementById('form-add-user').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const modulos = getSelectedModulesFromContainer('create-modulos-grid');
+            const nuevo = { nombre: document.getElementById('usr-nombre').value.trim(), username: document.getElementById('usr-username').value.trim(), password: document.getElementById('usr-pass').value.trim(), rol: document.getElementById('usr-rol').value, dependencia: document.getElementById('usr-dep').value, modulos };
+            let saved = { id: Date.now(), ...nuevo };
+            if (state.cloudOnline) { try { const rows = await sbRest('usuarios', { method: 'POST', body: nuevo }); if (Array.isArray(rows) && rows[0]) saved = normalizeUserRow(rows[0]); } catch (err) { notify('Error SQL al crear usuario: ' + err.message, 'error'); } }
+            state.usuarios.push(saved); saveLocalCache();
+            e.target.reset(); preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
+            refreshAllViews(); notify(`Usuario ${nuevo.username} creado`);
+        });
+
+        function openModalEditarPermisos(userId) {
+            const u = state.usuarios.find(x => x.id === userId);
+            if (!u) return;
+            document.getElementById('edit-perm-user-id').value = u.id;
+            document.getElementById('modal-perm-sub').textContent = `${u.nombre} (${u.username})`;
+            document.getElementById('edit-perm-rol').value = u.rol || 'OFICINA';
+            document.getElementById('edit-perm-dep').value = u.dependencia || '';
+            renderModuleCheckboxes('edit-modulos-grid', getUserAllowedModules(u));
+            document.getElementById('modal-editar-permisos').classList.remove('hidden');
+            document.getElementById('modal-editar-permisos').classList.add('flex');
+        }
+        function closeModalEditarPermisos() { document.getElementById('modal-editar-permisos').classList.add('hidden'); document.getElementById('modal-editar-permisos').classList.remove('flex'); }
+
+        document.getElementById('form-editar-permisos').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number(document.getElementById('edit-perm-user-id').value), u = state.usuarios.find(x => x.id === id);
+            if (!u) return;
+            u.rol = document.getElementById('edit-perm-rol').value;
+            u.dependencia = document.getElementById('edit-perm-dep').value;
+            u.modulos = getSelectedModulesFromContainer('edit-modulos-grid');
+            saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('usuarios', { method: 'PATCH', query: `id=eq.${id}`, body: { rol: u.rol, dependencia: u.dependencia, modulos: u.modulos } }); } catch (_) {} }
+            if (state.currentUser?.id === u.id) { state.currentUser = u; applyUserModulePermissions(); }
+            closeModalEditarPermisos(); refreshAllViews(); notify('Permisos actualizados');
+        });
+
+        async function eliminarUsuario(id) {
+            if (!confirm('¿Eliminar este usuario?')) return;
+            state.usuarios = state.usuarios.filter(u => u.id !== id); saveLocalCache();
+            if (state.cloudOnline) { try { await sbRest('usuarios', { method: 'DELETE', query: `id=eq.${id}` }); } catch (_) {} }
+            refreshAllViews();
+        }
+
+        document.getElementById('form-marca').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            state.config.nombre_entidad = document.getElementById('cfg-nombre').value.trim();
+            state.config.subtitulo = document.getElementById('cfg-subtitulo').value.trim();
+            state.config.nit = document.getElementById('cfg-nit').value.trim();
+            state.config.ciudad = document.getElementById('cfg-ciudad').value.trim();
+            state.config.color_primario = document.getElementById('cfg-color-prim').value;
+            state.config.color_secundario = document.getElementById('cfg-color-sec').value;
+            const logoFile = document.getElementById('cfg-logo-file').files[0], firmaFile = document.getElementById('cfg-firma-file').files[0];
+            if (logoFile) state.config.logo_url = await uploadFileToStorage(logoFile, 'branding');
+            if (firmaFile) state.config.firma_url = await uploadFileToStorage(firmaFile, 'branding');
+            saveLocalCache();
+            if (state.cloudOnline) {
+                try {
+                    const exists = await sbRest('configuracion', { query: 'select=id&id=eq.1&limit=1' });
+                    if (Array.isArray(exists) && exists.length > 0) {
+                        await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: state.config });
+                    } else {
+                        await sbRest('configuracion', { method: 'POST', body: { id: 1, ...state.config } });
+                    }
+                    notify('Configuración de marca guardada y sincronizada con Supabase.');
+                } catch (err) {
+                    notify('Marca guardada localmente, pero falló la sincronización con Supabase: ' + (err?.message || 'error'), 'error');
+                }
+            } else {
+                notify('Configuración de marca guardada en modo local.');
+            }
+            applyBranding();
+        });
+
+        function generarCopiaRespaldoTotal() {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.radicados.length ? state.radicados : [{ Info: 'Sin registros' }]), 'Radicados');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.fuid.length ? state.fuid : [{ Info: 'Sin registros' }]), 'FUID');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.prestamos.length ? state.prestamos : [{ Info: 'Sin registros' }]), 'Prestamos');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trdDataJerarquica.length ? trdDataJerarquica : [{ Info: 'Sin registros' }]), 'TRD');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.auditoria.length ? state.auditoria : [{ Info: 'Sin registros' }]), 'Auditoria');
+            XLSX.writeFile(wb, `Respaldo_Maestro_SGD_${formatLocalDateISO(new Date())}.xlsx`);
+            notify('Copia de respaldo maestro descargada');
+        }
+
+        function openModalNuevaEmpresa() {
+            document.getElementById('nueva-empresa-resumen').innerHTML = `<strong>Resumen actual:</strong> ${state.dependencias.length} áreas • ${state.radicados.length} radicados • ${state.fuid.length} unidades FUID • ${state.prestamos.length} préstamos • ${trdDataJerarquica.length} registros TRD.`;
+            document.getElementById('modal-nueva-empresa').classList.remove('hidden');
+            document.getElementById('modal-nueva-empresa').classList.add('flex');
+        }
+        function closeModalNuevaEmpresa() { document.getElementById('modal-nueva-empresa').classList.add('hidden'); document.getElementById('modal-nueva-empresa').classList.remove('flex'); }
+
+        document.getElementById('form-nueva-empresa').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            generarCopiaRespaldoTotal();
+            state.config.nombre_entidad = document.getElementById('init-emp-nombre').value.trim();
+            state.config.nit = document.getElementById('init-emp-nit').value.trim();
+            const primeraArea = document.getElementById('init-emp-primera-area').value.trim();
+            const limpiarAreas = document.getElementById('init-chk-areas').checked;
+            const limpiarRegistros = document.getElementById('init-chk-registros').checked;
+            const limpiarUsuariosExtra = document.getElementById('init-chk-usuarios-extra').checked;
+
+            if (limpiarAreas) state.dependencias = primeraArea ? [primeraArea] : [];
+            if (limpiarRegistros) { state.radicados = []; state.fuid = []; state.prestamos = []; trdDataJerarquica = []; state.auditoria = []; }
+            if (limpiarUsuariosExtra) { state.usuarios = state.usuarios.filter(u => String(u.username).toLowerCase() === 'admin'); }
+
+            saveLocalCache();
+
+            if (state.cloudOnline) {
+                try {
+                    const exists = await sbRest('configuracion', { query: 'select=id&id=eq.1&limit=1' });
+                    if (Array.isArray(exists) && exists.length > 0) {
+                        await sbRest('configuracion', { method: 'PATCH', query: 'id=eq.1', body: state.config });
+                    } else {
+                        await sbRest('configuracion', { method: 'POST', body: { id: 1, ...state.config } });
+                    }
+                    if (limpiarRegistros) {
+                        await Promise.all([
+                            sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                            sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                            sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                            sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                            sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null)
+                        ]);
+                    }
+                    if (limpiarUsuariosExtra) {
+                        await sbRest('usuarios', { method: 'DELETE', query: 'username=neq.admin' }).catch(() => null);
+                    }
+                } catch (err) {
+                    notify('Nueva empresa aplicada localmente; revisa Supabase: ' + (err?.message || 'error'), 'info');
+                }
+            }
+
+            applyBranding(); closeModalNuevaEmpresa(); refreshAllViews();
+            notify('Nueva empresa inicializada desde cero');
+        });
+
+        function ejecutarCierreVigenciaAnual() {
+            if (!confirm(`¿Cerrar vigencia ${state.vigenciaActiva} a 31 de diciembre y abrir vigencia ${state.vigenciaActiva + 1} al 1 de enero?`)) return;
+            generarCopiaRespaldoTotal();
+            state.vigenciaActiva = state.vigenciaActiva + 1;
+            localStorage.setItem('sgd_vigencia_activa', state.vigenciaActiva);
+            saveLocalCache(); applyBranding(); refreshAllViews();
+            notify(`Cierre completado. Nueva vigencia activa: ${state.vigenciaActiva}`);
+        }
+
+        async function restablecerSistemaDesdeCeros() {
+            if (!confirm('¿Eliminar TODOS los radicados, FUID, préstamos y TRD? Se descargará respaldo antes.')) return;
+            generarCopiaRespaldoTotal();
+            state.radicados = []; state.fuid = []; state.prestamos = []; trdDataJerarquica = []; state.auditoria = [];
+            saveLocalCache();
+            if (state.cloudOnline) {
+                try {
+                    await Promise.all([
+                        sbRest('radicados', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                        sbRest('fuid', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                        sbRest('prestamos', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                        sbRest('trd', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null),
+                        sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null)
+                    ]);
+                } catch (err) {
+    notify('Error SQL al guardar en FUID: ' + (err?.message || 'desconocido'), 'error');
+    return;
+}
+
+            }
+            refreshAllViews(); notify('Registros operativos restablecidos');
+        }
+
+        function renderAuditoria() {
+            const tbody = document.getElementById('auditoria-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = state.auditoria.length ? state.auditoria.slice(0, 100).map(a => `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-mono text-[11px]">${escapeHtml(a.fecha)}</td><td class="py-2 px-3 font-bold">${escapeHtml(a.usuario)}</td><td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-[10px]">${escapeHtml(a.modulo)}</span></td><td class="py-2 px-3">${escapeHtml(a.detalle)}</td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">Sin eventos de auditoría.</td></tr>`;
+        }
+
+        async function loadImageAsDataURL(url) {
+            if (!url) return null;
+            if (String(url).startsWith('data:')) return url;
+            try {
+                const res = await fetch(url);
+                const blob = await res.blob();
+                return await new Promise(resolve => { const r = new FileReader(); r.onloadend = () => resolve(r.result); r.readAsDataURL(blob); });
+            } catch (_) { return null; }
+        }
+
+        function refreshAllViews() {
+            populateSelects();
+            updateConsecutivoPreview();
+            renderDashboard();
+            renderBandeja();
+            renderFuid();
+            renderCicloVital();
+            renderPrestamos();
+            renderTrd();
+            renderUsuariosYDeps();
+            renderAuditoria();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadLocalCache();
+            applyBranding();
+            initSupabaseClient();
+            preseleccionarModulosPorRol('ADMIN', 'create-modulos-grid');
+            initTiposDocContainer();
+            refreshAllViews();
+            await verificarYConectarSupabase(false);
+        });
+    </script>
+    <script>
+        // Menú lateral retráctil: recuerda el estado en este navegador
+        function aplicarSidebar(recogido) {
+            document.body.classList.toggle('sidebar-collapsed', recogido);
+            const btn = document.getElementById('btn-toggle-sidebar');
+            const texto = recogido ? 'Mostrar menú' : 'Ocultar menú';
+            btn.textContent = recogido ? '❯' : '❮';
+            btn.title = texto;
+            btn.setAttribute('aria-label', texto);
+        }
+        function toggleSidebar() {
+            const recogido = !document.body.classList.contains('sidebar-collapsed');
+            aplicarSidebar(recogido);
+            try { localStorage.setItem('docutraza_sidebar_collapsed', recogido ? '1' : '0'); } catch (e) {}
+        }
+        try { aplicarSidebar(localStorage.getItem('docutraza_sidebar_collapsed') === '1'); } catch (e) {}
+    </script>
+</body>
+</html>
