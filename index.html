@@ -3303,236 +3303,343 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
             win.document.close();
         }
 
-        function generarRotulosCarpetaFUID() {
-    const fuid = (state.fuid || []);
-    if (!fuid.length) {
-        notify('No hay registros en el FUID para generar rótulos de carpeta.', 'warning');
+        function generarRotulosCarpetaFUID(registros = null) {
+    const lista = Array.isArray(registros) && registros.length
+        ? registros
+        : (state.fuid || []);
+
+    if (!lista.length) {
+        notify('No hay registros en el FUID para generar rótulos de carpeta.', 'error');
         return;
     }
 
     const logoSrc = sanitizeUrl(state.config?.logo_url || '');
-    const htmlRotulos = fuid.map((r, idx) => {
-        const oficinaCod = escapeHtml(r.codigo_oficina || r.oficina_codigo || '');
-        const oficinaNom = escapeHtml(r.oficina_productora || r.oficina || r.dependencia || '');
-        const serieCod = escapeHtml(r.codigo_serie || r.serie_codigo || '');
-        const serieNom = escapeHtml(r.serie || r.nombre_serie || '');
-        const subserieCod = escapeHtml(r.codigo_subserie || r.subserie_codigo || '');
-        const subserieNom = escapeHtml(r.subserie || r.nombre_subserie || '');
-        const identificador = escapeHtml(r.identificador || r.codigo || r.numero_orden || (idx + 1));
-        const nombreExp = escapeHtml(r.nombre_expediente || r.descripcion || r.asunto || '');
-        const fechaIni = escapeHtml(r.fecha_inicial || r.fecha_ini || '');
-        const fechaFin = escapeHtml(r.fecha_final || r.fecha_fin || '');
-        const numCaja = escapeHtml(r.caja || r.numero_caja || '');
-        const numCarpeta = escapeHtml(r.carpeta || r.numero_carpeta || '');
-        const numFolios = escapeHtml(r.folios || r.numero_folios || '');
-        const numOrden = escapeHtml(r.numero_orden || r.orden || '');
-        const numTransf = escapeHtml(r.numero_transferencia || r.transferencia || '');
-
-        return `
-        <div class="rotulo-carpeta">
-            <table class="rc-table">
-                <tr class="rc-header">
-                    <td class="rc-logo">
-                        ${logoSrc ? `<img src="${escapeHtml(logoSrc)}" alt="Logo">` : ''}
-                    </td>
-                    <td class="rc-title" colspan="2">
-                        <div class="rc-title-main">RÓTULO PARA CARPETA DE ARCHIVO</div>
-                        <div class="rc-title-sub">GESTIÓN DOCUMENTAL</div>
-                    </td>
-                </tr>
-
-                <tr class="rc-section-row">
-                    <td class="rc-label">Oficina productora</td>
-                    <td class="rc-fields" colspan="2">
-                        <div class="rc-line-row"><span>Código:</span><span class="rc-line">${oficinaCod}</span></div>
-                        <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${oficinaNom}</span></div>
-                    </td>
-                </tr>
-
-                <tr class="rc-section-row">
-                    <td class="rc-label">Serie</td>
-                    <td class="rc-fields" colspan="2">
-                        <div class="rc-line-row"><span>Código:</span><span class="rc-line">${serieCod}</span></div>
-                        <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${serieNom}</span></div>
-                    </td>
-                </tr>
-
-                <tr class="rc-section-row">
-                    <td class="rc-label">Subserie</td>
-                    <td class="rc-fields" colspan="2">
-                        <div class="rc-line-row"><span>Código:</span><span class="rc-line">${subserieCod}</span></div>
-                        <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${subserieNom}</span></div>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td colspan="3" class="rc-body-lines">
-                        <div class="rc-grid-2">
-                            <div class="rc-line-row"><span>Identificador:</span><span class="rc-line">${identificador}</span></div>
-                            <div class="rc-line-row"><span>Nombre:</span><span class="rc-line">${nombreExp}</span></div>
-                        </div>
-                        <div class="rc-grid-fechas">
-                            <span class="rc-bold-label">Fechas extremas:</span>
-                            <div class="rc-line-row"><span>Inicial:</span><span class="rc-line">${fechaIni}</span></div>
-                            <div class="rc-line-row"><span>Final:</span><span class="rc-line">${fechaFin}</span></div>
-                        </div>
-                        <div class="rc-grid-3">
-                            <div class="rc-line-row"><span>N° de caja:</span><span class="rc-line">${numCaja}</span></div>
-                            <div class="rc-line-row"><span>N° de carpeta:</span><span class="rc-line">${numCarpeta}</span></div>
-                            <div class="rc-line-row"><span>N° de folios:</span><span class="rc-line">${numFolios}</span></div>
-                        </div>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td colspan="3" class="rc-transf-header">
-                        <div class="rc-transf-title">DATOS DE LA TRANSFERENCIA</div>
-                        <div class="rc-transf-sub">(Espacio exclusivo para diligenciar por el funcionario del Archivo Central)</div>
-                    </td>
-                </tr>
-
-                <tr class="rc-transf-cols">
-                    <td>No. de orden</td>
-                    <td>No. de caja</td>
-                    <td>No. de transferencia</td>
-                </tr>
-                <tr class="rc-transf-vals">
-                    <td>${numOrden}</td>
-                    <td>${numCaja}</td>
-                    <td>${numTransf}</td>
-                </tr>
-            </table>
-        </div>`;
-    }).join('');
-
     const css = `
-        * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; margin: 12px; background: #fff; color: #000; }
-        .rotulo-carpeta {
-            width: 100%;
-            max-width: 720px;
-            margin: 0 auto 20px auto;
-            page-break-inside: avoid;
-            break-inside: avoid;
+        @page {
+            size: letter portrait;
+            margin: 6mm;
         }
-        .rc-table {
-            width: 100%;
-            border-collapse: collapse;
-            border: 1.5px solid #000;
-            font-size: 12px;
+        * {
+            box-sizing: border-box;
         }
-        .rc-table td {
-            border: 1px solid #000;
-            padding: 4px 8px;
-            vertical-align: middle;
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #fff;
+            color: #000;
+        }
+        .hoja-rotulos-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 4mm;
+            width: 100%;
+            height: 264mm;
+            page-break-after: always;
+        }
+        .hoja-rotulos-grid:last-child {
+            page-break-after: auto;
+        }
+        .rotulo-carpeta-dbl {
+            border: 3px double #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            font-size: 6.5pt;
+            line-height: 1.15;
+            background: #fff;
+        }
+        .rc-header {
+            display: grid;
+            grid-template-columns: 18% 82%;
+            border-bottom: 2px double #000;
+            min-height: 12mm;
         }
         .rc-logo {
-            width: 18%;
-            height: 78px;
-            text-align: center;
+            border-right: 2px double #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1mm;
         }
         .rc-logo img {
             max-width: 100%;
-            max-height: 68px;
+            max-height: 10mm;
             object-fit: contain;
         }
-        .rc-title {
-            text-align: center;
-        }
-        .rc-title-main {
-            font-size: 14px;
-            font-weight: normal;
-            margin-bottom: 14px;
-            letter-spacing: 0.3px;
-        }
-        .rc-title-sub {
-            font-size: 12px;
-            font-weight: bold;
-        }
-        .rc-label {
-            width: 22%;
-            font-size: 12px;
-            vertical-align: middle;
-        }
-        .rc-fields {
-            padding: 5px 8px;
-        }
-        .rc-line-row {
+        .rc-titulo {
             display: flex;
-            align-items: baseline;
-            gap: 6px;
-            margin: 3px 0;
-            white-space: nowrap;
-        }
-        .rc-line {
-            flex: 1;
-            border-bottom: 1px solid #000;
-            min-height: 15px;
-            padding: 0 4px;
-            font-size: 11px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .rc-body-lines {
-            padding: 8px;
-        }
-        .rc-grid-2 {
-            display: grid;
-            grid-template-columns: 48% 50%;
-            gap: 2%;
-            margin-bottom: 6px;
-        }
-        .rc-grid-fechas {
-            display: grid;
-            grid-template-columns: 20% 38% 38%;
-            gap: 2%;
+            flex-direction: column;
             align-items: center;
-            margin-bottom: 6px;
-        }
-        .rc-bold-label {
-            font-size: 12px;
-        }
-        .rc-grid-3 {
-            display: grid;
-            grid-template-columns: 32% 33% 31%;
-            gap: 2%;
-        }
-        .rc-transf-header {
-            background: #f2f2f2;
+            justify-content: center;
             text-align: center;
-            padding: 4px 6px;
+            padding: 1mm 2mm;
         }
-        .rc-transf-title {
-            font-size: 12px;
+        .rc-titulo .t1 {
+            font-size: 7pt;
+            font-weight: normal;
             letter-spacing: 0.2px;
         }
-        .rc-transf-sub {
-            font-size: 10px;
-            margin-top: 2px;
-        }
-        .rc-transf-cols td {
-            text-align: center;
-            font-size: 11px;
-            padding: 3px 6px;
-            width: 33.33%;
-        }
-        .rc-transf-vals td {
-            height: 28px;
-            text-align: center;
-            font-size: 12px;
+        .rc-titulo .t2 {
+            font-size: 6.5pt;
             font-weight: bold;
+            margin-top: 1.2mm;
+        }
+        .rc-bloque {
+            display: grid;
+            grid-template-columns: 28% 72%;
+            border-bottom: 1.5px double #000;
+            padding: 1mm 1.5mm;
+            align-items: center;
+        }
+        .rc-bloque-label {
+            font-weight: normal;
+            padding-right: 1mm;
+        }
+        .rc-bloque-campos {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2mm;
+        }
+        .rc-campo-linea {
+            display: flex;
+            align-items: baseline;
+            gap: 1mm;
+        }
+        .rc-campo-linea .lbl {
+            white-space: nowrap;
+        }
+        .rc-campo-linea .val {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            min-height: 2.8mm;
+            padding: 0 1mm;
+            font-weight: bold;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rc-detalle {
+            border-bottom: 1.5px double #000;
+            padding: 1.2mm 1.5mm;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4mm;
+        }
+        .rc-fila-2 {
+            display: grid;
+            grid-template-columns: 46% 54%;
+            gap: 1.5mm;
+            align-items: baseline;
+        }
+        .rc-fila-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.2mm;
+            align-items: baseline;
+        }
+        .rc-fechas {
+            display: flex;
+            align-items: baseline;
+            gap: 1mm;
+        }
+        .rc-fechas .sub {
+            white-space: nowrap;
+            font-size: 6pt;
+        }
+        .rc-fechas .val {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            min-height: 2.6mm;
+            text-align: center;
+            font-weight: bold;
+            font-size: 6pt;
+        }
+        .rc-transf-titulo {
+            background: #f0f0f0;
+            border-bottom: 1.5px double #000;
+            text-align: center;
+            padding: 0.8mm 1mm;
+        }
+        .rc-transf-titulo .tt1 {
+            font-size: 6.2pt;
+            font-weight: normal;
+            text-transform: uppercase;
+        }
+        .rc-transf-titulo .tt2 {
+            font-size: 4.8pt;
+            color: #111;
+        }
+        .rc-transf-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .rc-transf-tbl th,
+        .rc-transf-tbl td {
+            border-right: 1.5px double #000;
+            border-bottom: 1px solid #000;
+            text-align: center;
+            padding: 0.8mm 0.5mm;
+        }
+        .rc-transf-tbl th:last-child,
+        .rc-transf-tbl td:last-child {
+            border-right: none;
+        }
+        .rc-transf-tbl tr:last-child td {
+            border-bottom: none;
+        }
+        .rc-transf-tbl th {
+            font-size: 5.5pt;
+            font-weight: normal;
+        }
+        .rc-transf-tbl td {
+            height: 5.5mm;
+            font-weight: bold;
+            font-size: 6.2pt;
         }
         @media print {
-            body { margin: 0; }
-            .no-print { display: none !important; }
-            .rotulo-carpeta { margin: 0 auto 14px auto; }
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     `;
 
-    abrirVentanaImpresionRotulos('Rótulos de Carpeta - Gestión Documental', `<style>${css}</style>${htmlRotulos}`);
-}
+    const construirRotulo = (r = {}) => {
+        const oficinaCod = escapeHtml(r.codigo_oficina || r.oficina_codigo || '');
+        const oficinaNom = escapeHtml(r.oficina_productora || r.oficina || '');
+        const serieCod = escapeHtml(r.codigo_serie || '');
+        const serieNom = escapeHtml(r.serie || '');
+        const subserieCod = escapeHtml(r.codigo_subserie || '');
+        const subserieNom = escapeHtml(r.subserie || '');
+        const identificador = escapeHtml(r.codigo || r.identificador || r.numero_carpeta || '');
+        const nombreExp = escapeHtml(r.asunto || r.nombre_unidad || r.titulo || '');
+        const fInicial = escapeHtml(r.fecha_inicial || r.fecha_extrema_inicial || '');
+        const fFinal = escapeHtml(r.fecha_final || r.fecha_extrema_final || '');
+        const nCaja = escapeHtml(r.caja || r.numero_caja || '');
+        const nCarpeta = escapeHtml(r.carpeta || r.numero_carpeta || '');
+        const nFolios = escapeHtml(r.folios || r.numero_folios || '');
+        const nOrden = escapeHtml(r.orden || r.numero_orden || '');
+        const nTransf = escapeHtml(r.transferencia || r.numero_transferencia || '');
 
+        return `
+        <div class="rotulo-carpeta-dbl">
+            <div>
+                <div class="rc-header">
+                    <div class="rc-logo">
+                        ${logoSrc ? `<img src="${logoSrc}" alt="Logo">` : ''}
+                    </div>
+                    <div class="rc-titulo">
+                        <div class="t1">RÓTULO PARA CARPETA DE ARCHIVO</div>
+                        <div class="t2">GESTIÓN DOCUMENTAL</div>
+                    </div>
+                </div>
+
+                <div class="rc-bloque">
+                    <div class="rc-bloque-label">Oficina productora</div>
+                    <div class="rc-bloque-campos">
+                        <div class="rc-campo-linea"><span class="lbl">Código:</span><span class="val">${oficinaCod}</span></div>
+                        <div class="rc-campo-linea"><span class="lbl">Nombre:</span><span class="val">${oficinaNom}</span></div>
+                    </div>
+                </div>
+
+                <div class="rc-bloque">
+                    <div class="rc-bloque-label">Serie</div>
+                    <div class="rc-bloque-campos">
+                        <div class="rc-campo-linea"><span class="lbl">Código:</span><span class="val">${serieCod}</span></div>
+                        <div class="rc-campo-linea"><span class="lbl">Nombre:</span><span class="val">${serieNom}</span></div>
+                    </div>
+                </div>
+
+                <div class="rc-bloque">
+                    <div class="rc-bloque-label">Subserie</div>
+                    <div class="rc-bloque-campos">
+                        <div class="rc-campo-linea"><span class="lbl">Código:</span><span class="val">${subserieCod}</span></div>
+                        <div class="rc-campo-linea"><span class="lbl">Nombre:</span><span class="val">${subserieNom}</span></div>
+                    </div>
+                </div>
+
+                <div class="rc-detalle">
+                    <div class="rc-fila-2">
+                        <div class="rc-campo-linea"><span class="lbl">Identificador:</span><span class="val">${identificador}</span></div>
+                        <div class="rc-campo-linea"><span class="lbl">Nombre:</span><span class="val">${nombreExp}</span></div>
+                    </div>
+                    <div class="rc-fechas">
+                        <span class="lbl" style="white-space:nowrap;">Fechas extremas:</span>
+                        <span class="sub">Inicial:</span><span class="val">${fInicial}</span>
+                        <span class="sub">Final:</span><span class="val">${fFinal}</span>
+                    </div>
+                    <div class="rc-fila-3">
+                        <div class="rc-campo-linea"><span class="lbl">N° de caja:</span><span class="val">${nCaja}</span></div>
+                        <div class="rc-campo-linea"><span class="lbl">N° de carpeta:</span><span class="val">${nCarpeta}</span></div>
+                        <div class="rc-campo-linea"><span class="lbl">N° de folios:</span><span class="val">${nFolios}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="rc-transf-titulo">
+                    <div class="tt1">DATOS DE LA TRANSFERENCIA</div>
+                    <div class="tt2">(Espacio exclusivo para diligenciar por el funcionario del Archivo Central)</div>
+                </div>
+                <table class="rc-transf-tbl">
+                    <thead>
+                        <tr>
+                            <th>No. de orden</th>
+                            <th>No. de caja</th>
+                            <th>No. de transferencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${nOrden}</td>
+                            <td>${nCaja}</td>
+                            <td>${nTransf}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+    };
+
+    const POR_HOJA = 12; // 3 columnas x 4 filas
+    let hojasHtml = '';
+    for (let i = 0; i < lista.length; i += POR_HOJA) {
+        const lote = lista.slice(i, i + POR_HOJA);
+        const celdas = lote.map(r => construirRotulo(r));
+        while (celdas.length < POR_HOJA) {
+            celdas.push(construirRotulo({})); // Completa la cuadrícula 3x4 con rótulos en blanco
+        }
+        hojasHtml += `<div class="hoja-rotulos-grid">${celdas.join('')}</div>`;
+    }
+
+    const win = window.open('', '_blank', 'width=1100,height=850');
+    if (!win) {
+        notify('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes.', 'error');
+        return;
+    }
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <title>Rótulos de Carpeta (3x4)</title>
+            <style>${css}</style>
+        </head>
+        <body>
+            ${hojasHtml}
+            <script>
+                window.onload = function() {
+                    window.focus();
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+    win.document.close();
+}
         function generarRotulosCajaFUID() {
             const depSel = document.getElementById('fuid-dependencia')?.value || '';
             const cajaSel = document.getElementById('fuid-select-caja')?.value || '';
