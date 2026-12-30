@@ -3254,8 +3254,6 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                 .box-tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
                 .box-tbl th { border: 1.5px solid #0f172a; background: #0f172a; color: #fff; padding: 5px; text-transform: uppercase; }
                 .box-tbl td { border: 1px solid #0f172a; padding: 5px 6px; vertical-align: middle; }
-                .box-tbl th { border: 1.5px solid #0f172a; background: #0f172a; color: #fff; padding: 5px; text-transform: uppercase; }
-                .box-tbl td { border: 1px solid #0f172a; padding: 5px 6px; vertical-align: middle; }
                 /* ---> PEGA AQUÍ EL CSS NUEVO (X300) <--- */
                 .x300-wrap { border: 2px solid #000; padding: 6mm 7mm; min-height: 256mm; display: flex; flex-direction: column; justify-content: space-between; color: #000; }
                 .x300-header { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9px; }
@@ -3287,8 +3285,6 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                 .x300-footer-val { width: 45mm; border-bottom: 2px solid #000; text-align: center; font-size: 20px; font-weight: 900; line-height: 1.1; }
                 /* ---> HASTA AQUÍ <--- */
                 @media print {
-
-                @media print {
                     body { background: #fff; padding: 0; }
                     .no-print { display: none !important; }
                     .sheet { box-shadow: none; margin: 0; page-break-after: always; }
@@ -3314,7 +3310,7 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
         return;
     }
 
-    const logoSrc = state.marca?.logoUrl || state.marca?.logo || '';
+    const logoSrc = sanitizeUrl(state.config?.logo_url || '');
     const htmlRotulos = fuid.map((r, idx) => {
         const oficinaCod = escapeHtml(r.codigo_oficina || r.oficina_codigo || '');
         const oficinaNom = escapeHtml(r.oficina_productora || r.oficina || r.dependencia || '');
@@ -3534,7 +3530,7 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
         }
     `;
 
-    abrirVentanaImpresionRotulos('Rótulos de Carpeta - Gestión Documental', css, htmlRotulos);
+    abrirVentanaImpresionRotulos('Rótulos de Carpeta - Gestión Documental', `<style>${css}</style>${htmlRotulos}`);
 }
 
         function generarRotulosCajaFUID() {
@@ -4134,7 +4130,7 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                         sbRest('auditoria', { method: 'DELETE', query: 'id=gt.0' }).catch(() => null)
                     ]);
                 } catch (err) {
-    notify('Error SQL al guardar en FUID: ' + (err?.message || 'desconocido'), 'error');
+    notify('Error SQL al restablecer el sistema: ' + (err?.message || 'desconocido'), 'error');
     return;
 }
 
