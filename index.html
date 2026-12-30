@@ -3254,6 +3254,40 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                 .box-tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
                 .box-tbl th { border: 1.5px solid #0f172a; background: #0f172a; color: #fff; padding: 5px; text-transform: uppercase; }
                 .box-tbl td { border: 1px solid #0f172a; padding: 5px 6px; vertical-align: middle; }
+                .box-tbl th { border: 1.5px solid #0f172a; background: #0f172a; color: #fff; padding: 5px; text-transform: uppercase; }
+                .box-tbl td { border: 1px solid #0f172a; padding: 5px 6px; vertical-align: middle; }
+                /* ---> PEGA AQUÍ EL CSS NUEVO (X300) <--- */
+                .x300-wrap { border: 2px solid #000; padding: 6mm 7mm; min-height: 256mm; display: flex; flex-direction: column; justify-content: space-between; color: #000; }
+                .x300-header { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9px; }
+                .x300-header td { border: 1.5px solid #000; padding: 3px 5px; text-align: center; vertical-align: middle; }
+                .x300-h-logo { width: 22%; }
+                .x300-h-empty { width: 12%; }
+                .x300-h-gray { background: #bfbfbf; font-weight: 900; font-size: 9.5px; letter-spacing: .3px; }
+                .x300-h-title { font-weight: 900; font-size: 9px; background: #fff; }
+                .x300-h-meta td { font-size: 7.5px; line-height: 1.25; }
+                .x300-fields { display: flex; flex-direction: column; gap: 7px; margin: 6px 0; }
+                .x300-row { display: flex; align-items: flex-end; gap: 6px; font-size: 11px; font-weight: 900; }
+                .x300-lbl { width: 24mm; flex-shrink: 0; }
+                .x300-lbl-auto { white-space: nowrap; }
+                .x300-line { flex: 1; border-bottom: 1.5px solid #000; min-height: 14px; font-weight: 700; font-size: 10.5px; padding: 0 4px 1px; }
+                .x300-center { text-align: center; }
+                .x300-row-split { gap: 18px; }
+                .x300-col-half { flex: 1; display: flex; align-items: flex-end; gap: 6px; }
+                .x300-row-triple { gap: 12px; }
+                .x300-col-third { flex: 1; display: flex; align-items: flex-end; gap: 5px; }
+                .x300-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                .x300-table th { border: 1.8px solid #000; padding: 4px; font-size: 9.5px; font-weight: 900; text-align: center; background: #fff; }
+                .x300-th-cod { width: 22%; }
+                .x300-th-asunto { width: 78%; }
+                .x300-table td { border: 1.2px solid #000; height: 22px; padding: 2px 6px; font-size: 9.5px; vertical-align: middle; }
+                .x300-td-cod { text-align: center; font-family: monospace; font-weight: 700; }
+                .x300-ubic-title { text-align: center; font-weight: 900; font-size: 11.5px; text-decoration: underline; margin: 14px 0 8px; }
+                .x300-footer-caja { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 16px; margin-bottom: 4px; }
+                .x300-footer-lbl { font-size: 15px; font-weight: 900; }
+                .x300-footer-val { width: 45mm; border-bottom: 2px solid #000; text-align: center; font-size: 20px; font-weight: 900; line-height: 1.1; }
+                /* ---> HASTA AQUÍ <--- */
+                @media print {
+
                 @media print {
                     body { background: #fff; padding: 0; }
                     .no-print { display: none !important; }
@@ -3337,58 +3371,119 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
                 notify(`No se encontraron carpetas en la Caja ${cajaSel}.`, 'error');
                 return;
             }
+
             const c = state.config || {};
             const safeLogo = sanitizeUrl(c.logo_url);
             const entidad = escapeHtml((c.nombre_entidad || 'ENTIDAD').toUpperCase());
-            const subtitulo = escapeHtml(c.subtitulo || 'Sistema de Gestión Documental — Ley 594 de 2000');
+            const seccion = escapeHtml(depSel || items[0].dependencia || '');
+            const fechaHoy = escapeHtml(new Date().toLocaleDateString('es-CO'));
+            const logoImg = safeLogo ? `<img src="${escapeHtml(safeLogo)}" style="max-width:22mm;max-height:15mm;object-fit:contain;display:block;margin:0 auto 2px;" alt="Logo">` : '';
+
+            // Extraer serie / subserie predominante de la caja
+            const rawSerie = String(items[0].serie || '');
+            const seriePartes = rawSerie.includes(' - ') ? rawSerie.split(' - ').slice(1).join(' - ').split('/') : [rawSerie];
+            const serieNombre = escapeHtml((seriePartes[0] || '').trim());
+            const subserieNombre = escapeHtml((seriePartes[1] || '').trim());
+
+            // Fechas extremas globales de la caja
             const fechasIni = items.map(u => String(u.fecha_ini || '').trim()).filter(Boolean).sort();
             const fechasFin = items.map(u => String(u.fecha_fin || '').trim()).filter(Boolean).sort();
-            const totalFolios = items.reduce((a, b) => a + Number(b.folios || 0), 0);
-            const rowsHtml = items.map((u, idx) => `
-                <tr>
-                    <td style="text-align:center;font-weight:bold;">${escapeHtml(u.carpeta || (idx + 1))}</td>
-                    <td style="text-align:center;font-family:monospace;">${escapeHtml(String(u.serie || '').split(' - ')[0] || '—')}</td>
-                    <td><strong>${escapeHtml(u.asunto || '')}</strong><br><span style="font-size:8px;color:#475569;">${escapeHtml(u.serie || '')}</span></td>
-                    <td style="text-align:center;white-space:nowrap;">${escapeHtml(u.fecha_ini || '—')} / ${escapeHtml(u.fecha_fin || '—')}</td>
-                    <td style="text-align:center;font-weight:bold;">${escapeHtml(u.folios || 1)}</td>
-                </tr>`).join('');
-            const logoImg = safeLogo ? `<img src="${escapeHtml(safeLogo)}" class="box-logo" alt="Logo">` : '';
+            const fIniGlobal = escapeHtml(fechasIni[0] || '');
+            const fFinGlobal = escapeHtml(fechasFin[fechasFin.length - 1] || '');
+
+            // Construir tabla de 14 filas fijas (como el modelo)
+            const totalFilas = Math.max(14, items.length);
+            let filasHtml = '';
+            for (let i = 0; i < totalFilas; i++) {
+                const u = items[i];
+                if (u) {
+                    const cod = escapeHtml(String(u.serie || '').split(' - ')[0] || '');
+                    const asunto = escapeHtml(u.asunto || '');
+                    filasHtml += `<tr><td class="x300-td-cod">${cod}</td><td class="x300-td-asunto">${asunto}</td></tr>`;
+                } else {
+                    filasHtml += `<tr><td class="x300-td-cod">&nbsp;</td><td class="x300-td-asunto">&nbsp;</td></tr>`;
+                }
+            }
+
             const html = `
             <div class="sheet">
-                <div class="rotulo-caja">
-                    <div>
-                        <div class="box-head">
-                            ${logoImg}
-                            <div class="box-title">
-                                <h1>${entidad}</h1>
-                                <p>${subtitulo}</p>
-                                <p style="font-size:12px;color:#0f172a;margin-top:6px;">RÓTULO DE IDENTIFICACIÓN DE CAJA DE ARCHIVO</p>
-                            </div>
-                            <div class="box-num">
-                                <span>CAJA N°</span>
-                                <strong>${escapeHtml(cajaSel)}</strong>
-                            </div>
+                <div class="x300-wrap">
+                    <!-- ENCABEZADO CONTROL DOCUMENTAL -->
+                    <table class="x300-header">
+                        <tr>
+                            <td rowspan="4" class="x300-h-logo">
+                                ${logoImg}
+                                <div style="font-size:6.5px;font-weight:800;text-align:center;line-height:1.15;">${entidad}</div>
+                            </td>
+                            <td colspan="4" class="x300-h-gray">MANUAL DE PROCESOS Y PROCEDIMIENTOS</td>
+                            <td rowspan="4" class="x300-h-empty"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="x300-h-gray">DOC - GESTIÓN DOCUMENTAL</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="x300-h-title">Formato: RÓTULO DE CAJA DE ARCHIVO CAJA X300</td>
+                        </tr>
+                        <tr class="x300-h-meta">
+                            <td><strong>Código:</strong><br>DOC.PR.05.F.05</td>
+                            <td><strong>Versión:</strong><br>4</td>
+                            <td><strong>Fecha:</strong><br>${fechaHoy}</td>
+                            <td><strong>Página:</strong><br>1 de 1</td>
+                        </tr>
+                    </table>
+
+                    <!-- BLOQUE DE IDENTIFICACIÓN CON LÍNEAS -->
+                    <div class="x300-fields">
+                        <div class="x300-row"><span class="x300-lbl">FONDO:</span><span class="x300-line">${entidad}</span></div>
+                        <div class="x300-row"><span class="x300-lbl">SECCIÓN:</span><span class="x300-line">${seccion}</span></div>
+                        <div class="x300-row"><span class="x300-lbl">SUBSECCIÓN:</span><span class="x300-line"></span></div>
+                        <div class="x300-row"><span class="x300-lbl">SERIE:</span><span class="x300-line">${serieNombre}</span></div>
+                        <div class="x300-row"><span class="x300-lbl">SUBSERIE:</span><span class="x300-line">${subserieNombre}</span></div>
+                        <div class="x300-row x300-row-split">
+                            <div class="x300-col-half"><span class="x300-lbl-auto">No. DE CAJA:</span><span class="x300-line x300-center">${escapeHtml(cajaSel)}</span></div>
+                            <div class="x300-col-half"><span class="x300-lbl-auto">No. DE CARPETAS:</span><span class="x300-line x300-center">${items.length}</span></div>
                         </div>
-                        <table class="box-meta">
-                            <tr><td style="width:28%;font-weight:800;background:#f1f5f9;">OFICINA PRODUCTORA</td><td colspan="3"><strong>${escapeHtml(depSel || items[0].dependencia || '')}</strong></td></tr>
-                            <tr><td style="font-weight:800;background:#f1f5f9;">FECHAS EXTREMAS</td><td>Inicial: <strong>${escapeHtml(fechasIni[0] || '—')}</strong> &nbsp;|&nbsp; Final: <strong>${escapeHtml(fechasFin[fechasFin.length - 1] || '—')}</strong></td><td style="width:18%;font-weight:800;background:#f1f5f9;">CARPETAS</td><td style="text-align:center;font-weight:900;font-size:13px;">${items.length}</td></tr>
-                            <tr><td style="font-weight:800;background:#f1f5f9;">OBJETO INVENTARIO</td><td>${escapeHtml(items[0].objeto || 'Archivo de Gestión')}</td><td style="font-weight:800;background:#f1f5f9;">TOTAL FOLIOS</td><td style="text-align:center;font-weight:900;font-size:13px;">${totalFolios}</td></tr>
-                        </table>
-                        <table class="box-tbl">
-                            <thead>
-                                <tr><th style="width:10%;">Carp.</th><th style="width:16%;">Código TRD</th><th>Serie / Subserie / Expediente</th><th style="width:22%;">Fechas Extremas</th><th style="width:10%;">Folios</th></tr>
-                            </thead>
-                            <tbody>${rowsHtml}</tbody>
-                        </table>
                     </div>
-                    <div style="margin-top:16px;border-top:1.5px solid #0f172a;padding-top:8px;display:flex;justify-content:space-between;font-size:9px;color:#475569;">
-                        <span><strong>Ley 594 de 2000</strong> • Acuerdo 042 de 2002 (AGN)</span>
-                        <span>Fecha impresión: ${escapeHtml(new Date().toLocaleDateString('es-CO'))}</span>
+
+                    <!-- TABLA CENTRAL -->
+                    <table class="x300-table">
+                        <thead>
+                            <tr>
+                                <th class="x300-th-cod">CÓDIGO<br>SERIE/SUBS.</th>
+                                <th class="x300-th-asunto">ASUNTO</th>
+                            </tr>
+                        </thead>
+                        <tbody>${filasHtml}</tbody>
+                    </table>
+
+                    <!-- FECHAS EXTREMAS -->
+                    <div class="x300-row x300-row-split" style="margin-top:12px;">
+                        <div class="x300-col-half"><span class="x300-lbl-auto">FECHA INICIAL:</span><span class="x300-line x300-center">${fIniGlobal}</span></div>
+                        <div class="x300-col-half"><span class="x300-lbl-auto">FECHA FINAL:</span><span class="x300-line x300-center">${fFinGlobal}</span></div>
+                    </div>
+
+                    <!-- UBICACIÓN ARCHIVO CENTRAL -->
+                    <div class="x300-ubic-title">UBICACIÓN ARCHIVO CENTRAL</div>
+                    <div class="x300-fields">
+                        <div class="x300-row"><span class="x300-lbl">DEPÓSITO:</span><span class="x300-line"></span></div>
+                        <div class="x300-row x300-row-triple">
+                            <div class="x300-col-third"><span class="x300-lbl-auto">MÓDULO:</span><span class="x300-line"></span></div>
+                            <div class="x300-col-third"><span class="x300-lbl-auto">ESTANTE:</span><span class="x300-line"></span></div>
+                            <div class="x300-col-third"><span class="x300-lbl-auto">ENTREPAÑO:</span><span class="x300-line"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- No. CAJA FINAL -->
+                    <div class="x300-footer-caja">
+                        <span class="x300-footer-lbl">No. CAJA:</span>
+                        <span class="x300-footer-val">${escapeHtml(cajaSel)}</span>
                     </div>
                 </div>
             </div>`;
+
             abrirVentanaImpresionRotulos(`Rótulo Caja ${cajaSel} — ${depSel || 'FUID'}`, html);
         }
+
 
         let streamEscanerFUID = null;
         async function abrirEscanerFUID() {
