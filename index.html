@@ -27,26 +27,6 @@
         .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
         @keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .toast-anim { animation: slideIn 0.25s ease-out; }
-
-        /* ===== Menú lateral retráctil (solo escritorio) ===== */
-        #btn-toggle-sidebar {
-            position: fixed; top: 14px; left: 272px; z-index: 30;
-            width: 30px; height: 30px; border-radius: 50%;
-            border: 1px solid #d1d5db; background: #0b3a66; color: #fff;
-            font-size: 14px; font-weight: bold; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,.25);
-            transition: left .25s ease, background .2s ease;
-        }
-        #btn-toggle-sidebar:hover { background: #14538a; }
-        @media (min-width: 1024px) {
-            #sidebar { transition: width .25s ease, opacity .2s ease, visibility .25s; }
-            body.sidebar-collapsed #sidebar { width: 0 !important; overflow: hidden; opacity: 0; visibility: hidden; }
-            body.sidebar-collapsed #btn-toggle-sidebar { left: 10px; }
-            body.sidebar-collapsed #main-content > header { padding-left: 56px; }
-            body.sidebar-collapsed #main-content > div { max-width: 100%; }
-        }
-        @media (max-width: 1023px), print { #btn-toggle-sidebar { display: none !important; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -122,9 +102,7 @@
     <div id="app-shell" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen">
         
         <!-- SIDEBAR -->
-        <button id="btn-toggle-sidebar" type="button" onclick="toggleSidebar()" title="Ocultar menú" aria-label="Ocultar menú">❮</button>
-
-        <aside id="sidebar" class="w-full lg:w-72 brand-sidebar text-white flex flex-col justify-between shrink-0 shadow-xl z-20">
+        <aside class="w-full lg:w-72 brand-sidebar text-white flex flex-col justify-between shrink-0 shadow-xl z-20">
             <div>
                 <div class="p-6 border-b border-white/10 flex items-center gap-3.5">
                     <div id="sidebar-logo-box" class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 overflow-hidden border border-white/15">
@@ -205,7 +183,7 @@
         </aside>
 
         <!-- CONTENIDO PRINCIPAL -->
-        <main id="main-content" class="flex-1 flex flex-col min-w-0">
+        <main class="flex-1 flex flex-col min-w-0">
             <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-10">
                 <div>
                     <h1 id="page-title" class="text-lg font-extrabold text-slate-800">Panel de Control Documental</h1>
@@ -4202,23 +4180,6 @@ INSERT INTO public.usuarios (nombre, username, password, rol, dependencia) VALUE
             refreshAllViews();
             await verificarYConectarSupabase(false);
         });
-    </script>
-    <script>
-        // Menú lateral retráctil: recuerda el estado en este navegador
-        function aplicarSidebar(recogido) {
-            document.body.classList.toggle('sidebar-collapsed', recogido);
-            const btn = document.getElementById('btn-toggle-sidebar');
-            const texto = recogido ? 'Mostrar menú' : 'Ocultar menú';
-            btn.textContent = recogido ? '❯' : '❮';
-            btn.title = texto;
-            btn.setAttribute('aria-label', texto);
-        }
-        function toggleSidebar() {
-            const recogido = !document.body.classList.contains('sidebar-collapsed');
-            aplicarSidebar(recogido);
-            try { localStorage.setItem('docutraza_sidebar_collapsed', recogido ? '1' : '0'); } catch (e) {}
-        }
-        try { aplicarSidebar(localStorage.getItem('docutraza_sidebar_collapsed') === '1'); } catch (e) {}
     </script>
 </body>
 </html>
